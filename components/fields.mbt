@@ -4,40 +4,27 @@
 pub(all) struct Field[K, S, V] {
   id : K
   select : (S) -> V
-  tag : @html.Tag
-  attrs : Array[@html.Attribute[K]]
+  strong : Bool
+  ltr : Bool
 }
 
 ///|
 pub fn[K, S, V] field(
   id : K,
   select : (S) -> V,
-  tag~ : @html.Tag = Span,
-  attrs~ : Array[@html.Attribute[K]] = [],
+  strong~ : Bool = false,
+  ltr~ : Bool = false,
 ) -> Field[K, S, V] {
-  { id, select, tag, attrs, }
+  { id, select, strong, ltr, }
 }
 
 ///|
 /// Build the static text slot. Its identity always comes from the binding.
-pub fn[K, S, V] Field::node(
+pub fn[K, S, V] Field::view(
   self : Field[K, S, V],
   placeholder? : String,
-) -> @html.Node[K] {
-  let attrs : Array[@html.Attribute[K]] = [Id(self.id)]
-  for attr in self.attrs {
-    if !(attr is Id(_)) {
-      attrs.push(attr)
-    }
-  }
-  Element(
-    self.tag,
-    attrs,
-    match placeholder {
-      Some(text) => [Text(text)]
-      None => []
-    },
-  )
+) -> View[K] {
+  reading(self.id, placeholder?, strong=self.strong, ltr=self.ltr)
 }
 
 ///|

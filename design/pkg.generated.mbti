@@ -65,6 +65,8 @@ pub let control_radius : @css.StyleItem
 
 pub let disclosure : Array[@css.StyleItem]
 
+pub fn editable_rows(@css.Selector, add~ : @css.Selector) -> Array[@css.SheetRule]
+
 pub let editor_panel : Array[@css.StyleItem]
 
 pub fn editor_rules(extra_inputs? : Array[@css.Selector]) -> Array[@css.SheetRule]

@@ -5,11 +5,9 @@ pub fn[I] icon(href : String, use_id? : I) -> View[I] {
   if use_id is Some(id) {
     attrs.push(Id(id))
   }
-  from_node(
-    Element(Svg, [Inline(@design.icon), AriaHidden(true)], [
-      Element(Use, attrs, []),
-    ]),
-  )
+  Element(Svg, [Inline(@design.icon), AriaHidden(true)], [
+    Element(Use, attrs, []),
+  ])
 }
 
 ///|
@@ -18,7 +16,7 @@ pub fn[I] heading(title : String, icon~ : View[I], id? : I) -> View[I] {
   if id is Some(target) {
     attrs.push(Id(target))
   }
-  from_node(Element(H2, attrs, [icon.root, Text(title)]))
+  Element(H2, attrs, [icon, Text(title)])
 }
 
 ///|
@@ -62,7 +60,7 @@ pub fn[I] icon_button(
   if disabled {
     attrs.push(Disabled)
   }
-  from_node(Element(Button, attrs, [icon.root]))
+  Element(Button, attrs, [icon])
 }
 
 ///|
@@ -75,20 +73,18 @@ pub fn[I] disclosure(
   panel~ : I,
   indicator~ : View[I],
 ) -> View[I] {
-  from_node(
-    Element(
-      Button,
-      [
-        Type("button"),
-        Inline(@design.disclosure),
-        Id(id),
-        AriaLabelledby([label.0, heading]),
-        Title(title),
-        AriaExpanded(false),
-        AriaControls(panel),
-      ],
-      [Element(Span, [Id(label.0)], [Text(label.1)]), indicator.root],
-    ),
+  Element(
+    Button,
+    [
+      Type("button"),
+      Inline(@design.disclosure),
+      Id(id),
+      AriaLabelledby([label.0, heading]),
+      Title(title),
+      AriaExpanded(false),
+      AriaControls(panel),
+    ],
+    [Element(Span, [Id(label.0)], [Text(label.1)]), indicator],
   )
 }
 
@@ -114,16 +110,14 @@ pub fn[I] data_table(id : I, status~ : I, ltr~ : Bool = false) -> View[I] {
   }
   attrs.push(Tabindex(0))
   attrs.push(AriaLabelledby([status]))
-  from_node(
-    Element(Div, [], [
-      Element(P, [Id(status), AriaLive("polite")], []),
-      Element(Div, attrs, []),
-      Element(Template, [], [
-        Element(Table, [], [
-          Element(Thead, [], [Element(Tr, [], [Element(Th, [], [])])]),
-          Element(Tbody, [], [Element(Tr, [], [Element(Td, [], [])])]),
-        ]),
+  Element(Div, [], [
+    Element(P, [Id(status), AriaLive("polite")], []),
+    Element(Div, attrs, []),
+    Element(Template, [], [
+      Element(Table, [], [
+        Element(Thead, [], [Element(Tr, [], [Element(Th, [], [])])]),
+        Element(Tbody, [], [Element(Tr, [], [Element(Td, [], [])])]),
       ]),
     ]),
-  )
+  ])
 }

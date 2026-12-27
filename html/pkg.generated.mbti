@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub fn document(head~ : Array[Node[String]], body~ : Array[Node[String]], css~ : String, script~ : String, lang? : String, dir? : String) -> String raise
+pub fn document(head~ : Array[Node[String]], body~ : Array[Node[String]], css~ : String, script? : String, body_attrs? : Array[Attribute[String]], lang? : String, dir? : String) -> String raise
 
 pub fn escape(String) -> String
 
@@ -20,6 +20,8 @@ pub(all) enum Attribute[I] {
   Maxlength(String)
   Placeholder(String)
   Colspan(String)
+  DataBind(String)
+  For(I)
   DataPort(String)
   Id(I)
   Class(String)
@@ -146,6 +148,7 @@ pub(all) enum Tag {
   B
   Small
   Header
+  Bdi
   Main
   Div
   Span

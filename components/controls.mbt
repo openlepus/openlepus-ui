@@ -1,26 +1,13 @@
 ///|
-/// Components compose directly into the static document. No second view tree.
-struct View[I] {
-  root : @html.Node[I]
-}
-
-///|
-/// Adapt a custom static node at the boundary of a component.
-pub fn[I] from_node(root : @html.Node[I]) -> View[I] {
-  { root, }
-}
-
-///|
-pub fn[I] View::to_node(self : View[I]) -> @html.Node[I] {
-  self.root
-}
+/// Component results and custom elements compose without adapters.
+pub type View[I] = @html.Node[I]
 
 ///|
 fn[I] layout(
   attrs : Array[@html.Attribute[I]],
   children : Array[View[I]],
 ) -> View[I] {
-  from_node(Element(Div, attrs, children.map(view => view.root)))
+  Element(Div, attrs, children)
 }
 
 ///|
@@ -29,18 +16,34 @@ pub fn[I] group(children : Array[View[I]]) -> View[I] {
 }
 
 ///|
-pub fn[I] reading(id : I, placeholder~ : String = "") -> View[I] {
-  from_node(
-    Element(
-      Span,
-      [Id(id)],
-      if placeholder.is_empty() {
-        []
-      } else {
-        [Text(placeholder)]
-      },
-    ),
+pub fn[I] reading(
+  id : I,
+  placeholder~ : String = "",
+  strong~ : Bool = false,
+  ltr~ : Bool = false,
+) -> View[I] {
+  let attrs : Array[@html.Attribute[I]] = [Id(id)]
+  if ltr {
+    attrs.push(Dir("ltr"))
+  }
+  Element(
+    if strong {
+      Strong
+    } else {
+      Span
+    },
+    attrs,
+    if placeholder.is_empty() {
+      []
+    } else {
+      [Text(placeholder)]
+    },
   )
+}
+
+///|
+pub fn[I] inline_text(children : Array[View[I]]) -> View[I] {
+  Element(Span, [], children)
 }
 
 ///|
@@ -53,7 +56,7 @@ pub fn[I, S, V] readings(
   if state is Some(value) {
     attrs.push(DataState(value))
   }
-  from_node(Element(Div, attrs, fields.map(field => field.node())))
+  Element(Div, attrs, fields.map(field => field.view()))
 }
 
 ///|
@@ -62,8 +65,12 @@ pub fn[I] settings_panel(children : Array[View[I]]) -> View[I] {
 }
 
 ///|
-pub fn[I] split_row(children : Array[View[I]]) -> View[I] {
-  layout([Inline(@design.split_row)], children)
+pub fn[I] split_row(children : Array[View[I]], style? : @css.Style) -> View[I] {
+  let attrs : Array[@html.Attribute[I]] = [Inline(@design.split_row)]
+  if style is Some(extra) {
+    attrs.push(Inline(extra))
+  }
+  layout(attrs, children)
 }
 
 ///|
@@ -91,19 +98,17 @@ pub fn[I] button(id : I, label : String, disabled~ : Bool = false) -> View[I] {
   if disabled {
     attrs.push(Disabled)
   }
-  from_node(Element(Button, attrs, [Text(label)]))
+  Element(Button, attrs, [Text(label)])
 }
 
 ///|
 pub fn[I] feedback(id : I, inline~ : Bool = false) -> View[I] {
-  from_node(
-    Element(if inline { Span } else { P }, [Id(id), Role("status")], []),
-  )
+  Element(if inline { Span } else { P }, [Id(id), Role("status")], [])
 }
 
 ///|
 pub fn[I] progress(id : I, label : String) -> View[I] {
-  from_node(Element(Progress, [Id(id), Hidden, AriaLabel(label)], []))
+  Element(Progress, [Id(id), Hidden, AriaLabel(label)], [])
 }
 
 ///|
@@ -113,9 +118,7 @@ pub fn[I] form_grid(children : Array[View[I]]) -> View[I] {
 
 ///|
 pub fn[I] checkbox(id : I, label : String) -> View[I] {
-  from_node(
-    Element(Label, [], [Void(Input, [Type("checkbox"), Id(id)]), Text(label)]),
-  )
+  Element(Label, [], [Void(Input, [Type("checkbox"), Id(id)]), Text(label)])
 }
 
 ///|
@@ -132,7 +135,7 @@ pub fn[I] text_input(
   if ltr {
     attrs.push(Dir("ltr"))
   }
-  from_node(Element(Label, [], [Text(label), Void(Input, attrs)]))
+  Element(Label, [], [Text(label), Void(Input, attrs)])
 }
 
 ///|
@@ -151,8 +154,8 @@ pub fn[I] confirmation(
   cancel~ : (I, String),
 ) -> View[I] {
   let content : View[I] = match prompt {
-    Message(label) => from_node(Element(P, [], [Text(label)]))
-    Live(target) => from_node(Element(P, [Id(target)], []))
+    Message(label) => Element(P, [], [Text(label)])
+    Live(target) => Element(P, [Id(target)], [])
     TextEntry(target, label) => text_input(target, label)
   }
   editor_panel(id, [
@@ -175,13 +178,5 @@ pub fn[I] card(children : Array[View[I]], style? : @css.Style) -> View[I] {
 
 ///|
 pub fn[I] hint(label : String) -> View[I] {
-  from_node(Element(Span, [], [Text(label)]))
-}
-
-///|
-pub fn[I, S, V] Field::view(
-  self : Field[I, S, V],
-  placeholder? : String,
-) -> View[I] {
-  from_node(self.node(placeholder?))
+  Element(Span, [], [Text(label)])
 }

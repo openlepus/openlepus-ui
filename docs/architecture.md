@@ -22,8 +22,10 @@ One MoonBit module shares version resolution. Only imports reachable from a targ
 Page functions compose [`View[I]`](../components/controls.mbt) values. The identifier type `I` belongs to the caller. For example, with `components` imported as `@view`, a confirmation can use localized strings and the same identifiers as its event handlers.
 
 ```mbt
+using @view {confirmation}
+
 fn review(prompt : String, accept : String, cancel : String) -> @view.View[String] {
-  @view.confirmation(
+  confirmation(
     "review",
     Message(prompt),
     confirm=("apply", accept),
@@ -32,7 +34,9 @@ fn review(prompt : String, accept : String, cancel : String) -> @view.View[Strin
 }
 ```
 
-A view wraps one static node. Component functions build the tree once during page generation. Use `from_node` for a custom element and `to_node` at the document boundary. The application owns request state, authorization, focus policy and live subscriptions. Static field construction never needs a device sample.
+`View[I]` is an alias for a static HTML node. Use component functions and array spread to compose siblings without wrapper elements. Custom elements can take the same children directly. The application owns request state, authorization, focus policy and live subscriptions. Static field construction never needs a device sample.
+
+For consumers of the previous component API, remove `from_node` and `to_node` calls and use `field.view()` in place of `field.node()`. Use `strong=true` and `ltr=true` for emphasized identifiers. For other markup, build a custom node with the field's ID. The old `Item`, `panel` and `page` demo API has moved out of the library. See the [showcase](../examples/showcase/main.mbt) for document assembly. A browser mount can use `scope.observe(fields, read, write)` to dispose the subscription with its event handlers.
 
 | Layer | Representation | Responsibility |
 | --- | --- | --- |

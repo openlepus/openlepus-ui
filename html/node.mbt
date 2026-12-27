@@ -37,6 +37,7 @@ pub(all) enum Tag {
   B
   Small
   Header
+  Bdi
   Main
   Div
   Span
@@ -92,6 +93,7 @@ fn Tag::name(self : Tag) -> String {
     Aside => "aside"
     B => "b"
     Small => "small"
+    Bdi => "bdi"
     Header => "header"
     Main => "main"
     Div => "div"
@@ -144,6 +146,8 @@ pub(all) enum Attribute[I] {
   Maxlength(String)
   Placeholder(String)
   Colspan(String)
+  DataBind(String)
+  For(I)
   DataPort(String)
   Id(I)
   Class(String)
@@ -228,6 +232,8 @@ fn[I] Attribute::write(
     Maxlength(v) => ("maxlength", v)
     Placeholder(v) => ("placeholder", v)
     Colspan(v) => ("colspan", v)
+    DataBind(v) => ("data-bind", v)
+    For(v) => ("for", identify(v))
     DataPort(v) => ("data-port", v)
     Id(v) => ("id", identify(v))
     Class(v) => ("class", v)
@@ -521,7 +527,8 @@ pub fn document(
   head~ : Array[Node[String]],
   body~ : Array[Node[String]],
   css~ : String,
-  script~ : String,
+  script~ : String = "",
+  body_attrs~ : Array[Attribute[String]] = [],
   lang~ : String = "en",
   dir~ : String = "ltr",
 ) -> String raise {
@@ -530,7 +537,19 @@ pub fn document(
     !script.contains("<!--") else {
     fail("Unsafe inline asset")
   }
-  "<!doctype html><html lang=\"\{escape(lang)}\" dir=\"\{escape(dir)}\"><head><meta charset=\"utf-8\">\{render(head)}<style>\{css}</style></head><body>\{render(body)}<script type=\"module\">\{script}</script></body></html>"
+  let out = StringBuilder()
+  out.write_string(
+    "<!doctype html><html lang=\"\{escape(lang)}\" dir=\"\{escape(dir)}\"><head><meta charset=\"utf-8\">\{render(head)}<style>\{css}</style></head><body",
+  )
+  for attr in body_attrs {
+    attr.write(out, id => id)
+  }
+  out.write_string(">\{render(body)}")
+  if !script.is_empty() {
+    out.write_string("<script type=\"module\">\{script}</script>")
+  }
+  out.write_string("</body></html>")
+  out.to_string()
 }
 
 ///|

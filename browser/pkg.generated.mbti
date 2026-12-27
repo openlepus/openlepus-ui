@@ -254,6 +254,7 @@ pub type Scope
 pub fn Scope::clear(Self) -> Unit
 pub fn Scope::keep(Self, Resource) -> Unit
 pub fn Scope::new() -> Self
+pub fn[K, S : Eq, V : Eq] Scope::observe(Self, Array[@components.Field[K, S, V]], () -> S?, (K, V) -> Unit, fallback? : S) -> Unit
 pub fn Scope::on(Self, String, String, () -> Unit, prevent? : Bool) -> Unit
 pub fn Scope::on_choice(Self, String, (String) -> Unit) -> Unit
 pub fn Scope::on_clear(Self, () -> Unit) -> Unit

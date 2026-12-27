@@ -249,3 +249,15 @@ pub fn Scope::on_file(self : Scope, id : String, action : () -> Unit) -> Unit {
   self.keep(by_id(id).file_drop())
   self.on(id, "change", action)
 }
+
+///|
+/// Own the subscription for this mount, including fallback delivery on gaps.
+pub fn[K, S : Eq, V : Eq] Scope::observe(
+  self : Scope,
+  fields : Array[@components.Field[K, S, V]],
+  read : () -> S?,
+  write : (K, V) -> Unit,
+  fallback? : S,
+) -> Unit {
+  self.on_clear(@components.observe(fields, read, write, fallback?))
+}
