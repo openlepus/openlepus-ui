@@ -66,7 +66,7 @@ jobs:
           if [[ -z "$(git tag --list 'v[0-9]*')" ]]; then
             echo "first=true" >> "$GITHUB_OUTPUT"
             env -u GH_TOKEN moon run --deny-warn .github/scripts/prepare.mbtx -- 0.0.1
-            env -u GH_TOKEN moon package
+            env -u GH_TOKEN bash .github/scripts/check-package.sh 0.0.1
             archive=_build/publish/openlepus-ui-0.0.1.zip
             test -s "$archive"
             echo "v0.0.1 at $GITHUB_SHA"
@@ -132,6 +132,7 @@ jobs:
           gh release view "$TAG" --json isDraft --jq '.isDraft' | grep -Fx false
           version="${TAG#v}"
           env -u GH_TOKEN moon run --deny-warn .github/scripts/prepare.mbtx -- "$version"
+          env -u GH_TOKEN bash .github/scripts/check-package.sh "$version"
           if moon view "openlepus/ui@$version" >/dev/null 2>&1; then
             echo "published=true" >> "$GITHUB_OUTPUT"
           fi
