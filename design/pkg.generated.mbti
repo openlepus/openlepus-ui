@@ -63,6 +63,8 @@ pub let control_height : @css.StyleItem
 
 pub let control_radius : @css.StyleItem
 
+pub let disabled_control : Array[@css.StyleItem]
+
 pub let disclosure : Array[@css.StyleItem]
 
 pub fn editable_rows(@css.Selector, add~ : @css.Selector) -> Array[@css.SheetRule]
@@ -97,7 +99,11 @@ pub let operation_status : Array[@css.StyleItem]
 
 pub let pagination : Array[@css.StyleItem]
 
+pub let primary_button : Array[@css.StyleItem]
+
 pub let scope_hint : Array[@css.StyleItem]
+
+pub let separated_section : Array[@css.StyleItem]
 
 pub let separator : Array[@css.StyleItem]
 
@@ -109,9 +115,13 @@ pub fn spread(Int32) -> Array[@css.StyleItem]
 
 pub fn stack(Int32) -> Array[@css.StyleItem]
 
-pub fn stylesheet(@html.Usage, optimize? : Bool) -> String raise
+pub fn stylesheet(@html.Usage, optimize? : Bool, sheet? : Array[@css.SheetRule]) -> String raise
 
 pub let subtle_border : @css.StyleItem
+
+pub fn summary_rules(@css.Selector, @css.Selector) -> Array[@css.SheetRule]
+
+pub fn surface(Int32) -> Array[@css.StyleItem]
 
 pub let table_region : Array[@css.StyleItem]
 

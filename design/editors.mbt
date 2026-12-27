@@ -135,3 +135,30 @@ pub fn editable_rows(
     Global(add.enabled(), [Color(Var(c_accent)), Background([Var(c_soft)])]),
   ]
 }
+
+///|
+/// Compact status summary and its optional editable section.
+pub fn summary_rules(
+  summary : @css.Selector,
+  editor : @css.Selector,
+) -> @css.Stylesheet {
+  [
+    Group([summary, editor], [..stack(5), OverflowWrap(Anywhere)]),
+    Group([summary, editor.child(@css.tag(Span))], muted_caption),
+    Group(
+      [
+        summary.attr_eq("data-state", "absent"),
+        summary.descendant(@css.tag(Span).empty()),
+        editor.attr_eq("data-state", "absent"),
+      ],
+      [Display(None)],
+    ),
+  ]
+}
+
+///|
+pub let separated_section : @css.Style = [
+  BorderTop([Px(1), Solid, Var(c_border)]),
+  PaddingTop(Px(12)),
+  field_gap,
+]

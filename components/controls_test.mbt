@@ -12,8 +12,8 @@ test "views share a stylesheet across locales and escape once at delivery" {
           ]),
           @components.checkbox("enabled", label),
           @components.actions([
-            @components.button("submit", label, disabled=true),
-            @components.feedback("result", inline=true),
+            @components.button({ id: "submit", label, }, disabled=true),
+            @components.feedback("result"),
           ]),
           @components.progress("progress", "A & B"),
         ]),
@@ -43,12 +43,16 @@ test "confirmation keeps cancel enabled and separates dynamic and typed prompts"
       Live("summary"),
       TextEntry("token", "Verify"),
     ] {
-    let view = @components.confirmation(
-      "review",
+    let review : @components.Component[
+      @components.ConfirmationProps[String, String],
+      String,
+    ] = @components.confirmation
+    let view = review({
+      id: "review",
       prompt,
-      confirm=("commit", "Go"),
-      cancel=("back", "Cancel"),
-    )
+      confirm: { id: "commit", label: "Go", },
+      cancel: { id: "back", label: "Cancel", },
+    })
     let html = @html.render([view.lower(registry)])
     assert_true(
       html.contains("id=\"commit\" type=\"button\" disabled>Go</button>"),
@@ -71,15 +75,15 @@ test "confirmation keeps cancel enabled and separates dynamic and typed prompts"
 test "static readings do not evaluate live selectors" {
   let calls = Ref(0)
   let fields = [
-    @components.field("counter", (n : Int32) => {
+    (n : Int32) => {
       calls.val += 1
       n
-    }),
+    },
   ]
-  let view = @components.readings("stats", fields, state="waiting")
+  let view = @components.readings({ id: "stats", fields, }, state="waiting")
   assert_eq(
     @html.render([view]),
-    "<div id=\"stats\" data-state=\"waiting\"><span id=\"counter\"></span></div>",
+    "<div id=\"stats\" data-state=\"waiting\"><span></span></div>",
   )
   assert_eq(calls.val, 0)
 }
@@ -87,13 +91,15 @@ test "static readings do not evaluate live selectors" {
 ///|
 test "embedded sheets see styles in the body and template before serialization" {
   for label in ["Choose file", "选择文件", "اختر ملفًا"] {
-    let picker = @components.file_picker(
-      "file",
-      label,
-      hint="Drop & choose",
-      filename=("name", label),
-      info="info",
-      progress=("progress", label),
+    let refs : @components.FilePicker[String] = {
+      input: "file",
+      filename: "name",
+      info: "info",
+      progress: "progress",
+    }
+    let picker = refs.view(
+      x => x,
+      { label, hint: "Drop & choose", filename: label, progress: label, },
       disabled=true,
       required=true,
     )
@@ -130,7 +136,9 @@ test "disclosure, icon commands, table and pager retain accessible targets" {
       "Help",
       icon=@components.icon("#help"),
     ),
-    @components.action_grid([@components.button("refresh", "Refresh")]),
+    @components.action_grid([
+      @components.button({ id: "refresh", label: "Refresh", }),
+    ]),
     @components.data_table("body", status="summary", ltr=true),
     @components.pagination(previous=("previous", "Back"), next=("next", "Next")),
     @components.operation_status("live"),
@@ -162,7 +170,6 @@ test "custom children and projected readings share one tree" {
   let id : @components.Field[String, String, String] = @components.field(
     "id",
     value => value,
-    strong=true,
     ltr=true,
   )
   let caption : @html.Node[String] = Element(Span, [], [Text("عنوان & ")])
@@ -173,6 +180,56 @@ test "custom children and projected readings share one tree" {
   let row = @components.inline_text([..nodes, @components.reading("status")])
   assert_eq(
     @html.render([Element(Div, [], [row])]),
-    "<div><span><span>عنوان &amp; </span><strong id=\"id\" dir=\"ltr\">&lt;</strong><span id=\"status\"></span></span></div>",
+    "<div><span><span>عنوان &amp; </span><span id=\"id\" dir=\"ltr\">&lt;</span><span id=\"status\"></span></span></div>",
+  )
+}
+
+///|
+test "confirmation references survive locale changes and independent instances" {
+  fn dialog(prefix : String) -> @components.ConfirmationProps[String, Int32] {
+    {
+      id: prefix,
+      prompt: TextEntry(prefix + "-input", 0),
+      confirm: { id: prefix + "-ok", label: 1, },
+      cancel: { id: prefix + "-back", label: 2, },
+    }
+  }
+  let first = dialog("one")
+  let second = dialog("two")
+  for
+    labels in [
+      ["Enter", "Apply", "Cancel"],
+      ["输入", "应用", "取消"],
+      ["إدخال", "تطبيق", "إلغاء"],
+    ] {
+    let text = key => labels[key]
+    let page : @html.Node[String] = Element(Div, [], [
+      first.view(text),
+      second.view(text),
+    ])
+    let ids = page.binding_ids(identify=x => x)
+    assert_eq(ids.length(), 8)
+    assert_eq(ids[2], first.confirm.id)
+    assert_eq(ids[7], second.cancel.id)
+    let registry : @html.StyleRegistry = { entries: [], optimize: true, }
+    let markup = @html.render([page.lower(registry)])
+    for label in labels {
+      assert_true(markup.contains(label))
+    }
+  }
+}
+
+///|
+test "action identity is independent of translation and carries a typed event" {
+  let action = @components.action("reload", on_click=42, key=x => x)
+  let node : @html.Node[String] = action.view(_ => "刷新")
+  assert_eq(action.on_click, 42)
+  assert_eq(
+    @html.render([node]),
+    "<button type=\"button\" data-bind=\"reload\">刷新</button>",
+  )
+  let duplicate : @html.Node[String] = Element(Div, [], [node, node])
+  assert_true(
+    (Some(duplicate.binding_ids(identify=x => x)) catch { _ => None }) is None,
   )
 }

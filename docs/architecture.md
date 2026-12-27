@@ -25,18 +25,26 @@ Page functions compose [`View[I]`](../components/controls.mbt) values. The ident
 using @view {confirmation}
 
 fn review(prompt : String, accept : String, cancel : String) -> @view.View[String] {
-  confirmation(
-    "review",
-    Message(prompt),
-    confirm=("apply", accept),
-    cancel=("cancel", cancel),
-  )
+  confirmation({
+    id: "review",
+    prompt: Message(prompt),
+    confirm: { id: "apply", label: accept },
+    cancel: { id: "cancel", label: cancel },
+  })
 }
 ```
 
+Create one context with `let controls = scope.mount(identify~, text~)`. The context shares the scope's lifetime and supplies localization and node lookup for multiple components. Use `controls.labels.refresh()` after the locale changes.
+
+Declare a button with `@components.action(label, on_click=event, key=code)`. Render it with `.view(text)` and bind it with `controls.action(action, dispatch, disabled=...)`. Use unique stable message keys. The payload stays in MoonBit.
+
+A readings group keeps one root ID. `controls.readings(group, source=..., present=...)` observes independent data and visibility sources. The editor uses a single list ID and an adjacent row template. `controls.editor(editor, label=...)` returns local references indexed by row position and unique column key. Reacquire inputs after removing a row. Clear the scope before replacing a page.
+
+For localized actions, share a `ButtonProps[I, M]` or `ConfirmationProps[I, M]` value between the page and its event handlers. Call `.view(text)` to resolve message keys at page generation and use the same value’s `.id`, `.confirm.id` or `.cancel.id` when binding. Each independent instance needs distinct keys.
+
 `View[I]` is an alias for a static HTML node. Use component functions and array spread to compose siblings without wrapper elements. Custom elements can take the same children directly. The application owns request state, authorization, focus policy and live subscriptions. Static field construction never needs a device sample.
 
-For consumers of the previous component API, remove `from_node` and `to_node` calls and use `field.view()` in place of `field.node()`. Use `strong=true` and `ltr=true` for emphasized identifiers. For other markup, build a custom node with the field's ID. The old `Item`, `panel` and `page` demo API has moved out of the library. See the [showcase](../examples/showcase/main.mbt) for document assembly. A browser mount can use `scope.observe(fields, read, write)` to dispose the subscription with its event handlers.
+For consumers of the previous component API, remove `from_node` and `to_node` calls and use `field.view()` in place of `field.node()`. Apply typography with `field.view(style=@design.metric)`. Keep `ltr=true` for identifiers whose reading direction is fixed. Feedback uses one status span and takes its layout from CSS. Pass `style` and `ltr` to editor rows instead of raw attribute arrays. Share a `FilePicker[I]` between rendering and event handlers, then pass localized strings to its `view` method. For other markup, build a custom node with the field's ID. The old `Item`, `panel` and `page` demo API has moved out of the library. See the [showcase](../examples/showcase/main.mbt) for document assembly. A browser mount can use `scope.observe(fields, read, write)` to dispose the subscription with its event handlers.
 
 | Layer | Representation | Responsibility |
 | --- | --- | --- |

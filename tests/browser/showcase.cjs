@@ -18,11 +18,24 @@ return [root.lang,style.direction,root.scrollWidth<=innerWidth,document.querySel
 [...document.querySelectorAll('input')].every(x=>x.labels.length===1),style.backgroundColor]
 })
 assert.deepEqual(result,[lang,index===2?'rtl':'ltr',true,4,true,colorScheme==='light'?'rgb(242, 246, 251)':'rgb(25, 38, 56)'])
+await page.keyboard.press('Tab')
+assert.equal(await page.evaluate(()=>document.activeElement.id),'stack')
+const columns=()=>page.locator('#samples').evaluate(n=>getComputedStyle(n).gridTemplateColumns.split(' ').length)
+assert.equal(await columns(),width===320?1:2)
+await page.keyboard.press('Space')
+assert.equal(await columns(),1)
+await page.keyboard.press('Space')
+assert.equal(await columns(),width===320?1:2)
+assert.ok(await page.locator('#swatches > span').count() > 10)
 for(const id of ['regular-2','regular-3','dense-2','dense-3']){
 await page.keyboard.press('Tab')
 assert.equal(await page.evaluate(()=>document.activeElement.id),id)
 assert.equal(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineWidth),'3px')
 }
+await page.keyboard.press('Tab')
+await page.keyboard.press('Enter')
+assert.equal(await page.locator('#controls[open] button:disabled').count(),1)
+await page.keyboard.press('Enter')
 }
 }
 await page.close()

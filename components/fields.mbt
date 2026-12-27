@@ -4,7 +4,6 @@
 pub(all) struct Field[K, S, V] {
   id : K
   select : (S) -> V
-  strong : Bool
   ltr : Bool
 }
 
@@ -12,10 +11,9 @@ pub(all) struct Field[K, S, V] {
 pub fn[K, S, V] field(
   id : K,
   select : (S) -> V,
-  strong~ : Bool = false,
   ltr~ : Bool = false,
 ) -> Field[K, S, V] {
-  { id, select, strong, ltr, }
+  { id, select, ltr, }
 }
 
 ///|
@@ -23,8 +21,9 @@ pub fn[K, S, V] field(
 pub fn[K, S, V] Field::view(
   self : Field[K, S, V],
   placeholder? : String,
+  style? : @css.Style,
 ) -> View[K] {
-  reading(self.id, placeholder?, strong=self.strong, ltr=self.ltr)
+  reading(self.id, placeholder?, style?, ltr=self.ltr)
 }
 
 ///|

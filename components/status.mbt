@@ -4,26 +4,45 @@ pub fn[I] operation_status(id : I) -> View[I] {
 }
 
 ///|
-/// A local file, its selection label, metadata and upload progress.
-/// Validation and transfer policy belong to the caller.
-pub fn[I] file_picker(
-  id : I,
-  label : String,
-  hint~ : String,
-  filename~ : (I, String),
-  info~ : I,
-  progress~ : (I, String),
+/// Shared between the static document and the upload handler.
+pub(all) struct FilePicker[I] {
+  input : I
+  filename : I
+  info : I
+  progress : I
+}
+
+///|
+/// Lift local part IDs into the page identifier type during static rendering.
+pub fn[I, K] FilePicker::map(
+  self : FilePicker[I],
+  wrap : (I) -> K,
+) -> FilePicker[K] {
+  {
+    input: wrap(self.input),
+    filename: wrap(self.filename),
+    info: wrap(self.info),
+    progress: wrap(self.progress),
+  }
+}
+
+///|
+pub fn[I, M] FilePicker::view(
+  self : FilePicker[I],
+  text : (M) -> String,
+  props : FilePickerProps[M],
   disabled~ : Bool = false,
   required~ : Bool = false,
 ) -> View[I] {
-  let attrs : Array[@html.Attribute[I]] = [Type("file"), Id(id)]
+  let { label, hint, filename, progress, } = props
+  let attrs : Array[@html.Attribute[I]] = [Type("file"), Id(self.input)]
   if disabled {
     attrs.push(Disabled)
   }
   if required {
     attrs.push(Required)
   }
-  attrs.push(AriaLabel(label))
+  attrs.push(AriaLabel(text(label)))
   Element(Div, [Inline(@design.file_transfer)], [
     Element(Label, [Inline(@design.file_picker)], [
       Element(
@@ -51,11 +70,11 @@ pub fn[I] file_picker(
           ),
         ],
       ),
-      Element(Span, [], [Text(hint)]),
-      Element(Span, [Id(filename.0)], [Text(filename.1)]),
+      Element(Span, [], [Text(text(hint))]),
+      Element(Span, [Id(self.filename)], [Text(text(filename))]),
       Void(Input, attrs),
     ]),
-    Element(Span, [Id(info)], []),
-    Element(Progress, [Id(progress.0), Hidden, AriaLabel(progress.1)], []),
+    Element(Span, [Id(self.info)], []),
+    Element(Progress, [Id(self.progress), Hidden, AriaLabel(text(progress))], []),
   ])
 }

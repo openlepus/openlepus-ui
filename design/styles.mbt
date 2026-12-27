@@ -13,9 +13,10 @@ pub fn stack(space : Int32) -> @css.Style {
 }
 
 ///|
-fn panel(space : Int32) -> @css.Style {
+pub fn surface(space : Int32) -> @css.Style {
   [
     ..stack(space),
+    subtle_border,
     Padding([Px(space)]),
     BorderRadius([Px(16)]),
     Background([Var(c_surface)]),
@@ -36,9 +37,28 @@ let control : @css.Style = [
 ]
 
 ///|
+pub let primary_button : @css.Style = [
+  ..control,
+  control_height,
+  Color(Var(c_surface)),
+  Background([Var(c_accent)]),
+  BorderColor([Var(c_accent)]),
+  Cursor(Pointer),
+]
+
+///|
+pub let disabled_control : @css.Style = [
+  Color(Var(c_muted)),
+  Background([Var(c_soft)]),
+  BorderColor([Var(c_border)]),
+  Cursor(NotAllowed),
+]
+
+///|
 pub fn stylesheet(
   usage : @html.Usage,
   optimize~ : Bool = false,
+  sheet~ : @css.Stylesheet = [],
 ) -> String raise {
   let entries : Array[(String, @html.Role, @css.Style)] = [
     (
@@ -54,36 +74,19 @@ pub fn stylesheet(
         Background([Var(c_soft)]),
       ],
     ),
-    ("comfortable", @html.Role::Comfortable, panel(24)),
-    ("compact", @html.Role::Compact, panel(12)),
+    ("comfortable", @html.Role::Comfortable, surface(24)),
+    ("compact", @html.Role::Compact, surface(12)),
     ("row", @html.Role::Row, row),
     ("metric", @html.Role::Metric, [FontSize(Px(32)), FontWeight(700)]),
     ("status", @html.Role::Status, [Color(Var(c_accent)), FontWeight(600)]),
     ("input", @html.Role::Input, control),
-    (
-      "button",
-      @html.Role::Button,
-      [
-        ..control,
-        Color(Var(c_surface)),
-        Background([Var(c_accent)]),
-        Cursor(Pointer),
-      ],
-    ),
+    ("button", @html.Role::Button, primary_button),
   ]
-  @css.compile(
-    entries.filter_map(entry => {
-      usage.lookup(entry.1).map(name => (entry.0, name, entry.2))
-    }),
-    colors=[
-      ("surface", c_surface),
-      ("ink", c_text),
-      ("canvas", c_soft),
-      ("accent", c_accent),
-      ("edge", c_control),
-    ],
-    optimize~,
-  )
+  let active = entries.filter_map(entry => {
+    usage.lookup(entry.1).map(name => (entry.0, name, entry.2))
+  })
+  let base : @css.Stylesheet = active.map(entry => Include(entry.2))
+  @css.compile(active, sheet=[..base, ..sheet], colors~, optimize~)
 }
 
 ///|

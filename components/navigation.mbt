@@ -96,8 +96,8 @@ pub fn[I] action_grid(children : Array[View[I]]) -> View[I] {
 ///|
 pub fn[I] pagination(previous~ : (I, String), next~ : (I, String)) -> View[I] {
   layout([Inline(@design.pagination)], [
-    button(previous.0, previous.1, disabled=true),
-    button(next.0, next.1, disabled=true),
+    button({ id: previous.0, label: previous.1, }, disabled=true),
+    button({ id: next.0, label: next.1, }, disabled=true),
   ])
 }
 

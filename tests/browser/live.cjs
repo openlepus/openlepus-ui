@@ -16,13 +16,14 @@ const results=await page.evaluate(async ([b,frames])=>{
 let writes=0,refreshes=0
 const api=await bind(Uint8Array.fromBase64(b),document,()=>writes++,()=>refreshes++)
 const check=(ok)=>{if(!ok)throw Error("live invariant failed")}
-const input=document.querySelector("input"), metric=document.querySelector("#regular-1")
+const input=document.querySelector("#regular-2"), metric=document.querySelector("#regular-1")
 input.value="draft";input.focus();input.setSelectionRange(1,3)
 let receive=api.start()
 const click=()=>document.querySelector("#regular-3").click();click();check(refreshes===1)
 for(const [seq,rx,ok] of frames){receive(seq,rx,ok);check(metric.textContent===(rx<0?"—":rx+" Mbps"));check(document.querySelector("#regular-0").textContent===(ok?"Online":"Unavailable"))}
 receive(0,128,true);const scroll=scrollY
 api.language("ar")
+check(document.querySelector("#palette h2").textContent==="ألوان الواجهة")
 check(metric.textContent==="١٢٨ Mbps" && document.dir==="rtl" && document.activeElement===input && input.selectionStart===1 && input.value==="draft" && scroll===scrollY)
 receive(2,1,true);check(metric.textContent==="—")
 receive(3,2,true);check(metric.textContent==="—")
