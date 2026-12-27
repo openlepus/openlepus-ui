@@ -75,3 +75,18 @@ test "shared and component classes retain independent placement" {
     ".u1{display:grid}.u0{display:flex}",
   )
 }
+
+///|
+test "bindings check serialized names and separate template scopes" {
+  let item : @html.Node[String] = Void(Input, [Id("entry")])
+  let page : @html.Node[String] = Element(Div, [], [
+    item,
+    Element(Template, [], [item]),
+  ])
+  assert_eq(page.binding_ids(identify=x => x).length(), 2)
+  let bad : @html.Node[String] = Element(Div, [Id("ENTRY")], [item])
+  assert_true(
+    (Some(bad.binding_ids(identify=x => x.to_lower())) catch { _ => None })
+    is None,
+  )
+}

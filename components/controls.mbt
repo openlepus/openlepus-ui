@@ -47,10 +47,10 @@ pub fn[I] inline_text(children : Array[View[I]]) -> View[I] {
 
 ///|
 pub fn[I, S, V] readings(
-  id : I,
-  fields : Array[Field[I, S, V]],
+  props : ReadingsProps[I, S, V],
   state? : String,
 ) -> View[I] {
+  let { id, fields, } = props
   let attrs : Array[@html.Attribute[I]] = [Id(id)]
   if state is Some(value) {
     attrs.push(DataState(value))
@@ -92,7 +92,8 @@ pub fn[I] editor_panel(
 }
 
 ///|
-pub fn[I] button(id : I, label : String, disabled~ : Bool = false) -> View[I] {
+pub fn[I] button(props : ButtonProps[I], disabled~ : Bool = false) -> View[I] {
+  let { id, label, } = props
   let attrs : Array[@html.Attribute[I]] = [Id(id), Type("button")]
   if disabled {
     attrs.push(Disabled)
@@ -146,12 +147,8 @@ pub(all) enum Prompt[I] {
 
 ///|
 /// Confirmation starts disabled until the owner has validated the request.
-pub fn[I] confirmation(
-  id : I,
-  prompt : Prompt[I],
-  confirm~ : (I, String),
-  cancel~ : (I, String),
-) -> View[I] {
+pub fn[I] confirmation(props : ConfirmationProps[I]) -> View[I] {
+  let { id, prompt, confirm, cancel, } = props
   let content : View[I] = match prompt {
     Message(label) => Element(P, [], [Text(label)])
     Live(target) => Element(P, [Id(target)], [])
@@ -159,10 +156,7 @@ pub fn[I] confirmation(
   }
   editor_panel(id, [
     content,
-    actions([
-      button(confirm.0, confirm.1, disabled=true),
-      button(cancel.0, cancel.1),
-    ]),
+    actions([button(confirm, disabled=true), button(cancel)]),
   ])
 }
 

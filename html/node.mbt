@@ -587,3 +587,39 @@ pub fn[I] Node::static_html(
   tree.write_tree(out, identify~, colors~, registry~)
   out.to_string()
 }
+
+///|
+/// Collect a page's typed bindings in document order before serialization.
+/// A template has its own ID scope until its contents are cloned.
+pub fn[I] Node::binding_ids(
+  self : Node[I],
+  identify~ : (I) -> String,
+) -> Array[String] raise {
+  let ids = []
+  fn visit(node : Node[I], seen : Map[String, Bool]) -> Unit raise {
+    let attrs = match node {
+      Text(_) | Sheet(_) => return
+      Element(_, a, _) | Void(_, a) => a
+    }
+    let mut bound = false
+    for attr in attrs {
+      if attr is Id(key) {
+        let name = identify(key)
+        guard !bound && !name.is_empty() && !seen.contains(name) else {
+          fail("Invalid or duplicate binding: " + name)
+        }
+        seen[name] = true
+        bound = true
+        ids.push(name)
+      }
+    }
+    if node is Element(tag, _, children) {
+      let scope = if tag is Template { {} } else { seen }
+      for child in children {
+        visit(child, scope)
+      }
+    }
+  }
+  visit(self, {})
+  ids
+}

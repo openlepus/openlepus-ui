@@ -18,3 +18,10 @@ test "asset cache keys change with final bytes" {
   assert_true(fingerprint(b"abc") != fingerprint(b"abd"))
   assert_eq(fingerprint(b"abc"), "e71fa2190541574b")
 }
+
+///|
+test "binding names preserve acronym runs" {
+  assert_eq(binding_name("PoolEmpty"), "pool-empty")
+  assert_eq(binding_name("AAAA"), "aaaa")
+  assert_true((Some(binding_name("bad name")) catch { _ => None }) is None)
+}

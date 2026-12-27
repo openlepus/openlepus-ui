@@ -12,7 +12,7 @@ test "views share a stylesheet across locales and escape once at delivery" {
           ]),
           @components.checkbox("enabled", label),
           @components.actions([
-            @components.button("submit", label, disabled=true),
+            @components.button({ id: "submit", label, }, disabled=true),
             @components.feedback("result"),
           ]),
           @components.progress("progress", "A & B"),
@@ -43,12 +43,16 @@ test "confirmation keeps cancel enabled and separates dynamic and typed prompts"
       Live("summary"),
       TextEntry("token", "Verify"),
     ] {
-    let view = @components.confirmation(
-      "review",
+    let review : @components.Component[
+      @components.ConfirmationProps[String],
+      String,
+    ] = @components.confirmation
+    let view = review({
+      id: "review",
       prompt,
-      confirm=("commit", "Go"),
-      cancel=("back", "Cancel"),
-    )
+      confirm: { id: "commit", label: "Go", },
+      cancel: { id: "back", label: "Cancel", },
+    })
     let html = @html.render([view.lower(registry)])
     assert_true(
       html.contains("id=\"commit\" type=\"button\" disabled>Go</button>"),
@@ -76,7 +80,7 @@ test "static readings do not evaluate live selectors" {
       n
     }),
   ]
-  let view = @components.readings("stats", fields, state="waiting")
+  let view = @components.readings({ id: "stats", fields, }, state="waiting")
   assert_eq(
     @html.render([view]),
     "<div id=\"stats\" data-state=\"waiting\"><span id=\"counter\"></span></div>",
@@ -94,10 +98,8 @@ test "embedded sheets see styles in the body and template before serialization" 
       progress: "progress",
     }
     let picker = refs.view(
-      label,
-      hint="Drop & choose",
-      filename=label,
-      progress=label,
+      x => x,
+      { label, hint: "Drop & choose", filename: label, progress: label, },
       disabled=true,
       required=true,
     )
@@ -134,7 +136,9 @@ test "disclosure, icon commands, table and pager retain accessible targets" {
       "Help",
       icon=@components.icon("#help"),
     ),
-    @components.action_grid([@components.button("refresh", "Refresh")]),
+    @components.action_grid([
+      @components.button({ id: "refresh", label: "Refresh", }),
+    ]),
     @components.data_table("body", status="summary", ltr=true),
     @components.pagination(previous=("previous", "Back"), next=("next", "Next")),
     @components.operation_status("live"),

@@ -27,15 +27,14 @@ pub fn[I, K] FilePicker::map(
 }
 
 ///|
-pub fn[I] FilePicker::view(
+pub fn[I, M] FilePicker::view(
   self : FilePicker[I],
-  label : String,
-  hint~ : String,
-  filename~ : String,
-  progress~ : String,
+  text : (M) -> String,
+  props : FilePickerProps[M],
   disabled~ : Bool = false,
   required~ : Bool = false,
 ) -> View[I] {
+  let { label, hint, filename, progress, } = props
   let attrs : Array[@html.Attribute[I]] = [Type("file"), Id(self.input)]
   if disabled {
     attrs.push(Disabled)
@@ -43,7 +42,7 @@ pub fn[I] FilePicker::view(
   if required {
     attrs.push(Required)
   }
-  attrs.push(AriaLabel(label))
+  attrs.push(AriaLabel(text(label)))
   Element(Div, [Inline(@design.file_transfer)], [
     Element(Label, [Inline(@design.file_picker)], [
       Element(
@@ -71,11 +70,11 @@ pub fn[I] FilePicker::view(
           ),
         ],
       ),
-      Element(Span, [], [Text(hint)]),
-      Element(Span, [Id(self.filename)], [Text(filename)]),
+      Element(Span, [], [Text(text(hint))]),
+      Element(Span, [Id(self.filename)], [Text(text(filename))]),
       Void(Input, attrs),
     ]),
     Element(Span, [Id(self.info)], []),
-    Element(Progress, [Id(self.progress), Hidden, AriaLabel(progress)], []),
+    Element(Progress, [Id(self.progress), Hidden, AriaLabel(text(progress))], []),
   ])
 }

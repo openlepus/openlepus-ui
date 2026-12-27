@@ -76,12 +76,11 @@ pub fn[I, M] Editor::labels(
 pub fn[I, M] Editor::section(
   self : Editor[I, M],
   text : (M) -> String,
-  title~ : M,
-  hint~ : (I, M),
+  props : EditorProps[I, M],
   state? : String,
-  id~ : I,
   ltr~ : Bool = false,
 ) -> View[I] {
+  let { id, title, hint, } = props
   let attrs : Array[@html.Attribute[I]] = [Id(id)]
   if state is Some(value) {
     attrs.push(DataState(value))

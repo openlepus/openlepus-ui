@@ -25,12 +25,12 @@ Page functions compose [`View[I]`](../components/controls.mbt) values. The ident
 using @view {confirmation}
 
 fn review(prompt : String, accept : String, cancel : String) -> @view.View[String] {
-  confirmation(
-    "review",
-    Message(prompt),
-    confirm=("apply", accept),
-    cancel=("cancel", cancel),
-  )
+  confirmation({
+    id: "review",
+    prompt: Message(prompt),
+    confirm: { id: "apply", label: accept },
+    cancel: { id: "cancel", label: cancel },
+  })
 }
 ```
 

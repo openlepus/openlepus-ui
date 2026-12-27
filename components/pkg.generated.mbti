@@ -13,13 +13,13 @@ pub fn[I] actions(Array[@html.Node[I]]) -> @html.Node[I]
 
 pub fn[K, S, V : Eq] bindings(Array[Field[K, S, V]], (K, V) -> Unit) -> (S?) -> Unit
 
-pub fn[I] button(I, String, disabled? : Bool) -> @html.Node[I]
+pub fn[I] button(ButtonProps[I], disabled? : Bool) -> @html.Node[I]
 
 pub fn[I] card(Array[@html.Node[I]], style? : Array[@css.StyleItem]) -> @html.Node[I]
 
 pub fn[I] checkbox(I, String) -> @html.Node[I]
 
-pub fn[I] confirmation(I, Prompt[I], confirm~ : (I, String), cancel~ : (I, String)) -> @html.Node[I]
+pub fn[I] confirmation(ConfirmationProps[I]) -> @html.Node[I]
 
 pub fn[I] data_table(I, status~ : I, ltr? : Bool) -> @html.Node[I]
 
@@ -57,7 +57,7 @@ pub fn[I] progress(I, String) -> @html.Node[I]
 
 pub fn[I] reading(I, placeholder? : String, style? : Array[@css.StyleItem], ltr? : Bool) -> @html.Node[I]
 
-pub fn[I, S, V] readings(I, Array[Field[I, S, V]], state? : String) -> @html.Node[I]
+pub fn[I, S, V] readings(ReadingsProps[I, S, V], state? : String) -> @html.Node[I]
 
 pub fn[T] rows(Int32, trim~ : (Int32) -> Unit, read~ : (Int32) -> T, write~ : (Int32, T) -> Unit) -> Rows[T]
 
@@ -70,6 +70,18 @@ pub fn[I] text_input(I, String, password? : Bool, ltr? : Bool) -> @html.Node[I]
 // Errors
 
 // Types and methods
+pub(all) struct ButtonProps[I] {
+  id : I
+  label : String
+}
+
+pub(all) struct ConfirmationProps[I] {
+  id : I
+  prompt : Prompt[I]
+  confirm : ButtonProps[I]
+  cancel : ButtonProps[I]
+}
+
 pub struct Editor[I, M] {
   list : I
   template : I
@@ -79,7 +91,13 @@ pub struct Editor[I, M] {
 }
 pub fn[I, M] Editor::labels(Self[I, M], Int32, (I, M) -> Unit) -> Unit
 pub fn[I, M] Editor::nodes(Self[I, M], (M) -> String, style? : Array[@css.StyleItem], ltr? : Bool) -> Array[@html.Node[I]]
-pub fn[I, M] Editor::section(Self[I, M], (M) -> String, title~ : M, hint~ : (I, M), state? : String, id~ : I, ltr? : Bool) -> @html.Node[I]
+pub fn[I, M] Editor::section(Self[I, M], (M) -> String, EditorProps[I, M], state? : String, ltr? : Bool) -> @html.Node[I]
+
+pub(all) struct EditorProps[I, M] {
+  id : I
+  title : M
+  hint : (I, M)
+}
 
 pub(all) struct Field[K, S, V] {
   id : K
@@ -95,7 +113,14 @@ pub(all) struct FilePicker[I] {
   progress : I
 }
 pub fn[I, K] FilePicker::map(Self[I], (I) -> K) -> Self[K]
-pub fn[I] FilePicker::view(Self[I], String, hint~ : String, filename~ : String, progress~ : String, disabled? : Bool, required? : Bool) -> @html.Node[I]
+pub fn[I, M] FilePicker::view(Self[I], (M) -> String, FilePickerProps[M], disabled? : Bool, required? : Bool) -> @html.Node[I]
+
+pub(all) struct FilePickerProps[M] {
+  label : M
+  hint : M
+  filename : M
+  progress : M
+}
 
 pub(all) enum IconAction[I] {
   Invoke(I)
@@ -111,6 +136,11 @@ pub(all) enum Prompt[I] {
   TextEntry(I, String)
 }
 
+pub(all) struct ReadingsProps[I, S, V] {
+  id : I
+  fields : Array[Field[I, S, V]]
+}
+
 type Rows[T]
 pub fn[T] Rows::add(Self[T], (Int32) -> Unit) -> Int32?
 pub fn[T] Rows::draft(Self[T]) -> Array[T]
@@ -120,6 +150,8 @@ pub fn[T] Rows::load(Self[T], Array[T], create~ : (Int32) -> Unit) -> Unit
 pub fn[T] Rows::remove(Self[T], Int32) -> Bool
 
 // Type aliases
+pub type Component[P, I] = (P) -> @html.Node[I]
+
 pub using @html {type Node as View}
 
 // Traits

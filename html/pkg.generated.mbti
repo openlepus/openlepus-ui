@@ -96,6 +96,7 @@ pub(all) enum Node[I] {
   Element(Tag, Array[Attribute[I]], Array[Node[I]])
   Void(VoidTag, Array[Attribute[I]])
 }
+pub fn[I] Node::binding_ids(Self[I], identify~ : (I) -> String) -> Array[String] raise
 pub fn[I] Node::lower(Self[I], StyleRegistry) -> Self[I]
 pub fn[I] Node::static_html(Self[I], identify~ : (I) -> String, colors? : Array[(String, @css.ColorVar)]) -> String
 pub fn[I] Node::to_html(Self[I], Self[I], identify~ : (I) -> String) -> String
