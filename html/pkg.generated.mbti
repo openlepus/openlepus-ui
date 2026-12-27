@@ -7,6 +7,7 @@ pub fn escape(String) -> String
 // Errors
 
 // Types and methods
+#derive(Eq, Hash)
 pub(all) enum Role {
   Page
   Comfortable
@@ -17,7 +18,11 @@ pub(all) enum Role {
   Input
   Button
 }
-pub fn Role::text(Self) -> String
+
+type Usage
+pub fn Usage::lookup(Self, Role) -> String?
+pub fn Usage::new(compact? : Bool) -> Self
+pub fn Usage::register(Self, Role) -> String
 
 // Type aliases
 

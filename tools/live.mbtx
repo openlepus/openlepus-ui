@@ -19,6 +19,8 @@ async fn main {
     #|await page.setContent(markup)
     #|await page.addScriptTag({content:bridge.replace("export async","async")})
     #|let net;const fixture=process.env.PROJECTION?fs.readFileSync(process.env.PROJECTION,"utf8").trim().split("\n").map(line=>{const f=JSON.parse(line);net=f.data["network.status"]??net;return [f.type==="snapshot"?0:Number(f.revision)-1,net.traffic?Math.floor(net.traffic.download_bps/1000000):-1,net.controller==="Current"]}):[]
+    #|const gzip=require("node:zlib").gzipSync,all=require("node:child_process").execFileSync("moon",["run","build/showcase"],{encoding:"utf8"}).trim().split("\n")
+    #|console.log("gzip bytes per page with embedded CSS, Wasm, adapter, combined",all.map(html=>{const sizes=[html,binary,bridge].map(data=>gzip(data).length);return [...sizes,sizes.reduce((a,b)=>a+b)]}))
     #|const results=await page.evaluate(async ([b,frames])=>{
     #|let writes=0
     #|const api=await bind(Uint8Array.fromBase64(b),document,()=>writes++)

@@ -18,3 +18,11 @@ A local run replayed 41 synthetic OpenLepus dashboard frames including partial u
 The example used 19,650 bytes of Wasm and 2,330 bytes of English HTML with embedded CSS. It halves writes to the two panels. Timings vary. This isolated comparison excludes network, decoding, forced painting and process memory. The full OpenLepus dashboard already uses selective updates. Its earlier 400-frame chart baseline of 271.2 ms covers more work and cannot be compared directly. Retain its existing feed and chart renderer. There is no evidence here for replacing them or claiming a production speedup.
 
 Only the synthetic history selection is in scope. No Insight integration. The adapters are experiments, not a release contract.
+
+## Evidence and build output
+
+Follow matches a validated receipt against the resource and its bounded journal. A missing receipt cannot claim a later success. Applications retain authorization, trial rules and rollback. The firmware test formats the same evidence in three languages with a single send.
+
+Build each page with one Usage table. Register dynamic roots before rendering. Only export roles that the page requests. The browser adapter discovers data-bind targets independently of the generated names. IDs and label links remain stable. The optimizer is restricted to this explicit catalog and the CSS compiler's existing safe rewrites.
+
+A local gzip comparison includes embedded styles, release Wasm and the live adapter. English changed from 11,284 to 11,258 bytes, Chinese from 11,350 to 11,315 and Arabic from 11,368 to 11,334. Treat sizes as observations only. Run the live probe to recalculate as the adapter evolves.

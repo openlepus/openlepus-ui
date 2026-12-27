@@ -1,13 +1,12 @@
 // Host receives decoded changes from the product's existing feed.
 export async function bind(bytes, root = document, count = () => {}) {
   const doc = root.documentElement;
-  const fields = {
-    heading: "h1", regular: ".a strong", dense: ".b strong",
-    speed: "div.r span", host: "label", button: "button",
-    rate: "div.r bdi", status: "section > span"
-  };
-  const nodes = new Map(Object.entries(fields).map(([key,selector]) =>
-    [key, Array.from(root.querySelectorAll(selector))]));
+  const nodes = new Map();
+  for (const node of root.querySelectorAll("[data-bind]")) {
+    const key = node.dataset.bind;
+    if (!nodes.has(key)) nodes.set(key, []);
+    nodes.get(key).push(node);
+  }
   let mount, language, sample, select, complete, controller;
   const cancel = () => { controller?.abort(); controller = undefined; };
   const ui = {
