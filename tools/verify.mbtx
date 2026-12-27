@@ -35,7 +35,7 @@ async fn main {
     true
   })
   guard stale.exit_code != 0 &&
-    stale.stderr_text().contains("Stale Spiro output") else {
+    stale.stderr_text().contains("Stale CSS output") else {
     fail("Missed stale output")
   }
   ignore(run(build))

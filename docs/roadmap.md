@@ -2,9 +2,9 @@
 
 OpenLepus is the primary integration fixture. Insight is evolving and supplies ideas for synthetic history workloads only. M3 has two independent tracks. M4 gates adoption. No release or downstream change is implied.
 
-## M0 · Recover the typed CSS baseline
+## M0 · Establish the typed CSS baseline
 
-Import the reviewed Apache-2.0 source from b29dc50aa6e49b3f15b761f4ab43e3711859ae38 under openlepus/ui/css. Preserve attribution, fixtures and generation inputs. Update imports, tooling and CI paths. Compare generated interfaces after normalizing names, regenerate twice, run CSS tests and prove a standalone consumer needs no browser runtime.
+Establish the typed CSS package under `openlepus/ui/css` with the Apache-2.0 license, fixtures and reproducible generation inputs. Verify generated interfaces, run generation twice, test the compiler and confirm that a standalone consumer needs no browser runtime.
 
 ## M1 · Build a shared visual system
 

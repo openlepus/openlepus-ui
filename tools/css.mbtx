@@ -134,7 +134,7 @@ async fn main {
     entries.join(",") +
     (if sheets.is_empty() { "], colors=[" } else { "], sheet=" + sheets[0] + ", colors=[" }) +
     colors.join(",") +
-    "], variables=vars, data_theme=\{manual}, optimize=\{optimize})); println(\"SPIRO_OK\") }\n",
+    "], variables=vars, data_theme=\{manual}, optimize=\{optimize})); println(\"CSS_BUILD_OK\") }\n",
   )
   let output_text = @process.run(
     "moon",
@@ -142,7 +142,7 @@ async fn main {
     stdout=Collect,
   ).stdout_text()
   let lines = output_text.split("\n").collect()
-  guard lines.length() >= destinations.length()+3 && lines[lines.length()-2] == "SPIRO_OK" else { fail("Style compilation failed") }
+  guard lines.length() >= destinations.length()+3 && lines[lines.length()-2] == "CSS_BUILD_OK" else { fail("Style compilation failed") }
   for i,dest in destinations {
     let (file,name) = dest
     let id = lines[i]
@@ -155,7 +155,7 @@ async fn main {
     for file, content in files {
       let path = output + "/" + file
       guard @fs.exists(path) && @fs.read_text(path) == content else {
-        fail("Stale Spiro output: " + path)
+        fail("Stale CSS output: " + path)
       }
     }
     return
@@ -164,7 +164,7 @@ async fn main {
   let exists = @fs.exists(output)
   if exists {
     guard @fs.exists(output + "/packages.txt") else {
-      fail("Expected a Spiro output directory")
+      fail("Expected a CSS output directory")
     }
     let previous = @fs.read_lines(output + "/packages.txt")
     for name in @fs.readdir(output, include_hidden=true) {

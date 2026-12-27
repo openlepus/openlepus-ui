@@ -1,6 +1,6 @@
 # Typed CSS
 
-The CSS sources, generation tools and examples were adapted from the Apache-2.0 OpenLepus Spiro project at b29dc50aa6e49b3f15b761f4ab43e3711859ae38. The module is now `openlepus/ui`. Import `openlepus/ui/css` in an author package.
+The typed CSS package is part of the Apache-2.0 licensed OpenLepus UI module. Import `openlepus/ui/css` in an author package.
 
 ```moonbit
 pub let panel : @css.Style = [
