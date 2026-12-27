@@ -108,7 +108,21 @@ async function run() {
         assert.equal(requests.filter(p=>p.endsWith(".wasm")).length,1)
         await page.click("#add-reservation")
         await page.fill("#reservation-list input","draft")
+        await page.locator("#dhcp-status").evaluate(node=>{
+          node.replaceChildren("one", document.createElement("i"), "two")
+          node.dataset.lTitle="مساعدة"
+          node.title="Help"
+          node.setAttribute("data-l-0","old")
+          node.setAttribute("data-l-2","stale")
+          node.setAttribute("aria-label","label")
+          node.setAttribute("data-l-aria-label","old label")
+          node.setAttribute("aria-valuetext","42")
+          node.setAttribute("data-l-aria-valuetext","old value")
+        })
         await page.click("#language")
+        assert.equal(await page.getAttribute("#dhcp-status","title"),"مساعدة")
+        assert.equal(await page.getAttribute("#dhcp-status","aria-valuetext"),"42")
+        assert.equal(await page.getAttribute("#dhcp-status","aria-label"),null)
         await wait("dhcp-status","مرحبا")
         assert.equal(await page.locator("html").getAttribute("dir"),"rtl")
         assert.equal(await page.inputValue("#reservation-list input"),"draft")

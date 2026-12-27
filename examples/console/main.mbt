@@ -46,8 +46,12 @@ fn main {
   if @browser.by_id("dispose").exists() {
     scope.keep(
       @browser.by_id("language").listen("click", _ => {
-        @browser.set_language("ar", "rtl")
         status.set_text("مرحبا")
+        status.set_attr("aria-valuetext", "42")
+        status.remove_attr("aria-label")
+        if !@browser.swap_language("ar", "rtl") {
+          @browser.set_language("ar", "rtl")
+        }
       }),
     )
     scope.keep(list.listen("keydown", event => status.set_text(event.key())))
