@@ -1,6 +1,8 @@
+<img src="https://raw.githubusercontent.com/openlepus/openlepus-ui/main/docs/logo.png" width="96" height="96" alt="OpenLepus UI">
+
 # OpenLepus UI
 
-<p align="center">
+<p>
   <a href="https://github.com/openlepus/openlepus-ui/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/openlepus/openlepus-ui/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
   <a href="https://github.com/openlepus/openlepus-ui/releases/latest"><img src="https://img.shields.io/github/v/release/openlepus/openlepus-ui" alt="Latest release"></a>
   <a href="https://mooncakes.io/docs/openlepus/ui"><img src="https://img.shields.io/badge/Mooncakes-openlepus%2Fui-6954ba" alt="Mooncakes package"></a>
