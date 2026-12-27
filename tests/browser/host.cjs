@@ -29,7 +29,7 @@ document.querySelector("#stop").click()
 fire()
 return [log.filter(x=>x!=="error"),source.active,source.callbacks.length,timer.active,timer.callbacks.length]
 },fs.readFileSync("_build/wasm-gc/release/build/tests/fixtures/host/host.wasm").toString("base64"))
-assert.deepEqual(result,[["hide","restore","مرحبا"],false,0,false,0])
+assert.deepEqual(result,[["writes=200","hide","restore","مرحبا"],false,0,false,0])
 }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

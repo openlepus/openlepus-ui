@@ -202,6 +202,7 @@ pub type Scope
 pub fn Scope::clear(Self) -> Unit
 pub fn Scope::keep(Self, Resource) -> Unit
 pub fn Scope::new() -> Self
+pub fn Scope::on_clear(Self, () -> Unit) -> Unit
 
 // Type aliases
 

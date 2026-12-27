@@ -15,3 +15,20 @@ test "observe invalidates a gap, skips unchanged fields and detaches" {
   source.set(Some((2, 3)))
   assert_eq(writes, [("first", 1), ("first", 1)])
 }
+
+///|
+test "a missing snapshot can explicitly render an absent value" {
+  let source : @signals.Signal[Int32??] = @signals.signal(Some(Some(4)))
+  let writes = []
+  let stop = @components.observe(
+    [@components.field("value", v => v)],
+    () => source.get(),
+    (_, v) => writes.push(v),
+    fallback=None,
+  )
+  defer stop()
+  source.set(None)
+  source.set(Some(None))
+  source.set(Some(Some(4)))
+  assert_eq(writes, [Some(4), None, Some(4)])
+}

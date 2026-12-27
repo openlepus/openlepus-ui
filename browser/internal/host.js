@@ -36,10 +36,15 @@ export const host = {
     for (const entry of scope) if (!entry.active) scope.delete(entry);
     scope.add(r);
   },
+  // @field on_clear
+  on_clear(scope, stop) {
+    scope.add(resource([], stop));
+  },
   // @field clear
   clear(scope) {
-    for (const entry of scope) entry.release();
+    const entries = Array.from(scope);
     scope.clear();
+    for (const entry of entries) entry.release();
   },
   // @field by_id
   by_id: id => document.getElementById(id) ?? false,

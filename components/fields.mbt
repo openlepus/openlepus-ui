@@ -118,7 +118,7 @@ pub fn[K, S : Eq, V : Eq] observe(
   fields : Array[Field[K, S, V]],
   read : () -> S?,
   write : (K, V) -> Unit,
-  fallback~ : S? = None,
+  fallback? : S,
 ) -> () -> Unit {
   let paint = bindings(fields, write)
   @reactive.observe(read, s => paint(Some(s)), gap=() => paint(fallback))

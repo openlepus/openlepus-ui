@@ -13,7 +13,7 @@ pub fn[I, M] editor(I, I, Array[(M, (Int32) -> I)], remove~ : (M, (Int32) -> I),
 
 pub fn[K, S, V] field(K, (S) -> V) -> Field[K, S, V]
 
-pub fn[K, S : Eq, V : Eq] observe(Array[Field[K, S, V]], () -> S?, (K, V) -> Unit, fallback? : S?) -> () -> Unit
+pub fn[K, S : Eq, V : Eq] observe(Array[Field[K, S, V]], () -> S?, (K, V) -> Unit, fallback? : S) -> () -> Unit
 
 pub fn page(@i18n.Locale, @html.Usage, (@html.Usage) -> String) -> String
 
