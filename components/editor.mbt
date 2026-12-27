@@ -1,21 +1,19 @@
 ///|
 pub struct Editor[I, M] {
   list : I
-  template : I
-  inputs : Array[(M, (Int32) -> I)]
-  remove : (M, (Int32) -> I)
+  inputs : Array[M]
+  remove : M
   add : M
 }
 
 ///|
 pub fn[I, M] editor(
   list : I,
-  template : I,
-  inputs : Array[(M, (Int32) -> I)],
-  remove~ : (M, (Int32) -> I),
+  inputs : Array[M],
+  remove~ : M,
   add~ : M,
 ) -> Editor[I, M] {
-  { list, template, inputs, remove, add, }
+  { list, inputs, remove, add, }
 }
 
 ///|
@@ -27,7 +25,7 @@ pub fn[I, M] Editor::nodes(
 ) -> Array[@html.Node[I]] {
   [
     Element(Ul, [Id(self.list)], []),
-    Element(Template, [Id(self.template)], [
+    Element(Template, [], [
       Element(Li, [], [
         Element(
           Div,
@@ -38,7 +36,7 @@ pub fn[I, M] Editor::nodes(
           },
           self.inputs.map(col => {
             Element(Label, [], [
-              Text(text(col.0)),
+              Text(text(col)),
               Void(
                 Input,
                 if ltr {
@@ -50,23 +48,11 @@ pub fn[I, M] Editor::nodes(
             ])
           }),
         ),
-        Element(Button, [Type("button")], [Text(text(self.remove.0))]),
+        Element(Button, [Type("button")], [Text(text(self.remove))]),
       ]),
     ]),
     Element(Button, [Type("button"), Disabled], [Text(text(self.add))]),
   ]
-}
-
-///|
-pub fn[I, M] Editor::labels(
-  self : Editor[I, M],
-  index : Int32,
-  write : (I, M) -> Unit,
-) -> Unit {
-  for (key, id) in self.inputs {
-    write(id(index), key)
-  }
-  write((self.remove.1)(index), self.remove.0)
 }
 
 ///|

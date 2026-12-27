@@ -27,7 +27,7 @@ pub fn[I] data_table(I, status~ : I, ltr? : Bool) -> @html.Node[I]
 
 pub fn[I] disclosure(I, (I, String), title~ : String, heading~ : I, panel~ : I, indicator~ : @html.Node[I]) -> @html.Node[I]
 
-pub fn[I, M] editor(I, I, Array[(M, (Int32) -> I)], remove~ : (M, (Int32) -> I), add~ : M) -> Editor[I, M]
+pub fn[I, M] editor(I, Array[M], remove~ : M, add~ : M) -> Editor[I, M]
 
 pub fn[I] editor_panel(I, Array[@html.Node[I]], labelled_by? : I) -> @html.Node[I]
 
@@ -95,12 +95,10 @@ pub fn[I, M] ConfirmationProps::view(Self[I, M], (M) -> String) -> @html.Node[I]
 
 pub struct Editor[I, M] {
   list : I
-  template : I
-  inputs : Array[(M, (Int32) -> I)]
-  remove : (M, (Int32) -> I)
+  inputs : Array[M]
+  remove : M
   add : M
 }
-pub fn[I, M] Editor::labels(Self[I, M], Int32, (I, M) -> Unit) -> Unit
 pub fn[I, M] Editor::nodes(Self[I, M], (M) -> String, style? : Array[@css.StyleItem], ltr? : Bool) -> Array[@html.Node[I]]
 pub fn[I, M] Editor::section(Self[I, M], (M) -> String, EditorProps[I, M], state? : String, ltr? : Bool) -> @html.Node[I]
 

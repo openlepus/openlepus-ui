@@ -34,9 +34,11 @@ fn review(prompt : String, accept : String, cancel : String) -> @view.View[Strin
 }
 ```
 
-For a button with a unique, stable message key, declare `@components.action(label, on_click=event, key=code)`. Render it with `.view(text)` and dispatch its typed payload through `scope.mount_action(action, dispatch)`. The key becomes a data binding, so use a scoped key for repeated labels. The payload stays in MoonBit.
+Create one context with `let controls = scope.mount(identify~, text~)`. The context shares the scope's lifetime and supplies localization and node lookup for multiple components. Use `controls.labels.refresh()` after the locale changes.
 
-A readings group keeps one root ID. Its selectors produce `Label`, `Status` or `Blank`. `scope.mount_readings` captures each child once, observes changed values and reuses the last values on locale changes. Replacing the group requires clearing and mounting its scope. `scope.mount_editor` binds both row removal and the template’s adjacent add button.
+Declare a button with `@components.action(label, on_click=event, key=code)`. Render it with `.view(text)` and bind it with `controls.action(action, dispatch, disabled=...)`. Use unique stable message keys. The payload stays in MoonBit.
+
+A readings group keeps one root ID. `controls.readings(group, source=..., present=...)` observes independent data and visibility sources. The editor uses a single list ID and an adjacent row template. `controls.editor(editor, label=...)` returns local references indexed by row position and unique column key. Reacquire inputs after removing a row. Clear the scope before replacing a page.
 
 For localized actions, share a `ButtonProps[I, M]` or `ConfirmationProps[I, M]` value between the page and its event handlers. Call `.view(text)` to resolve message keys at page generation and use the same value’s `.id`, `.confirm.id` or `.cancel.id` when binding. Each independent instance needs distinct keys.
 

@@ -1,5 +1,6 @@
 import {
   "openlepus/ui/components",
+  "openlepus/ui/reactive",
 }
 
 supported_targets = "+wasm-gc"

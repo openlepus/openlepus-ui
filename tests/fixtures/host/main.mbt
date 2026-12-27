@@ -4,6 +4,7 @@ fn report(value : String) -> Unit = "probe" "report"
 ///|
 fn main {
   let scope = @browser.Scope::new()
+  check_mount(scope)
   let labels = scope.labels()
   let mut language = "one"
   labels.localized("label", () => language)
@@ -43,3 +44,57 @@ fn main {
     scope.on_click("stop", () => scope.clear())
   })
 }
+
+///|
+fn check_mount(scope : @browser.Scope) -> Unit {
+  let busy = @signals.signal(false)
+  let ping = @components.action("ping", on_click=1, key=x => x)
+  let list = @browser.by_id("items")
+  let button = @browser.select("[data-bind=ping]")
+  let fields : @components.ReadingsProps[
+    String,
+    Bool,
+    @components.Reading[String],
+  ] = {
+    id: "metrics",
+    fields: [flag => if flag { Label("busy") } else { Blank }],
+  }
+  let mut calls = 0
+  for cycle in 1..<101 {
+    let mut prefix = "en"
+    let mount = scope.mount(identify=(id : String) => id, text=(key : String) => {
+      prefix + key
+    })
+    mount.action(ping, n => calls += n, disabled=() => busy.get())
+    mount.readings(fields, source=() => Some(busy.get()))
+    let editor = mount.editor(
+      @components.editor("items", ["name"], remove="remove", add="add"),
+      label=(key, i) => prefix + key + i.to_string(),
+    )
+    editor.bind(on_add=() => editor.append(0), on_remove=_ => editor.trim(0))
+    click(list.next().next())
+    let input = editor.input(0, "name")
+    input.set_value("draft")
+    click(button)
+    busy.set(true)
+    click(button)
+    prefix = "ar"
+    mount.labels.refresh()
+    guard calls == cycle &&
+      input.value() == "draft" &&
+      input.attr("aria-label") == "arname0" &&
+      @browser.by_id("metrics").text() == "arbusy" else {
+      abort("Stale mount")
+    }
+    click(list.child(0).find("button"))
+    scope.clear()
+    busy.set(false)
+    click(list.next().next())
+    guard list.length() == 0 && button.has_attr("disabled") else {
+      abort("Retained bindings")
+    }
+  }
+}
+
+///|
+fn click(node : @browser.Node) -> Unit = "probe" "click"

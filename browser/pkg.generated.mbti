@@ -8,8 +8,6 @@ import {
 // Values
 pub fn activate(String) -> Unit
 
-pub fn[I, M] append_row(@components.Editor[I, M], Int32, identify~ : (I) -> String) -> Unit
-
 pub fn buffer(Int32) -> Buffer
 
 pub fn by_id(String) -> Node
@@ -20,13 +18,9 @@ pub fn cookie(String) -> Unit
 
 pub fn copy(String, (Bool) -> Unit) -> Resource
 
-pub fn[M, E] disable_action(@components.Action[M, E], Bool) -> Unit
-
 pub fn disabled(String) -> Bool
 
 pub fn each(String, (Node) -> Unit) -> Unit
-
-pub fn[I, M, T] editor_access(@components.Editor[I, M], @components.Rows[T], identify~ : (I) -> String, editable~ : Bool, removable~ : Bool) -> Unit
 
 pub fn encode(String) -> String
 
@@ -37,8 +31,6 @@ pub fn exists(String) -> Bool
 pub fn file(String) -> File
 
 pub fn focus(String) -> Unit
-
-pub fn[I, M] focus_add(@components.Editor[I, M], identify~ : (I) -> String) -> Unit
 
 pub fn format_count(String) -> String
 
@@ -157,6 +149,14 @@ pub fn Buffer::byte(Self, Int32) -> Int32
 pub fn Buffer::set_byte(Self, Int32, Int32) -> Unit
 pub fn Buffer::size(Self) -> Int32
 
+type EditorRef[M]
+pub fn[M] EditorRef::access(Self[M], editable~ : Bool, removable~ : Bool, full~ : Bool) -> Unit
+pub fn[M] EditorRef::append(Self[M], Int32) -> Unit
+pub fn[M] EditorRef::bind(Self[M], on_add~ : () -> Unit, on_remove~ : (Int32) -> Unit) -> Unit
+pub fn[M] EditorRef::focus_add(Self[M]) -> Unit
+pub fn[M : Eq] EditorRef::input(Self[M], Int32, M) -> Node
+pub fn[M] EditorRef::trim(Self[M], Int32) -> Unit
+
 #external
 pub type Event
 pub fn Event::delta_y(Self) -> Double
@@ -181,6 +181,14 @@ type Labels
 pub fn Labels::localized(Self, String, () -> String) -> Unit
 pub fn Labels::refresh(Self) -> Unit
 pub fn Labels::set_text(Self, String, String) -> Unit
+
+pub struct Mount[I, M] {
+  labels : Labels
+  // private fields
+}
+pub fn[I, M, E] Mount::action(Self[I, M], @components.Action[M, E], (E) -> Unit, disabled? : () -> Bool) -> Unit
+pub fn[I, M : Eq] Mount::editor(Self[I, M], @components.Editor[I, M], label~ : (M, Int32) -> String) -> EditorRef[M]
+pub fn[I, S : Eq, M : Eq] Mount::readings(Self[I, M], @components.ReadingsProps[I, S, @components.Reading[M]], source~ : () -> S?, present? : () -> Bool?, fallback? : S) -> Unit
 
 #external
 pub type Node
@@ -263,9 +271,7 @@ pub type Scope
 pub fn Scope::clear(Self) -> Unit
 pub fn Scope::keep(Self, Resource) -> Unit
 pub fn Scope::labels(Self) -> Labels
-pub fn[M, E] Scope::mount_action(Self, @components.Action[M, E], (E) -> Unit) -> Unit
-pub fn[I, M] Scope::mount_editor(Self, @components.Editor[I, M], identify~ : (I) -> String, on_add~ : () -> Unit, on_remove~ : (Int32) -> Unit) -> Unit
-pub fn[I, S : Eq, M : Eq] Scope::mount_readings(Self, @components.ReadingsProps[I, S, @components.Reading[M]], identify~ : (I) -> String, labels~ : Labels, () -> S?, text~ : (M) -> String, fallback? : S) -> Unit
+pub fn[I, M] Scope::mount(Self, identify~ : (I) -> String, text~ : (M) -> String) -> Mount[I, M]
 pub fn Scope::new() -> Self
 pub fn[K, S : Eq, V : Eq] Scope::observe(Self, Array[@components.Field[K, S, V]], () -> S?, (K, V) -> Unit, fallback? : S) -> Unit
 pub fn Scope::on(Self, String, String, () -> Unit, prevent? : Bool) -> Unit

@@ -7,7 +7,7 @@ await page.route("**/*",route=>{
 const path=new URL(route.request().url()).pathname
 if(path==="/events")return route.fulfill({contentType:"text/event-stream",body:"retry: 60000\ndata: مرحبا\n\n"})
 if(path==="/host.js")return route.fulfill({contentType:"text/javascript",body:fs.readFileSync("browser/internal/host.js","utf8")+'\nexport const adapters={"ui.nodes":{}};\n'+fs.readFileSync("browser/internal/nodes.js","utf8")})
-return route.fulfill({contentType:"text/html",body:'<span id=label></span><span id=literal></span><label><input type="file" id="upload"></label><button id="start">start</button><button id="stop">stop</button>'})
+return route.fulfill({contentType:"text/html",body:'<button data-bind=ping>ping</button><div id=metrics><span></span></div><ul id=items></ul><template><li><input><button>remove</button></li></template><button>add</button><span id=label></span><span id=literal></span><label><input type="file" id="upload"></label><button id="start">start</button><button id="stop">stop</button>'})
 })
 await page.goto("http://localhost/")
 const result=await page.evaluate(async bytes=>{
@@ -18,7 +18,7 @@ host.events=(path,receive,failed)=>{return source=events(path,receive,failed)}
 const delay=host.timer
 host.timer=(ms,f)=>timer=delay(ms,f)
 const log=[]
-const {instance}=await WebAssembly.instantiate(Uint8Array.fromBase64(bytes),{...adapters,host,"moonbit:ffi":closureImports,probe:{report:s=>log.push(s)}},{builtins:["js-string"],importedStringConstants:"_"})
+const {instance}=await WebAssembly.instantiate(Uint8Array.fromBase64(bytes),{...adapters,host,"moonbit:ffi":closureImports,probe:{click:node=>node.click(),report:s=>log.push(s)}},{builtins:["js-string"],importedStringConstants:"_"})
 instance.exports._start()
 document.querySelector("#start").click()
 const fire=()=>{for(const type of ["pagehide","pageshow"])dispatchEvent(new PageTransitionEvent(type,{persisted:true}))}
