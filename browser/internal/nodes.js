@@ -28,15 +28,33 @@ adapters["ui.nodes"].Node_replace = (a, b) => a.replaceWith(b);
 // @field Node_text
 adapters["ui.nodes"].Node_text = (a) => a.textContent;
 // @field Node_set_text
-adapters["ui.nodes"].Node_set_text = (a, b) => { if (a.textContent !== b) a.textContent = b; };
+adapters["ui.nodes"].Node_set_text = (node, value) => {
+  // The first live reading may equal the server-rendered placeholder.
+  if (node.hasAttribute) {
+    if (node.childNodes.length > 1) {
+      for (const name of node.getAttributeNames()) {
+        if (/^data-l-[0-9]+$/.test(name)) node.removeAttribute(name);
+      }
+    } else if (node.hasAttribute("data-l-0")) {
+      node.removeAttribute("data-l-0");
+    }
+  }
+  if (node.textContent !== value) node.textContent = value;
+};
 // @field Node_attr
 adapters["ui.nodes"].Node_attr = (a, b) => a.getAttribute(b) ?? "";
 // @field Node_has_attr
 adapters["ui.nodes"].Node_has_attr = (a, b) => a.hasAttribute(b);
 // @field Node_set_attr
-adapters["ui.nodes"].Node_set_attr = (a, b, c) => { if (a.getAttribute(b) !== c) a.setAttribute(b,c); };
+adapters["ui.nodes"].Node_set_attr = (node, key, value) => {
+  if (/^(aria-label|aria-valuetext|title|content)$/i.test(key)) node.removeAttribute("data-l-" + key);
+  if (node.getAttribute(key) !== value) node.setAttribute(key, value);
+};
 // @field Node_remove_attr
-adapters["ui.nodes"].Node_remove_attr = (a, b) => a.removeAttribute(b);
+adapters["ui.nodes"].Node_remove_attr = (node, key) => {
+  if (/^(aria-label|aria-valuetext|title|content)$/i.test(key)) node.removeAttribute("data-l-" + key);
+  node.removeAttribute(key);
+};
 // @field Node_toggle
 adapters["ui.nodes"].Node_toggle = (a, b, c) => a.classList.toggle(b,!!c);
 // @field Node_value
