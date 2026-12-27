@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/core/async",
+  "moonbitlang/core/async/process",
+  "moonbitlang/core/async/fs",
+}
+
+supported_targets = "+native+llvm"

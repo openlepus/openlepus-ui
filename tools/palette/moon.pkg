@@ -1,0 +1,8 @@
+import {
+  "moonbitlang/core/env",
+  "openlepus/ui/compiler" @build,
+}
+
+supported_targets = "+native+llvm"
+
+pkgtype(kind: "executable")

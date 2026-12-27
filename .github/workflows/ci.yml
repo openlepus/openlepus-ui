@@ -31,10 +31,11 @@ jobs:
           moon update
           moon -C "$HOME/.moon/lib/core" bundle --target llvm,wasm-gc,wasm
           npm ci --ignore-scripts
-          moon run tools/specgen.mbtx
+          shellcheck tools/*.sh .github/scripts/*.sh
+          tools/generate.sh
           git diff --exit-code css docs/properties.json
-          moon run tools/specgen.mbtx
-          moon run tools/palette.mbtx examples/palette examples/theme
+          tools/generate.sh
+          moon run tools/palette --target native -- examples/palette examples/theme
           moon fmt
           moon info
           git diff --exit-code
@@ -44,24 +45,24 @@ jobs:
       - name: Verify the Mooncakes source archive
         run: bash .github/scripts/check-package.sh
       - name: Verify standalone references and stale output detection
-        run: moon run tools/verify.mbtx
+        run: moon run tests/verify.mbtx
       - name: Compile the network panel with explicit theme overrides
-        run: mkdir -p .local && moon run tools/css.mbtx build .local/ports --data-theme examples/theme examples/ports
+        run: mkdir -p .local && moon run tools/css --target native -- build .local/ports --data-theme examples/theme examples/ports
       - name: Compile the DHCP reservation editor
-        run: moon run tools/css.mbtx build .local/dhcp --data-theme examples/theme examples/dhcp
+        run: moon run tools/css --target native -- build .local/dhcp --data-theme examples/theme examples/dhcp
       - name: Check combined output and optimized references
         run: |
-          moon run tools/css.mbtx build .local/site --data-theme --optimize examples/theme examples/ports examples/dhcp
-          moon run tools/css.mbtx check .local/site --data-theme --optimize examples/theme examples/ports examples/dhcp
+          moon run tools/css --target native -- build .local/site --data-theme --optimize examples/theme examples/ports examples/dhcp
+          moon run tools/css --target native -- check .local/site --data-theme --optimize examples/theme examples/ports examples/dhcp
       - name: Compare computed styles with Chrome
-        run: moon run tools/browser.mbtx
+        run: tools/test-browser.sh browser
       - name: Exercise generated values in a standalone author package
-        run: moon run tools/specgen.mbtx --probe
+        run: tools/generate.sh --probe
       - name: Build the CLI and exercise a clean workspace
-        run: env -u MOON_WORK moon run tools/preview.mbtx
+        run: env -u MOON_WORK tools/preview.sh
       - name: Verify localized static output
-        run: moon run tools/showcase.mbtx
+        run: node tests/browser/showcase.cjs
       - name: Replay live samples and cancelled queries
-        run: moon run tools/live.mbtx
+        run: tools/test-browser.sh live
       - name: Exercise scoped Wasm callbacks and EventSource
-        run: moon run tools/host.mbtx
+        run: tools/test-browser.sh host

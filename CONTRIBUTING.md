@@ -27,3 +27,11 @@ prerelease or build suffixes are eligible.
 The checkout version is a placeholder. Release jobs stamp the package manifest
 without committing it. Verify the tag, source ZIP and registry entry together.
 Retry a failed registry job from its original run. Never move a published tag.
+
+## Maintainer tools
+
+Use Bash with strict error handling for command orchestration. Check scripts
+with `shellcheck tools/*.sh .github/scripts/*.sh`. Keep code generation and
+validation in MoonBit. Webref grammar processing and Playwright probes use
+Node only in development. Run `moon run tests/verify.mbtx` before
+`tools/test-browser.sh browser` to prepare the isolated consumer.
