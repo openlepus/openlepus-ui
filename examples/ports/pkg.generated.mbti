@@ -1,0 +1,25 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/examples/ports"
+
+import {
+  "openlepus/ui/css",
+}
+
+// Values
+pub let evidence : Array[@css.Rule]
+
+pub let link : Array[@css.Rule]
+
+pub let network : Array[@css.Rule]
+
+pub let port : Array[@css.Rule]
+
+pub let row : Array[@css.Rule]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

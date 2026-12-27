@@ -1,0 +1,21 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/examples/shared"
+
+import {
+  "openlepus/ui/css",
+}
+
+// Values
+pub let caption : Array[@css.Rule]
+
+pub fn grid(Int32) -> Array[@css.Rule]
+
+pub let hidden : Array[@css.Rule]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

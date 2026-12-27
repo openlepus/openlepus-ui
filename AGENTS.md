@@ -5,3 +5,9 @@ Read README.md, CONTRIBUTING.md, docs/architecture.md and docs/roadmap.md before
 Follow the review gates in CONTRIBUTING.md. Own routine implementation, tests and documentation within approved scope. Keep packages independent of product models. Preserve generated sources through reproducible generators. Test the CSS consumer in isolation and verify browser behavior for rendering changes. Avoid new dependencies where existing code suffices.
 
 Use ignored .local/ for private experiments. Never publish a package or modify downstream products without authorization.
+
+## Through M6
+
+Track all milestones, dependencies and evidence in GitHub Project 7. Convert drafts in place. Use issue branches and focused pull requests. Review checks before squash merging verified changes. Continue through M6 without pausing for routine decisions. Use OpenLepus fixtures and synthetic history without an Insight integration. Keep public APIs experimental pending maintainer review.
+
+Verify offline locale fallback, first-render lang and dir, logical spacing, mixed-direction identifiers, accessible names, keyboard order and live updates in English, Simplified Chinese and Arabic.

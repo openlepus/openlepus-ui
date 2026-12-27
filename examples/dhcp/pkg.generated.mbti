@@ -1,0 +1,23 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/examples/dhcp"
+
+import {
+  "openlepus/ui/css",
+}
+
+// Values
+pub let editor : Array[@css.Rule]
+
+pub let status : Array[@css.Rule]
+
+pub let storage : Array[@css.Rule]
+
+pub let warning : Array[@css.Rule]
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
