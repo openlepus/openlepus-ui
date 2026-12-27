@@ -2,16 +2,16 @@
 fn panel(
   locale : @i18n.Locale,
   usage : @html.Usage,
-  compact~ : Bool,
+  key~ : String,
+  style~ : @html.Role,
   identifier~ : String,
   host~ : String,
   title~ : String,
 ) -> @components.View[String] {
-  let key = if compact { "dense" } else { "regular" }
-  let style = usage.register(if compact { Compact } else { Comfortable })
+  let name = usage.register(style)
   let row = usage.register(Row)
   let input = key + "-2"
-  Element(Section, [Class(style)], [
+  Element(Section, [Class(name)], [
     Element(Header, [Class(row)], [
       Element(Strong, [DataBind(key)], [Text(title)]),
       Element(Bdi, [Dir("ltr")], [Text(identifier)]),

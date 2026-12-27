@@ -173,6 +173,11 @@ pub fn File::name(Self) -> String
 pub fn File::read(Self, Int32, Int32, (Buffer) -> Unit) -> Resource
 pub fn File::size(Self) -> Int32
 
+type Labels
+pub fn Labels::localized(Self, String, () -> String) -> Unit
+pub fn Labels::refresh(Self) -> Unit
+pub fn Labels::set_text(Self, String, String) -> Unit
+
 #external
 pub type Node
 pub fn Node::action(Self) -> String
@@ -253,6 +258,7 @@ pub fn Response::status(Self) -> Int32
 pub type Scope
 pub fn Scope::clear(Self) -> Unit
 pub fn Scope::keep(Self, Resource) -> Unit
+pub fn Scope::labels(Self) -> Labels
 pub fn Scope::new() -> Self
 pub fn[K, S : Eq, V : Eq] Scope::observe(Self, Array[@components.Field[K, S, V]], () -> S?, (K, V) -> Unit, fallback? : S) -> Unit
 pub fn Scope::on(Self, String, String, () -> Unit, prevent? : Bool) -> Unit

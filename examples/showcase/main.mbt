@@ -5,12 +5,18 @@ fn main {
       let usage = @html.Usage::new(compact=optimize)
       let locale = @i18n.locale(tag)
       let heading = locale.text(Overview)
-      let panels = [false, true].map(compact => {
+      let variants : Array[(String, @html.Role, @i18n.Message)] = [
+        ("regular", Comfortable, Comfortable),
+        ("dense", Compact, Compact),
+      ]
+      let panels = variants.map(variant => {
+        let (key, style, title) = variant
         panel(
           locale,
           usage,
-          compact~,
-          title=locale.text(if compact { Compact } else { Comfortable }),
+          key~,
+          style~,
+          title=locale.text(title),
           identifier="192.0.2.24",
           host="edge-01",
         )
@@ -28,8 +34,8 @@ fn main {
             Element(Title, [], [Text(heading)]),
           ],
           body_attrs=[Class(page)],
-          body=[Element(H1, [DataBind("heading")], [Text(heading)]), ..panels],
-          css=@design.stylesheet(usage, optimize~),
+          body=gallery(locale, panels),
+          css=@design.stylesheet(usage, optimize~, sheet=gallery_rules()),
         ),
       )
     }

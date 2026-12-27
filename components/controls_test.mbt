@@ -13,7 +13,7 @@ test "views share a stylesheet across locales and escape once at delivery" {
           @components.checkbox("enabled", label),
           @components.actions([
             @components.button("submit", label, disabled=true),
-            @components.feedback("result", inline=true),
+            @components.feedback("result"),
           ]),
           @components.progress("progress", "A & B"),
         ]),
@@ -87,13 +87,17 @@ test "static readings do not evaluate live selectors" {
 ///|
 test "embedded sheets see styles in the body and template before serialization" {
   for label in ["Choose file", "选择文件", "اختر ملفًا"] {
-    let picker = @components.file_picker(
-      "file",
+    let refs : @components.FilePicker[String] = {
+      input: "file",
+      filename: "name",
+      info: "info",
+      progress: "progress",
+    }
+    let picker = refs.view(
       label,
       hint="Drop & choose",
-      filename=("name", label),
-      info="info",
-      progress=("progress", label),
+      filename=label,
+      progress=label,
       disabled=true,
       required=true,
     )
@@ -162,7 +166,6 @@ test "custom children and projected readings share one tree" {
   let id : @components.Field[String, String, String] = @components.field(
     "id",
     value => value,
-    strong=true,
     ltr=true,
   )
   let caption : @html.Node[String] = Element(Span, [], [Text("عنوان & ")])
@@ -173,6 +176,6 @@ test "custom children and projected readings share one tree" {
   let row = @components.inline_text([..nodes, @components.reading("status")])
   assert_eq(
     @html.render([Element(Div, [], [row])]),
-    "<div><span><span>عنوان &amp; </span><strong id=\"id\" dir=\"ltr\">&lt;</strong><span id=\"status\"></span></span></div>",
+    "<div><span><span>عنوان &amp; </span><span id=\"id\" dir=\"ltr\">&lt;</span><span id=\"status\"></span></span></div>",
   )
 }

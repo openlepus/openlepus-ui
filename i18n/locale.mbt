@@ -42,6 +42,11 @@ pub(all) enum Message {
   Refresh
   Compact
   Comfortable
+  StackPanels
+  Palette
+  Controls
+  Available
+  Disabled
   Missing
   History
   Live
@@ -60,6 +65,12 @@ pub fn Locale::text(self : Locale, key : Message) -> String {
     Speed => ("Download", "下载速率", "سرعة التنزيل")
     Host => ("Device name", "设备名称", "اسم الجهاز")
     Refresh => ("Refresh", "刷新", "تحديث")
+    StackPanels => ("Stack panels", "纵向排列", "ترتيب عمودي")
+    Palette => ("Color tokens", "颜色令牌", "ألوان الواجهة")
+    Controls =>
+      ("Control states", "控件状态", "حالات عناصر التحكم")
+    Available => ("Enabled", "可用", "مفعّل")
+    Disabled => ("Disabled", "禁用", "معطّل")
     Compact => ("Compact", "紧凑", "مضغوط")
     Comfortable => ("Comfortable", "宽松", "مريح")
     Missing => ("Unavailable", "不可用", "غير متاح")

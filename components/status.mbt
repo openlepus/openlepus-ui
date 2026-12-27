@@ -4,19 +4,39 @@ pub fn[I] operation_status(id : I) -> View[I] {
 }
 
 ///|
-/// A local file, its selection label, metadata and upload progress.
-/// Validation and transfer policy belong to the caller.
-pub fn[I] file_picker(
-  id : I,
+/// Shared between the static document and the upload handler.
+pub(all) struct FilePicker[I] {
+  input : I
+  filename : I
+  info : I
+  progress : I
+}
+
+///|
+/// Lift local part IDs into the page identifier type during static rendering.
+pub fn[I, K] FilePicker::map(
+  self : FilePicker[I],
+  wrap : (I) -> K,
+) -> FilePicker[K] {
+  {
+    input: wrap(self.input),
+    filename: wrap(self.filename),
+    info: wrap(self.info),
+    progress: wrap(self.progress),
+  }
+}
+
+///|
+pub fn[I] FilePicker::view(
+  self : FilePicker[I],
   label : String,
   hint~ : String,
-  filename~ : (I, String),
-  info~ : I,
-  progress~ : (I, String),
+  filename~ : String,
+  progress~ : String,
   disabled~ : Bool = false,
   required~ : Bool = false,
 ) -> View[I] {
-  let attrs : Array[@html.Attribute[I]] = [Type("file"), Id(id)]
+  let attrs : Array[@html.Attribute[I]] = [Type("file"), Id(self.input)]
   if disabled {
     attrs.push(Disabled)
   }
@@ -52,10 +72,10 @@ pub fn[I] file_picker(
         ],
       ),
       Element(Span, [], [Text(hint)]),
-      Element(Span, [Id(filename.0)], [Text(filename.1)]),
+      Element(Span, [Id(self.filename)], [Text(filename)]),
       Void(Input, attrs),
     ]),
-    Element(Span, [Id(info)], []),
-    Element(Progress, [Id(progress.0), Hidden, AriaLabel(progress.1)], []),
+    Element(Span, [Id(self.info)], []),
+    Element(Progress, [Id(self.progress), Hidden, AriaLabel(progress)], []),
   ])
 }

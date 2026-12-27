@@ -4,7 +4,8 @@ test "escape interpolations and preserve isolated labels" {
     panel(
       @i18n.locale("en"),
       @html.Usage::new(),
-      compact=false,
+      key="regular",
+      style=Comfortable,
       title="<x>",
       identifier="a&b",
       host="\" autofocus=\"",

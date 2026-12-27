@@ -19,19 +19,18 @@ pub fn[I] group(children : Array[View[I]]) -> View[I] {
 pub fn[I] reading(
   id : I,
   placeholder~ : String = "",
-  strong~ : Bool = false,
+  style? : @css.Style,
   ltr~ : Bool = false,
 ) -> View[I] {
   let attrs : Array[@html.Attribute[I]] = [Id(id)]
   if ltr {
     attrs.push(Dir("ltr"))
   }
+  if style is Some(extra) {
+    attrs.push(Inline(extra))
+  }
   Element(
-    if strong {
-      Strong
-    } else {
-      Span
-    },
+    Span,
     attrs,
     if placeholder.is_empty() {
       []
@@ -102,8 +101,8 @@ pub fn[I] button(id : I, label : String, disabled~ : Bool = false) -> View[I] {
 }
 
 ///|
-pub fn[I] feedback(id : I, inline~ : Bool = false) -> View[I] {
-  Element(if inline { Span } else { P }, [Id(id), Role("status")], [])
+pub fn[I] feedback(id : I) -> View[I] {
+  Element(Span, [Id(id), Role("status")], [])
 }
 
 ///|

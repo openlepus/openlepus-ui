@@ -26,6 +26,11 @@ pub(all) enum Message {
   Refresh
   Compact
   Comfortable
+  StackPanels
+  Palette
+  Controls
+  Available
+  Disabled
   Missing
   History
   Live

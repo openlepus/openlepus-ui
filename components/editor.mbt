@@ -22,8 +22,8 @@ pub fn[I, M] editor(
 pub fn[I, M] Editor::nodes(
   self : Editor[I, M],
   text : (M) -> String,
-  group~ : Array[@html.Attribute[I]] = [],
-  input~ : Array[@html.Attribute[I]] = [],
+  style? : @css.Style,
+  ltr~ : Bool = false,
 ) -> Array[@html.Node[I]] {
   [
     Element(Ul, [Id(self.list)], []),
@@ -31,11 +31,22 @@ pub fn[I, M] Editor::nodes(
       Element(Li, [], [
         Element(
           Div,
-          group,
+          if style is Some(value) {
+            [Inline(value)]
+          } else {
+            []
+          },
           self.inputs.map(col => {
             Element(Label, [], [
               Text(text(col.0)),
-              Void(Input, [Type("text"), ..input]),
+              Void(
+                Input,
+                if ltr {
+                  [Type("text"), Dir("ltr")]
+                } else {
+                  [Type("text")]
+                },
+              ),
             ])
           }),
         ),
@@ -81,11 +92,7 @@ pub fn[I, M] Editor::section(
     [
       Element(Strong, [], [Text(text(title))]),
       Element(Span, [Id(hint.0)], [Text(text(hint.1))]),
-      ..self.nodes(
-        text,
-        group=[Inline(@design.form_grid)],
-        input=if ltr { [Dir("ltr")] } else { [] },
-      ),
+      ..self.nodes(text, style=@design.form_grid, ltr~),
     ],
   )
 }
