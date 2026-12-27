@@ -7,19 +7,38 @@ import {
 }
 
 // Values
+pub fn[K, S, V : Eq] bindings(Array[Field[K, S, V]], (K, V) -> Unit) -> (S?) -> Unit
+
+pub fn[K, S, V] field(K, (S) -> V) -> Field[K, S, V]
+
 pub fn page(@i18n.Locale, @html.Usage, (@html.Usage) -> String) -> String
 
 pub fn panel(String, String, String, Array[Item], usage? : @html.Usage, compact? : Bool) -> String
 
+pub fn[T] rows(Int32, trim~ : (Int32) -> Unit, read~ : (Int32) -> T, write~ : (Int32, T) -> Unit) -> Rows[T]
+
 // Errors
 
 // Types and methods
+pub(all) struct Field[K, S, V] {
+  id : K
+  select : (S) -> V
+}
+
 pub(all) enum Item {
   Status(String)
   Metric(String, String)
   Input(String, String)
   Button(String)
 }
+
+type Rows[T]
+pub fn[T] Rows::add(Self[T], (Int32) -> Unit) -> Int32?
+pub fn[T] Rows::draft(Self[T]) -> Array[T]
+pub fn[T] Rows::full(Self[T]) -> Bool
+pub fn[T] Rows::length(Self[T]) -> Int32
+pub fn[T] Rows::load(Self[T], Array[T], create~ : (Int32) -> Unit) -> Unit
+pub fn[T] Rows::remove(Self[T], Int32) -> Bool
 
 // Type aliases
 
