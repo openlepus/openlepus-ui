@@ -20,8 +20,8 @@ async fn main {
   let targets = [
     dest, "examples/network", "examples/system", "examples/dashboard",
   ]
-  let build = ["run", "tools/css.mbtx", "build", ..targets]
-  let check = ["run", "tools/css.mbtx", "check", ..targets]
+  let build = ["run", "tools/css","--target","native","--", "build", ..targets]
+  let check = ["run", "tools/css","--target","native","--", "check", ..targets]
   ignore(run(build))
   let css = @fs.read_text(dest + "/style.css")
   guard css.contains(
@@ -65,7 +65,7 @@ async fn rename_case() -> Unit {
       path + "/teststyle.mbt",
       "pub let \{name} : @css.Style = [Display(Flex)]",
     )
-    ignore(run(["run", "tools/css.mbtx", "build", dest, path]))
+    ignore(run(["run", "tools/css","--target","native","--", "build", dest, path]))
     let refs = @fs.read_text(dest + "/" + path + "/generated.mbt")
     assert_true(refs.contains("pub let " + name + " :"))
     if name == "after" {
@@ -108,7 +108,7 @@ async fn sheet_case() -> Unit {
   @fs.write_text(path + "/moon.pkg", "import { \"openlepus/ui/css\" }")
   let dest = path + "/styles"
   let src = "pub let globals : @css.Stylesheet = [Global(@css.tag(Body),[Margin([Zero])])]"
-  let args = ["run","tools/css.mbtx","build",dest,path]
+  let args = ["run","tools/css","--target","native","--","build",dest,path]
   @fs.write_text(path+"/input.mbt",src)
   ignore(run(args))
   assert_eq(@fs.read_text(dest+"/style.css"),"body{margin:0}\n")

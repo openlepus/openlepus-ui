@@ -1,0 +1,3 @@
+fn main {
+  println("<link rel=\"stylesheet\" href=\"styles/style.css\"><main class=\"" + @theme.panel.text() + "\">Network</main>")
+}

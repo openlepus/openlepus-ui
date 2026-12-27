@@ -1,5 +1,5 @@
 const {chromium}=require('playwright-core'), assert=require('node:assert/strict')
-const pages=require('node:child_process').execFileSync('moon',['run','build/showcase'],{encoding:'utf8'}).trim().split('\n')
+const pages=require('node:child_process').execFileSync('moon',['run','examples/showcase'],{encoding:'utf8'}).trim().split('\n')
 async function main(){
 const browser=await chromium.launch(process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:'chrome'})
 try {

@@ -1,12 +1,3 @@
-----
-import {
-  "moonbitlang/core/async",
-  "moonbitlang/core/async/process",
-  "moonbitlang/core/async/fs",
-  "moonbitlang/core/env",
-}
-----
-
 ///|
 fn symbol(index : Int32) -> String {
   let mut n = index
@@ -19,23 +10,19 @@ fn symbol(index : Int32) -> String {
 }
 
 ///|
-async fn main {
-  let args = @env.args()
-  guard args.length() >= 4 && (args[1] == "build" || args[1] == "check") else {
-    fail(
-      "Usage: css build|check OUTPUT [--data-theme] [--optimize] STYLE_PACKAGE ...",
-    )
-  }
-  let output = args[2]
-  let inputs = args[3:].to_owned()
-  let manual = inputs.contains("--data-theme")
-  let optimize = inputs.contains("--optimize")
-  let packages = inputs.filter(p => p != "--data-theme" && p != "--optimize")
+pub async fn styles(
+  output : String,
+  packages : Array[String],
+  check~ : Bool = false,
+  data_theme~ : Bool = false,
+  optimize~ : Bool = false,
+) -> Unit {
+  let manual = data_theme
   guard !packages.is_empty() else { fail("Expected a style package") }
   ignore(@process.run("moon", ["info", ..packages]))
   let imports = ["\"openlepus/ui/css\""]
   let exports : Array[String] = []
-  let destinations : Array[(String,String)] = []
+  let destinations : Array[(String, String)] = []
   let colors : Array[String] = []
   let sheets : Array[String] = []
   let entries : Array[String] = []
@@ -57,7 +44,8 @@ async fn main {
     let variables : Array[String] = []
     let values : Array[String] = []
     for line in lines {
-      if line.has_prefix("pub let ") && line.has_suffix(" : Array[@css.SheetRule]") {
+      if line.has_prefix("pub let ") &&
+        line.has_suffix(" : Array[@css.SheetRule]") {
         let name = line[8:].split(" ").collect()[0].to_owned()
         guard sheets.is_empty() else { fail("Only one stylesheet per build") }
         sheets.push("@s\{i}.\{name}")
@@ -80,7 +68,10 @@ async fn main {
         names.push(line[8:].split(" ").collect()[0].to_owned())
       }
     }
-    guard !numeric.is_empty() || !names.is_empty() || !variables.is_empty() || sheets.length() > before else {
+    guard !numeric.is_empty() ||
+      !names.is_empty() ||
+      !variables.is_empty() ||
+      sheets.length() > before else {
       fail("No style, stylesheet or variable exports in " + path)
     }
     let refs = StringBuilder()
@@ -88,10 +79,12 @@ async fn main {
       "struct ClassName { value : String }\npub fn ClassName::text(self : ClassName) -> String { self.value }\n",
     )
     if !numeric.is_empty() {
-      refs.write_string("struct VariableName { value : String }\npub fn VariableName::text(self : VariableName) -> String { self.value }\n")
+      refs.write_string(
+        "struct VariableName { value : String }\npub fn VariableName::text(self : VariableName) -> String { self.value }\n",
+      )
       for name in numeric {
         exports.push("@s\{i}.\{name}")
-        destinations.push((scope + "/generated.mbt",name))
+        destinations.push((scope + "/generated.mbt", name))
       }
     }
     for name in names {
@@ -108,7 +101,9 @@ async fn main {
       let id = symbol(colors.length())
       let expr = "@s\{i}.\{name}"
       let value = if values.contains(name) {
-        "match " + expr + " { Var(v) => v; Hex(n) => @css.color_var(Hex(n)); _ => fail(\"Expected a palette variable or RGB literal: \{scope}.\{name}\") }"
+        "match " +
+        expr +
+        " { Var(v) => v; Hex(n) => @css.color_var(Hex(n)); _ => fail(\"Expected a palette variable or RGB literal: \{scope}.\{name}\") }"
       } else {
         expr
       }
@@ -129,10 +124,15 @@ async fn main {
   )
   @fs.write_text(
     runner + "/main.mbt",
-    "fn main { let vars : Array[@css.Variable] = [" + exports.join(",") +
+    "fn main { let vars : Array[@css.Variable] = [" +
+    exports.join(",") +
     "]; for i,v in vars { println(v.build_name(i)) }; println(@css.compile([" +
     entries.join(",") +
-    (if sheets.is_empty() { "], colors=[" } else { "], sheet=" + sheets[0] + ", colors=[" }) +
+    (if sheets.is_empty() {
+      "], colors=["
+    } else {
+      "], sheet=" + sheets[0] + ", colors=["
+    }) +
     colors.join(",") +
     "], variables=vars, data_theme=\{manual}, optimize=\{optimize})); println(\"CSS_BUILD_OK\") }\n",
   )
@@ -142,16 +142,23 @@ async fn main {
     stdout=Collect,
   ).stdout_text()
   let lines = output_text.split("\n").collect()
-  guard lines.length() >= destinations.length()+3 && lines[lines.length()-2] == "CSS_BUILD_OK" else { fail("Style compilation failed") }
-  for i,dest in destinations {
-    let (file,name) = dest
-    let id = lines[i]
-    guard id.has_prefix("--") else {fail("Expected variable identifier")}
-    files[file] = files[file] + "pub let \{name} : VariableName = { value: \"\{id}\" }\n"
+  guard lines.length() >= destinations.length() + 3 &&
+    lines[lines.length() - 2] == "CSS_BUILD_OK" else {
+    fail("Style compilation failed")
   }
-  files["style.css"] = lines[destinations.length():lines.length()-2].map(x => x.to_owned()).join("\n") + "\n"
+  for i, dest in destinations {
+    let (file, name) = dest
+    let id = lines[i]
+    guard id.has_prefix("--") else { fail("Expected variable identifier") }
+    files[file] = files[file] +
+      "pub let \{name} : VariableName = { value: \"\{id}\" }\n"
+  }
+  files["style.css"] = lines[destinations.length():lines.length() - 2]
+    .map(x => x.to_owned())
+    .join("\n") +
+    "\n"
   files["packages.txt"] = scopes.join("\n")
-  if args[1] == "check" {
+  if check {
     for file, content in files {
       let path = output + "/" + file
       guard @fs.exists(path) && @fs.read_text(path) == content else {

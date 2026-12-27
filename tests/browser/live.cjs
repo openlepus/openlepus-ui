@@ -1,6 +1,6 @@
 const {chromium}=require("playwright-core"),fs=require("node:fs"),assert=require("node:assert/strict")
 async function main(){
-const markup=require("node:child_process").execFileSync("moon",["run","build/showcase"],{encoding:"utf8"}).split("\n")[0]
+const markup=require("node:child_process").execFileSync("moon",["run","examples/showcase"],{encoding:"utf8"}).split("\n")[0]
 const binary=fs.readFileSync("_build/wasm-gc/release/build/examples/live/live.wasm")
 const bridge=fs.readFileSync("examples/live/bridge.js","utf8")
 const host=fs.readFileSync("browser/host.js","utf8")
@@ -10,7 +10,7 @@ const page=await browser.newPage({viewport:{width:375,height:550}})
 await page.setContent(markup)
 await page.addScriptTag({content:host.replaceAll("export ","")+"\n"+bridge.slice(bridge.indexOf("\n")).replace("export async","async")})
 let net;const fixture=process.env.PROJECTION?fs.readFileSync(process.env.PROJECTION,"utf8").trim().split("\n").map(line=>{const f=JSON.parse(line);net=f.data["network.status"]??net;return [f.type==="snapshot"?0:Number(f.revision)-1,net.traffic?Math.floor(net.traffic.download_bps/1000000):-1,net.controller==="Current"]}):[]
-const gzip=require("node:zlib").gzipSync,all=require("node:child_process").execFileSync("moon",["run","build/showcase"],{encoding:"utf8"}).trim().split("\n")
+const gzip=require("node:zlib").gzipSync,all=require("node:child_process").execFileSync("moon",["run","examples/showcase"],{encoding:"utf8"}).trim().split("\n")
 console.log("gzip bytes per page with embedded CSS, Wasm, adapter, host, combined",all.map(html=>{const sizes=[html,binary,bridge,host].map(data=>gzip(data).length);return [...sizes,sizes.reduce((a,b)=>a+b)]}))
 const results=await page.evaluate(async ([b,frames])=>{
 let writes=0,refreshes=0

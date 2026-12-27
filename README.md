@@ -8,14 +8,14 @@ The goal is to generate static HTML and CSS at build time and update only affect
 
 **Experimental** — Install with `moon add openlepus/ui@0.0.2`. APIs may change in 0.x. See the [CSS guide](docs/css.md).
 
-Run `moon run build/showcase` to emit six standalone HTML documents (optimized then readable), one per line (English, Simplified Chinese, Arabic in each group). Both density variants work without JavaScript. The controls are static examples.
+Run `moon run examples/showcase` to emit six standalone HTML documents (optimized then readable), one per line (English, Simplified Chinese, Arabic in each group). Both density variants work without JavaScript. The controls are static examples.
 
 [Apache License 2.0](LICENSE)
 
 ## Experiments
 
 - [Live projections and queries](docs/live.md) use signals for selective updates and reject late replies.
-- [Browser boundary](browser/README.md) pairs a Wasm-GC package with a small JavaScript host. Run `moon run tools/host.mbtx` for the isolated EventSource and resource lifetime check.
-- [Static showcase](build/showcase/main.mbt) emits optimized and readable pages. Run `moon run tools/showcase.mbtx` to compare both in Chromium.
+- [Browser boundary](browser/README.md) pairs a Wasm-GC package with a small JavaScript host. Run `tools/test-browser.sh host` for the isolated EventSource and resource lifetime check.
+- [Static showcase](examples/showcase/main.mbt) emits optimized and readable pages. Run `node tests/browser/showcase.cjs` to compare both in Chromium.
 
 Use the [CI toolchain](.github/workflows/ci.yml) and `npm ci --ignore-scripts` for browser probes. Set CHROME to override the browser executable. The examples use synthetic data.
