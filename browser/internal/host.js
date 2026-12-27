@@ -93,6 +93,39 @@ export const host = {
   action: node => node.form?.action ?? "",
   // @field file
   file: node => node.files?.[0] ?? false,
+  // @field fileDrop
+  fileDrop(input) {
+    const zone = input.closest("label") || input;
+    const reset = () => zone.removeAttribute("data-drag");
+    const over = event => {
+      event.preventDefault();
+      const data = event.dataTransfer;
+      const ready = !input.disabled && data && data.types.includes("Files") &&
+        (!data.items.length || data.items.length === 1);
+      if (data) data.dropEffect = ready ? "copy" : "none";
+      if (ready) zone.setAttribute("data-drag", "over");
+      else reset();
+    };
+    const leave = event => {
+      if (!zone.contains(event.relatedTarget)) reset();
+    };
+    const drop = event => {
+      event.preventDefault();
+      reset();
+      const data = event.dataTransfer;
+      if (input.disabled || !data || data.files.length !== 1 ||
+          data.items[0]?.webkitGetAsEntry?.()?.isDirectory) return;
+      input.files = data.files;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    const handlers = { dragenter: over, dragover: over, dragleave: leave, drop };
+    for (const [type, handler] of Object.entries(handlers)) zone.addEventListener(type, handler);
+    return resource([], () => {
+      reset();
+      for (const [type, handler] of Object.entries(handlers)) zone.removeEventListener(type, handler);
+    });
+  },
   // @field fileName
   fileName: file => file?.name ?? "",
   // @field fileSize

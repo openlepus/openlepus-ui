@@ -31,6 +31,7 @@ fn main {
         report("restore")
       }),
     )
+    scope.on_file("upload", () => report(@browser.file("upload").name()))
     scope.on_click("stop", () => scope.clear())
   })
 }

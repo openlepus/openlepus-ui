@@ -8,6 +8,8 @@ import {
 }
 
 // Values
+pub fn[I] action_grid(Array[View[I]]) -> View[I]
+
 pub fn[I] actions(Array[View[I]]) -> View[I]
 
 pub fn[K, S, V : Eq] bindings(Array[Field[K, S, V]], (K, V) -> Unit) -> (S?) -> Unit
@@ -20,6 +22,10 @@ pub fn[I] checkbox(I, String) -> View[I]
 
 pub fn[I] confirmation(I, Prompt[I], confirm~ : (I, String), cancel~ : (I, String)) -> View[I]
 
+pub fn[I] data_table(I, status~ : I, ltr? : Bool) -> View[I]
+
+pub fn[I] disclosure(I, (I, String), title~ : String, heading~ : I, panel~ : I, indicator~ : View[I]) -> View[I]
+
 pub fn[I, M] editor(I, I, Array[(M, (Int32) -> I)], remove~ : (M, (Int32) -> I), add~ : (M, I)) -> Editor[I, M]
 
 pub fn[I] editor_panel(I, Array[View[I]], labelled_by? : I) -> View[I]
@@ -28,17 +34,29 @@ pub fn[I] feedback(I, inline? : Bool) -> View[I]
 
 pub fn[K, S, V] field(K, (S) -> V, tag? : @html.Tag, attrs? : Array[@html.Attribute[K]]) -> Field[K, S, V]
 
+pub fn[I] file_picker(I, String, hint~ : String, filename~ : (I, String), info~ : I, progress~ : (I, String), disabled? : Bool, required? : Bool) -> View[I]
+
 pub fn[I] form_grid(Array[View[I]]) -> View[I]
 
 pub fn[I] from_node(@html.Node[I]) -> View[I]
 
 pub fn[I] group(Array[View[I]]) -> View[I]
 
+pub fn[I] heading(String, icon~ : View[I], id? : I) -> View[I]
+
 pub fn[I] hint(String) -> View[I]
+
+pub fn[I] icon(String, use_id? : I) -> View[I]
+
+pub fn[I] icon_button(IconAction[I], String, icon~ : View[I], disabled? : Bool) -> View[I]
 
 pub fn[K, S : Eq, V : Eq] observe(Array[Field[K, S, V]], () -> S?, (K, V) -> Unit, fallback? : S) -> () -> Unit
 
+pub fn[I] operation_status(I) -> View[I]
+
 pub fn page(@i18n.Locale, @html.Usage, (@html.Usage) -> String) -> String
+
+pub fn[I] pagination(previous~ : (I, String), next~ : (I, String)) -> View[I]
 
 pub fn panel(String, String, String, Array[Item], usage? : @html.Usage, compact? : Bool) -> String
 
@@ -78,6 +96,14 @@ pub(all) struct Field[K, S, V] {
 }
 pub fn[K, S, V] Field::node(Self[K, S, V], placeholder? : String) -> @html.Node[K]
 pub fn[I, S, V] Field::view(Self[I, S, V], placeholder? : String) -> View[I]
+
+pub(all) enum IconAction[I] {
+  Invoke(I)
+  Toggle(I, Bool)
+  ShowModal(I)
+  Close(I)
+  Popover(I)
+}
 
 pub(all) enum Item {
   Status(String)

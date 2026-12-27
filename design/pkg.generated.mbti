@@ -11,6 +11,8 @@ pub const GAP : Int32 = 8
 
 pub const TOUCH : Int32 = 44
 
+pub let action_grid : Array[@css.StyleItem]
+
 pub let actions : Array[@css.StyleItem]
 
 pub let c_accent : @css.ColorVar
@@ -61,17 +63,37 @@ pub let control_height : @css.StyleItem
 
 pub let control_radius : @css.StyleItem
 
+pub let disclosure : Array[@css.StyleItem]
+
 pub let editor_panel : Array[@css.StyleItem]
+
+pub fn editor_rules(extra_inputs? : Array[@css.Selector]) -> Array[@css.SheetRule]
 
 pub let field_gap : @css.StyleItem
 
+pub let file_picker : Array[@css.StyleItem]
+
+pub fn file_rules() -> Array[@css.SheetRule]
+
+pub let file_transfer : Array[@css.StyleItem]
+
 pub let form_grid : Array[@css.StyleItem]
+
+pub let icon : Array[@css.StyleItem]
 
 pub let icon_control : Array[@css.StyleItem]
 
 pub let metric : Array[@css.StyleItem]
 
 pub let muted_caption : Array[@css.StyleItem]
+
+pub fn navigation_rules() -> Array[@css.SheetRule]
+
+pub fn operation_rules() -> Array[@css.SheetRule]
+
+pub let operation_status : Array[@css.StyleItem]
+
+pub let pagination : Array[@css.StyleItem]
 
 pub let scope_hint : Array[@css.StyleItem]
 
@@ -88,6 +110,10 @@ pub fn stack(Int32) -> Array[@css.StyleItem]
 pub fn stylesheet(@html.Usage, optimize? : Bool) -> String raise
 
 pub let subtle_border : @css.StyleItem
+
+pub let table_region : Array[@css.StyleItem]
+
+pub fn table_rules() -> Array[@css.SheetRule]
 
 pub let touch_square : Array[@css.StyleItem]
 

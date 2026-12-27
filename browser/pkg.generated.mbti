@@ -258,6 +258,7 @@ pub fn Scope::on(Self, String, String, () -> Unit, prevent? : Bool) -> Unit
 pub fn Scope::on_choice(Self, String, (String) -> Unit) -> Unit
 pub fn Scope::on_clear(Self, () -> Unit) -> Unit
 pub fn Scope::on_click(Self, String, () -> Unit, preserve_focus? : Bool) -> Unit
+pub fn Scope::on_file(Self, String, () -> Unit) -> Unit
 pub fn Scope::on_plot(Self, String, (Double) -> Unit, (String) -> Bool, hover~ : Bool) -> Unit
 pub fn Scope::on_remove(Self, String, (Int32) -> Unit) -> Unit
 pub fn Scope::on_submit(Self, String, (String) -> Unit) -> Unit

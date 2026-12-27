@@ -7,7 +7,7 @@ await page.route("**/*",route=>{
 const path=new URL(route.request().url()).pathname
 if(path==="/events")return route.fulfill({contentType:"text/event-stream",body:"retry: 60000\ndata: مرحبا\n\n"})
 if(path==="/host.js")return route.fulfill({contentType:"text/javascript",body:fs.readFileSync("browser/internal/host.js","utf8")+'\nexport const adapters={"ui.nodes":{}};\n'+fs.readFileSync("browser/internal/nodes.js","utf8")})
-return route.fulfill({contentType:"text/html",body:'<button id="start">start</button><button id="stop">stop</button>'})
+return route.fulfill({contentType:"text/html",body:'<label><input type="file" id="upload"></label><button id="start">start</button><button id="stop">stop</button>'})
 })
 await page.goto("http://localhost/")
 const result=await page.evaluate(async bytes=>{
@@ -24,12 +24,28 @@ document.querySelector("#start").click()
 const fire=()=>{for(const type of ["pagehide","pageshow"])dispatchEvent(new PageTransitionEvent(type,{persisted:true}))}
 fire()
 for(let i=0;i<100&&!log.includes("مرحبا");i++)await new Promise(r=>setTimeout(r,20))
+const input=document.querySelector("#upload")
+const drag=(type,count=1)=>{
+  const dataTransfer=new DataTransfer()
+  for(let i=0;i<count;i++)dataTransfer.items.add(new File(["test"],"test.bin"))
+  const event=new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer})
+  input.dispatchEvent(event)
+  return [event.defaultPrevented,input.parentElement.dataset.drag??"",input.files.length]
+}
+const drops=[drag("dragenter"),drag("dragleave"),drag("drop",2)]
+input.disabled=true
+drops.push(drag("dragover"),drag("drop"))
+input.disabled=false
+drops.push(drag("dragover"),drag("drop"),drag("dragenter"))
 document.querySelector("#stop").click()
 document.querySelector("#stop").click()
 fire()
-return [log.filter(x=>x!=="error"),source.active,source.callbacks.length,timer.active,timer.callbacks.length]
+drops.push(drag("drop"))
+return [drops,log.filter(x=>x!=="error"),source.active,source.callbacks.length,timer.active,timer.callbacks.length]
 },fs.readFileSync("_build/wasm-gc/release/build/tests/fixtures/host/host.wasm").toString("base64"))
-assert.deepEqual(result,[["writes=200","hide","restore","مرحبا"],false,0,false,0])
+assert.deepEqual(result,[
+[[true,"over",0],[false,"",0],[true,"",0],[true,"",0],[true,"",0],[true,"over",0],[true,"",1],[true,"over",1],[false,"",1]],
+["writes=200","hide","restore","مرحبا","test.bin"],false,0,false,0])
 }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

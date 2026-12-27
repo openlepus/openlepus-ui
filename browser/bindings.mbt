@@ -242,3 +242,10 @@ pub fn Scope::on_plot(
   }
   self.keep(node.listen("keydown", e => if key(e.key()) { e.prevent() }))
 }
+
+///|
+/// File drops use the same selection and change event as the native picker.
+pub fn Scope::on_file(self : Scope, id : String, action : () -> Unit) -> Unit {
+  self.keep(by_id(id).file_drop())
+  self.on(id, "change", action)
+}

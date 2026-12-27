@@ -194,6 +194,7 @@ pub(all) enum Attribute[I] {
   Cx(Int32)
   Cy(Int32)
   R(Int32)
+  PathData(String)
   PathLength(Int32)
   X1(Int32)
   Y1(Int32)
@@ -277,6 +278,7 @@ fn[I] Attribute::write(
     Cx(v) => ("cx", v.to_string())
     Cy(v) => ("cy", v.to_string())
     R(v) => ("r", v.to_string())
+    PathData(v) => ("d", v)
     PathLength(v) => ("pathLength", v.to_string())
     X1(v) => ("x1", v.to_string())
     Y1(v) => ("y1", v.to_string())
@@ -330,9 +332,26 @@ pub fn[I] Node::write(
   colors~ : Array[(String, @css.ColorVar)] = [],
   alternate~ : Node[I]? = None,
 ) -> Unit {
+  self.write_tree(out, identify~, colors~, alternate~)
+}
+
+///|
+fn[I] Node::write_tree(
+  self : Node[I],
+  out : StringBuilder,
+  identify~ : (I) -> String,
+  colors~ : Array[(String, @css.ColorVar)] = [],
+  alternate~ : Node[I]? = None,
+  registry? : StyleRegistry,
+) -> Unit {
   let (name, attrs) = match self {
     Sheet(sheet) => {
-      let css = @css.compile([], sheet~, colors~, optimize=true) catch {
+      let css = try {
+        match registry {
+          Some(styles) => styles.compile(sheet, colors~)
+          None => @css.compile([], sheet~, colors~, optimize=true)
+        }
+      } catch {
         err => abort(err.to_string())
       }
       if css.to_lower().contains("</style") {
@@ -395,10 +414,11 @@ pub fn[I] Node::write(
   out.write_char('>')
   if self is Element(_, _, children) {
     for i, child in children {
-      child.write(
+      child.write_tree(
         out,
         identify~,
         colors~,
+        registry?,
         alternate=if alternate is None { None } else { Some(other_children[i]) },
       )
     }
@@ -532,4 +552,19 @@ pub fn StyleRegistry::compile(
     data_theme~,
     optimize=self.optimize,
   )
+}
+
+///|
+/// Lower a complete static document before serializing its embedded stylesheet.
+pub fn[I] Node::static_html(
+  self : Node[I],
+  identify~ : (I) -> String,
+  colors~ : Array[(String, @css.ColorVar)] = [],
+) -> String {
+  let registry : StyleRegistry = { entries: [], optimize: true, }
+  let tree = self.lower(registry)
+  let out = StringBuilder()
+  out.write_string("<!doctype html>")
+  tree.write_tree(out, identify~, colors~, registry~)
+  out.to_string()
 }

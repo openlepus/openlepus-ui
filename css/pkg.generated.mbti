@@ -3343,6 +3343,7 @@ pub(all) enum Element {
   Li
   Div
   Button
+  Progress
   H2
   Strong
   Span
