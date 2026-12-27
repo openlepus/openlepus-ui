@@ -59,6 +59,8 @@ pub let control_radius : @css.Rule
 
 pub let field_gap : @css.Rule
 
+pub let form_grid : Array[@css.Rule]
+
 pub let icon_control : Array[@css.Rule]
 
 pub let metric : Array[@css.Rule]

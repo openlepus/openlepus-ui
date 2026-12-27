@@ -18,6 +18,7 @@ pub(all) enum SheetRule {
   Global(Selector, Style)
   Group(Array[Selector], Style)
   Include(Style)
+  IncludeRemaining
   Media(Query, Stylesheet)
 }
 
@@ -46,6 +47,7 @@ fn Context::sheet(
   included : Array[String],
   nested~ : Bool = false,
 ) -> Unit raise Invalid {
+  let mut placed = false
   for i, rule in rules {
     let path = "\{owner}[\{i}]"
     let sc : SelectorContext = { ctx: self, path, inside_has: false, }
@@ -63,6 +65,27 @@ fn Context::sheet(
           ss.map(s => sc.resolve(s, terminal=true)),
           style,
         )
+      }
+      IncludeRemaining => {
+        guard !nested && !placed else {
+          raise Invalid(
+            path + ": IncludeRemaining is allowed once at the top level",
+          )
+        }
+        placed = true
+        for (name, id, style) in self.entries {
+          if rules.any(r => {
+              match r {
+                Include(other) => physical_equal(other, style)
+                _ => false
+              }
+            }) {
+            continue
+          }
+          let selector = "." + id
+          included.push(selector)
+          render(self, out, name, [selector], style)
+        }
       }
       Include(style) => {
         guard !nested else {

@@ -10315,6 +10315,7 @@ pub(all) enum SheetRule {
   Global(Selector, Array[Rule])
   Group(Array[Selector], Array[Rule])
   Include(Array[Rule])
+  IncludeRemaining
   Media(Query, Array[SheetRule])
 }
 

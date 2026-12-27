@@ -20,19 +20,17 @@ fn main {
     source.set(0)
   }
   report("writes=\{writes}")
-  scope.keep(
-    @browser.by_id("start").listen("click", _ => {
-      scope.clear()
-      scope.keep(
-        @browser.events("/events", text => report(text), () => report("error")),
-      )
-      scope.keep(@browser.timer(60000, () => report("late")))
-      scope.keep(
-        @browser.page(persisted => if persisted { report("hide") }, () => {
-          report("restore")
-        }),
-      )
-    }),
-  )
-  ignore(@browser.by_id("stop").listen("click", _ => scope.clear()))
+  scope.on_click("start", () => {
+    scope.clear()
+    scope.keep(
+      @browser.events("/events", text => report(text), () => report("error")),
+    )
+    scope.keep(@browser.timer(60000, () => report("late")))
+    scope.keep(
+      @browser.page(persisted => if persisted { report("hide") }, () => {
+        report("restore")
+      }),
+    )
+    scope.on_click("stop", () => scope.clear())
+  })
 }

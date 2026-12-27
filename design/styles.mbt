@@ -109,3 +109,10 @@ pub fn columns(min_width : Int32) -> @css.Rule {
     AutoFit([MinMax(Min([Percent(100), Px(min_width)]), Fr(1))]),
   ])
 }
+
+///|
+pub let form_grid : @css.Style = [
+  Display(Grid),
+  GridTemplateColumns([Repeat(2, [MinMax(Zero, Fr(1))])]),
+  Gap([Px(10)]),
+]
