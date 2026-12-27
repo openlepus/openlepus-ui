@@ -2,17 +2,27 @@
 package "openlepus/ui/browser"
 
 // Values
+pub fn buffer(Int32) -> Buffer
+
 pub fn by_id(String) -> Node
 
 pub fn cookie(String) -> Unit
+
+pub fn each(String, (Node) -> Unit) -> Unit
 
 pub fn encode(String) -> String
 
 pub fn events(String, (String) -> Unit, () -> Unit) -> Resource
 
+pub fn format_count(String) -> String
+
+pub fn format_time(Double) -> String
+
 pub fn frame((Double) -> Unit) -> Resource
 
 pub fn hash() -> String
+
+pub fn hostname() -> String
 
 pub fn language() -> String
 
@@ -32,15 +42,27 @@ pub fn on_media(String, (Bool) -> Unit) -> Resource
 
 pub fn on_window(String, (Event) -> Unit) -> Resource
 
+pub fn origin() -> String
+
 pub fn page((Bool) -> Unit, () -> Unit) -> Resource
 
+pub fn preferred_language() -> String
+
+pub fn probe_image(String, Int32, (Bool) -> Unit) -> Resource
+
 pub fn publish(String, String) -> Unit
+
+pub fn query(String) -> String
 
 pub fn reload() -> Unit
 
 pub fn remove_local(String) -> Bool
 
+pub fn replace_location(String) -> Unit
+
 pub fn request(String, String) -> Request
+
+pub fn resolve_url(String, String) -> String
 
 pub fn save_local(String, String) -> Bool
 
@@ -54,9 +76,15 @@ pub fn set_language(String, String) -> Unit
 
 pub fn subscribe(String, (String) -> Unit) -> Resource
 
+pub fn swap_language(String, String) -> Bool
+
 pub fn timer(Int32, () -> Unit) -> Resource
 
 pub fn timestamp(Double, String) -> String
+
+pub fn uuid() -> String
+
+pub fn viewport_height() -> Double
 
 // Errors
 
@@ -64,6 +92,7 @@ pub fn timestamp(Double, String) -> String
 #external
 pub type Buffer
 pub fn Buffer::byte(Self, Int32) -> Int32
+pub fn Buffer::set_byte(Self, Int32, Int32) -> Unit
 pub fn Buffer::size(Self) -> Int32
 
 #external
@@ -71,6 +100,7 @@ pub type Event
 pub fn Event::delta_y(Self) -> Double
 pub fn Event::key(Self) -> String
 pub fn Event::pointer_id(Self) -> Int32
+pub fn Event::pointer_type(Self) -> String
 pub fn Event::prevent(Self) -> Unit
 pub fn Event::stop(Self) -> Unit
 pub fn Event::svg_x(Self, Node) -> Double
@@ -88,6 +118,7 @@ pub fn File::size(Self) -> Int32
 #external
 pub type Node
 pub fn Node::action(Self) -> String
+pub fn Node::activate(Self) -> Unit
 pub fn Node::active(Self) -> Bool
 pub fn Node::append(Self, Self) -> Unit
 pub fn Node::at(Self, String, Int32) -> Self
@@ -95,7 +126,9 @@ pub fn Node::attr(Self, String) -> String
 pub fn Node::capture(Self, Int32) -> Unit
 pub fn Node::center(Self) -> Unit
 pub fn Node::checked(Self) -> Bool
+pub fn Node::child(Self, Int32) -> Self
 pub fn Node::clear(Self) -> Unit
+pub fn Node::clone(Self, Bool) -> Self
 pub fn Node::clone_template(Self) -> Self
 pub fn Node::closest(Self, String) -> Self
 pub fn Node::contains(Self, Self) -> Bool
@@ -108,29 +141,41 @@ pub fn Node::find(Self, String) -> Self
 pub fn Node::focus(Self) -> Unit
 pub fn Node::has_attr(Self, String) -> Bool
 pub fn Node::height(Self) -> Double
+pub fn Node::href(Self) -> String
 pub fn Node::left(Self) -> Double
+pub fn Node::length(Self) -> Int32
 pub fn Node::listen(Self, String, (Event) -> Unit) -> Resource
 pub fn Node::matches(Self, String) -> Bool
+pub fn Node::mount(Self, Self) -> Unit
+pub fn Node::next(Self) -> Self
 pub fn Node::parent(Self) -> Self
+pub fn Node::progress(Self, Int32) -> Unit
 pub fn Node::remove(Self) -> Unit
 pub fn Node::remove_attr(Self, String) -> Unit
 pub fn Node::replace(Self, Self) -> Unit
+pub fn Node::reset_scroll(Self) -> Unit
+pub fn Node::scroll_start(Self) -> Unit
 pub fn Node::scroll_to(Self, Double) -> Unit
 pub fn Node::scroll_top(Self) -> Double
 pub fn Node::set_attr(Self, String, String) -> Unit
 pub fn Node::set_checked(Self, Bool) -> Unit
 pub fn Node::set_text(Self, String) -> Unit
 pub fn Node::set_value(Self, String) -> Unit
+pub fn Node::table(Self, Array[Array[String]]) -> Unit
+pub fn Node::table_labels(Self, String, Array[String]) -> Unit
 pub fn Node::text(Self) -> String
 pub fn Node::toggle(Self, String, Bool) -> Unit
 pub fn Node::toggle_attr(Self, String, Bool) -> Unit
 pub fn Node::top(Self) -> Double
+pub fn Node::trim(Self, Int32) -> Unit
 pub fn Node::valid(Self) -> Bool
 pub fn Node::value(Self) -> String
 pub fn Node::width(Self) -> Double
+pub fn Node::write_row(Self, Self, Int32, Array[String]) -> Unit
 
 #external
 pub type Request
+pub fn Request::binary(Self, Buffer, Int32, Int32, (Int32, Buffer) -> Unit) -> Resource
 pub fn Request::header(Self, String, String) -> Unit
 pub fn Request::send(Self, String, Int32, Int32, (Response, String, Bool) -> Unit) -> Resource
 pub fn Request::stream(Self, String, Int32, (Response) -> Bool, (String) -> Unit, (Response, Bool) -> Unit) -> Resource

@@ -95,3 +95,27 @@ adapters["ui.nodes"].Node_center = node => node.scrollIntoView({block:"center"})
 adapters["ui.nodes"].Node_checked = node => node.checked;
 // @field Node_set_checked
 adapters["ui.nodes"].Node_set_checked = (node,on) => { node.checked = !!on; };
+// @field Node_child
+adapters["ui.nodes"].Node_child = (self, index) => self.children[index] ?? false;
+// @field Node_next
+adapters["ui.nodes"].Node_next = (self) => self.nextElementSibling ?? false;
+// @field Node_length
+adapters["ui.nodes"].Node_length = (self) => self.childElementCount;
+// @field Node_clone
+adapters["ui.nodes"].Node_clone = (self, deep) => self.cloneNode(!!deep);
+// @field Node_mount
+adapters["ui.nodes"].Node_mount = (self, template) => self.replaceChildren(template.content);
+// @field Node_activate
+adapters["ui.nodes"].Node_activate = (self) => self.replaceWith(self.content);
+// @field Node_progress
+adapters["ui.nodes"].Node_progress = (self, percent) => { self.hidden=percent<0; if(percent>=0)self.value=percent/100 };
+// @field Node_scroll_start
+adapters["ui.nodes"].Node_scroll_start = (self) => self.scrollIntoView({block:"start"});
+// @field Node_reset_scroll
+adapters["ui.nodes"].Node_reset_scroll = (self) => self.scrollTo(0,0);
+// @field Node_href
+adapters["ui.nodes"].Node_href = (self) => self.href;
+// @field Event_pointer_type
+adapters["ui.nodes"].Event_pointer_type = (self) => self.pointerType;
+// @field each
+adapters["ui.nodes"].each = (selector, callback) => document.querySelectorAll(selector).forEach(node=>callback(node));

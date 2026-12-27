@@ -9,16 +9,26 @@ fn fingerprint(data : Bytes) -> String {
 }
 
 ///|
-fn linked(bytes : Bytes, imports : Map[(String, String), Bool]) -> Bytes raise {
+pub fn optimize_wasm(bytes : Bytes) -> Bytes raise {
   let (small, _) = @opt.optimize_bytes(bytes)
-  let output = if small.length() < bytes.length() { small } else { bytes }
+  if small.length() < bytes.length() {
+    small
+  } else {
+    bytes
+  }
+}
+
+///|
+fn imports_for(
+  output : Bytes,
+  imports : Map[(String, String), Bool],
+) -> Unit raise {
   for i in @opt.decode_module(output).imports {
     match (i.mod_name, i.field_name) {
       ("_", _) | ("wasm:js-string", _) | ("moonbit:ffi", "make_closure") => ()
       pair => imports[pair] = false
     }
   }
-  output
 }
 
 ///|
@@ -56,13 +66,39 @@ fn select_fields(
 }
 
 ///|
-async fn script(root : String, imports : Map[(String, String), Bool]) -> String {
+async fn script(
+  root : String,
+  imports : Map[(String, String), Bool],
+  shared~ : String = "",
+) -> String {
   let dir = root + "/browser/internal/"
+  let host = select_fields(@fs.read_text(dir + "host.js"), "host", imports)
   let sources = [
-    select_fields(@fs.read_text(dir + "host.js"), "host", imports),
+    if shared.is_empty() {
+      host
+    } else {
+      guard shared.has_prefix("/") &&
+        !shared.has_prefix("//") &&
+        shared
+        .iter()
+        .all(c => {
+          (c >= 'a' && c <= 'z') ||
+          (c >= 'A' && c <= 'Z') ||
+          c.is_ascii_digit() ||
+          c == '/' ||
+          c == '.' ||
+          c == '-'
+        }) else {
+        fail("Invalid shared URL")
+      }
+      @fs.read_text(dir + "shared.js").replace_all(
+        old="__UI_RUNTIME__",
+        new=shared,
+      )
+    },
     @fs.read_text(dir + "start.js"),
   ]
-  for part in ["nodes", "platform", "http", "upload", "loader"] {
+  for part in ["binary", "nodes", "platform", "http", "upload", "loader"] {
     let group = "ui." + part
     if imports.keys().any(pair => pair.0 == group) {
       sources.push(
@@ -105,7 +141,8 @@ pub async fn emit(
       fail("Invalid Wasm entry " + name)
     }
     names.push(name)
-    let output = linked(bytes, imports)
+    let output = optimize_wasm(bytes)
+    imports_for(output, imports)
     let path = fingerprint(output) + ".wasm"
     assets[path] = output
     meta.push(Void(Meta, [Name("ui-wasm-" + name), Content(path)]))
@@ -181,4 +218,26 @@ pub async fn resource(
   @fs.mkdir(directory, recursive=true, allow_existing=true)
   @fs.write_binary(directory + "/" + name, data)
   name
+}
+
+///|
+/// Emit a shared host module for servers with fixed asset routes.
+pub async fn runtime(root~ : String = ".mooncakes/openlepus/ui") -> String {
+  @evol.minify(@fs.read_text(root + "/browser/internal/host.js"))
+}
+
+///|
+/// Compile an entry for a caller-owned HTTP manifest. The caller supplies
+/// the final Wasm and ui-wasm-* meta links, including lazy children.
+pub async fn adapter(
+  wasm : Bytes,
+  children~ : Array[Bytes] = [],
+  root~ : String = ".mooncakes/openlepus/ui",
+  shared~ : String = "",
+) -> String {
+  let imports = Map([])
+  for bytes in [wasm, ..children] {
+    imports_for(bytes, imports)
+  }
+  script(root, imports, shared~)
 }
