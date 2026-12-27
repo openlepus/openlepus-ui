@@ -29,6 +29,8 @@ pub(all) enum Message {
   Missing
   History
   Live
+  Writing(Int32)
+  Failed
 }
 
 // Type aliases

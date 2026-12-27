@@ -51,43 +51,45 @@ let control : @css.Style = [
 ]
 
 ///|
-pub fn stylesheet(optimize~ : Bool = false) -> String raise {
+pub fn stylesheet(
+  usage : @html.Usage,
+  optimize~ : Bool = false,
+) -> String raise {
+  let entries : Array[(String, @html.Role, @css.Style)] = [
+    (
+      "page",
+      @html.Role::Page,
+      [
+        ..stack(22),
+        MarginInline([Auto]),
+        MaxWidth(Px(820)),
+        Padding([Px(20)]),
+        FontFamily([SystemUi, SansSerif]),
+        Color(Var(ink)),
+        Background([Var(canvas)]),
+      ],
+    ),
+    ("comfortable", @html.Role::Comfortable, panel(24)),
+    ("compact", @html.Role::Compact, panel(12)),
+    ("row", @html.Role::Row, row),
+    ("metric", @html.Role::Metric, [FontSize(Px(32)), FontWeight(700)]),
+    ("status", @html.Role::Status, [Color(Var(accent)), FontWeight(600)]),
+    ("input", @html.Role::Input, control),
+    (
+      "button",
+      @html.Role::Button,
+      [
+        ..control,
+        Color(Var(surface)),
+        Background([Var(accent)]),
+        Cursor(Pointer),
+      ],
+    ),
+  ]
   @css.compile(
-    [
-      (
-        "page",
-        @html.Role::Page.text(),
-        [
-          ..stack(22),
-          MarginInline([Auto]),
-          MaxWidth(Px(820)),
-          Padding([Px(20)]),
-          FontFamily([SystemUi, SansSerif]),
-          Color(Var(ink)),
-          Background([Var(canvas)]),
-        ],
-      ),
-      ("comfortable", @html.Role::Comfortable.text(), panel(24)),
-      ("compact", @html.Role::Compact.text(), panel(12)),
-      ("row", @html.Role::Row.text(), row),
-      ("metric", @html.Role::Metric.text(), [FontSize(Px(32)), FontWeight(700)]),
-      (
-        "status",
-        @html.Role::Status.text(),
-        [Color(Var(accent)), FontWeight(600)],
-      ),
-      ("input", @html.Role::Input.text(), control),
-      (
-        "button",
-        @html.Role::Button.text(),
-        [
-          ..control,
-          Color(Var(surface)),
-          Background([Var(accent)]),
-          Cursor(Pointer),
-        ],
-      ),
-    ],
+    entries.filter_map(entry => {
+      usage.lookup(entry.1).map(name => (entry.0, name, entry.2))
+    }),
     colors=[
       ("surface", surface),
       ("ink", ink),

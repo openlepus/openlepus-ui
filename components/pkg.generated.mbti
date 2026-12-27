@@ -2,13 +2,14 @@
 package "openlepus/ui/components"
 
 import {
+  "openlepus/ui/html",
   "openlepus/ui/i18n",
 }
 
 // Values
-pub fn page(@i18n.Locale, String) -> String
+pub fn page(@i18n.Locale, @html.Usage, (@html.Usage) -> String) -> String
 
-pub fn panel(String, String, String, Array[Item], compact? : Bool) -> String
+pub fn panel(String, String, String, Array[Item], usage? : @html.Usage, compact? : Bool) -> String
 
 // Errors
 

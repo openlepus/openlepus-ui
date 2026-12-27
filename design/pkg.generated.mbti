@@ -1,8 +1,12 @@
 // Generated file, DON'T EDIT IT
 package "openlepus/ui/design"
 
+import {
+  "openlepus/ui/html",
+}
+
 // Values
-pub fn stylesheet(optimize? : Bool) -> String raise
+pub fn stylesheet(@html.Usage, optimize? : Bool) -> String raise
 
 // Errors
 

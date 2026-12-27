@@ -12,12 +12,15 @@ async fn main {
     #|async function main(){
     #|const browser=await chromium.launch(process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:'chrome'})
     #|try {
-    #|assert.equal(pages.length,3)
+    #|assert.equal(pages.length,6)
     #|for (const width of [320,1024]) for(const colorScheme of ['light','dark']){
     #|const page=await browser.newPage({viewport:{width,height:920},colorScheme,javaScriptEnabled:false,reducedMotion:'reduce'})
     #|for(const [index,lang] of ['en','zh-CN','ar'].entries()){
     #|await page.goto('about:blank')
-    #|await page.setContent(pages[index])
+    #|let baseline;for(const source of [pages[index+3],pages[index]]) {
+    #|await page.setContent(source)
+    #|const computed=await page.evaluate(()=>Array.from(document.body.querySelectorAll("*"), e=>{const s=getComputedStyle(e);return [e.tagName,e.id,e.dataset.bind,e.dir,e.textContent,s.color,s.backgroundColor,s.padding,s.fontSize,s.display,e.offsetWidth,e.offsetHeight]}))
+    #|if(baseline)assert.deepEqual(computed,baseline);baseline=computed
     #|const result=await page.evaluate(()=>{
     #|const root=document.documentElement, style=getComputedStyle(document.body)
     #|return [root.lang,style.direction,root.scrollWidth<=innerWidth,document.querySelectorAll('bdi[dir=ltr]').length,
@@ -28,6 +31,7 @@ async fn main {
     #|await page.keyboard.press('Tab')
     #|assert.equal(await page.evaluate(()=>document.activeElement.id),id)
     #|assert.equal(await page.evaluate(()=>getComputedStyle(document.activeElement).outlineWidth),'3px')
+    #|}
     #|}
     #|}
     #|await page.close()
