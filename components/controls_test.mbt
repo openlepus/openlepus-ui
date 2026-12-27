@@ -18,7 +18,7 @@ test "views share a stylesheet across locales and escape once at delivery" {
           @components.progress("progress", "A & B"),
         ]),
       ])
-      let markup = @html.render([form.to_node().lower(registry)])
+      let markup = @html.render([form.lower(registry)])
       assert_true(markup.contains("aria-labelledby=\"title\""))
       assert_true(markup.contains("dir=\"ltr\""))
       assert_true(markup.contains("type=\"password\""))
@@ -49,7 +49,7 @@ test "confirmation keeps cancel enabled and separates dynamic and typed prompts"
       confirm=("commit", "Go"),
       cancel=("back", "Cancel"),
     )
-    let html = @html.render([view.to_node().lower(registry)])
+    let html = @html.render([view.lower(registry)])
     assert_true(
       html.contains("id=\"commit\" type=\"button\" disabled>Go</button>"),
     )
@@ -78,7 +78,7 @@ test "static readings do not evaluate live selectors" {
   ]
   let view = @components.readings("stats", fields, state="waiting")
   assert_eq(
-    @html.render([view.to_node()]),
+    @html.render([view]),
     "<div id=\"stats\" data-state=\"waiting\"><span id=\"counter\"></span></div>",
   )
   assert_eq(calls.val, 0)
@@ -99,7 +99,7 @@ test "embedded sheets see styles in the body and template before serialization" 
     )
     let document : @html.Node[String] = Element(Html, [], [
       Element(Head, [], [Sheet(@design.file_rules())]),
-      Element(Body, [], [Element(Template, [], [picker.to_node()])]),
+      Element(Body, [], [Element(Template, [], [picker])]),
     ])
     let markup = document.static_html(identify=id => id, colors=@design.colors)
     assert_true(markup.contains("<style>"))
@@ -136,7 +136,7 @@ test "disclosure, icon commands, table and pager retain accessible targets" {
     @components.operation_status("live"),
   ])
   let styles : @html.StyleRegistry = { entries: [], optimize: true, }
-  let html = @html.render([page.to_node().lower(styles)])
+  let html = @html.render([page.lower(styles)])
   assert_true(html.contains("aria-labelledby=\"label title\""))
   assert_true(html.contains("aria-expanded=\"false\" aria-controls=\"body\""))
   assert_true(html.contains("commandfor=\"dialog\" command=\"show-modal\""))
@@ -155,4 +155,24 @@ test "disclosure, icon commands, table and pager retain accessible targets" {
   )
   assert_true(css.contains("overflow:auto"))
   assert_true(css.contains("border-inline-start"))
+}
+
+///|
+test "custom children and projected readings share one tree" {
+  let id : @components.Field[String, String, String] = @components.field(
+    "id",
+    value => value,
+    strong=true,
+    ltr=true,
+  )
+  let caption : @html.Node[String] = Element(Span, [], [Text("عنوان & ")])
+  let nodes : Array[@components.View[String]] = [
+    caption,
+    id.view(placeholder="<"),
+  ]
+  let row = @components.inline_text([..nodes, @components.reading("status")])
+  assert_eq(
+    @html.render([Element(Div, [], [row])]),
+    "<div><span><span>عنوان &amp; </span><strong id=\"id\" dir=\"ltr\">&lt;</strong><span id=\"status\"></span></span></div>",
+  )
 }

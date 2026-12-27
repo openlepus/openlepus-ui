@@ -75,19 +75,17 @@ pub fn[I, M] Editor::section(
   if state is Some(value) {
     attrs.push(DataState(value))
   }
-  from_node(
-    Element(
-      Div,
-      attrs,
-      [
-        Element(Strong, [], [Text(text(title))]),
-        Element(Span, [Id(hint.0)], [Text(text(hint.1))]),
-        ..self.nodes(
-          text,
-          group=[Inline(@design.form_grid)],
-          input=if ltr { [Dir("ltr")] } else { [] },
-        ),
-      ],
-    ),
+  Element(
+    Div,
+    attrs,
+    [
+      Element(Strong, [], [Text(text(title))]),
+      Element(Span, [Id(hint.0)], [Text(text(hint.1))]),
+      ..self.nodes(
+        text,
+        group=[Inline(@design.form_grid)],
+        input=if ltr { [Dir("ltr")] } else { [] },
+      ),
+    ],
   )
 }

@@ -113,3 +113,25 @@ pub fn editor_rules(
     ),
   ]
 }
+
+///|
+/// List, row and action styles. The caller owns the section and its state.
+pub fn editable_rows(
+  list : @css.Selector,
+  add~ : @css.Selector,
+) -> @css.Stylesheet {
+  [
+    Global(list, [ListStyle(None), Padding([Px(0)])]),
+    Global(list.empty(), [Display(None)]),
+    Global(list.descendant(@css.tag(Li)), [
+      Padding([Px(6), Px(0)]),
+      BorderBottom([Px(1), Solid, Var(c_border)]),
+    ]),
+    Global(list.descendant(@css.selector(form_grid)), [columns(180)]),
+    Global(list.descendant(@css.tag(Button).enabled()), [
+      Color(Var(c_warn)),
+      Background([Var(c_page)]),
+    ]),
+    Global(add.enabled(), [Color(Var(c_accent)), Background([Var(c_soft)])]),
+  ]
+}

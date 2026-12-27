@@ -7,12 +7,10 @@ fn main {
   let source = @signals.signal(0)
   let mut writes = 0
   for i in 1..<101 {
-    scope.on_clear(
-      @components.observe(
-        [@components.field("count", n => n)],
-        () => Some(source.get()),
-        (_, _) => writes += 1,
-      ),
+    scope.observe(
+      [@components.field("count", n => n)],
+      () => Some(source.get()),
+      (_, _) => writes += 1,
     )
     source.set(i)
     scope.clear()

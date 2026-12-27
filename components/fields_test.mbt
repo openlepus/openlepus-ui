@@ -77,15 +77,15 @@ test "static slots and live writes share a single field identity" {
   let value : @components.Field[String, String, String] = @components.field(
     "rate",
     s => s,
-    tag=Strong,
-    attrs=[Id("other"), Dir("ltr")],
+    strong=true,
+    ltr=true,
   )
   let note : @components.Field[String, String, String] = @components.field(
     "note",
     s => s,
   )
   assert_eq(
-    @html.render([value.node(placeholder="<"), note.node()]),
+    @html.render([value.view(placeholder="<"), note.view()]),
     "<strong id=\"rate\" dir=\"ltr\">&lt;</strong><span id=\"note\"></span>",
   )
   let writes = []
