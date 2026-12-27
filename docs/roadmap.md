@@ -1,5 +1,12 @@
 # Delivery plan
 
+## Current work
+
+The [0.1.0 milestone](https://github.com/openlepus/openlepus-ui/milestone/1) tracks static delivery, browser adapters, archive checks and consumer validation. See the [architecture](architecture.md) for the current boundaries. Release approval and product adoption are separate decisions.
+
+## Original M0–M6 plan
+
+
 OpenLepus is the primary integration fixture. Insight is evolving and supplies ideas for synthetic history workloads only. M3 has two independent tracks. M4 gates adoption. No release or downstream change is implied.
 
 ## M0 · Establish the typed CSS baseline

@@ -43,3 +43,18 @@ test "pinned history keeps advancing the bounded live window" {
   assert_eq(live[0], 140)
   assert_eq(live[59], 199)
 }
+
+///|
+test "a synchronous replacement from abort owns its ticket and cancellation" {
+  let q = @reactive.Query::new()
+  let stopped = []
+  let inner = Ref(0)
+  ignore(q.begin(() => inner.val = q.begin(() => stopped.push("inner"))))
+  let outer = q.begin(() => stopped.push("outer"))
+  assert_true(inner.val > outer)
+  assert_false(q.finish(outer))
+  assert_eq(stopped, ["outer"])
+  q.cancel()
+  assert_eq(stopped, ["outer", "inner"])
+  assert_false(q.finish(inner.val))
+}

@@ -1,8 +1,15 @@
 # OpenLepus UI
 
+<p align="center">
+  <a href="https://github.com/openlepus/openlepus-ui/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/openlepus/openlepus-ui/actions/workflows/ci.yml/badge.svg?branch=main" alt="主分支持续集成"></a>
+  <a href="https://github.com/openlepus/openlepus-ui/releases/latest"><img src="https://img.shields.io/github/v/release/openlepus/openlepus-ui" alt="最新版本"></a>
+  <a href="https://mooncakes.io/docs/openlepus/ui"><img src="https://img.shields.io/badge/Mooncakes-openlepus%2Fui-6954ba" alt="Mooncakes 软件包"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-blue" alt="License: Apache 2.0"></a>
+</p>
+
 [English](README.md) · [架构](docs/architecture.md) · [开发计划](docs/roadmap.md) · [参与贡献](CONTRIBUTING.md)
 
-OpenLepus UI 是面向实时 Web 面板的 MoonBit 工具集，主要验证对象为 [OpenLepus](https://github.com/openlepus/openlepus)。[Insight](https://github.com/openlepus/openlepus-insight) 仅提供参考场景。
+OpenLepus UI 是面向实时 Web 面板的 MoonBit 工具集，主要验证对象为 [OpenLepus](https://github.com/openlepus/openlepus)。[Insight](https://github.com/openlepus/openlepus-insight) 提供历史查询和图表验证场景。
 
 目标是在构建期生成静态 HTML 和 CSS，运行时通过 Wasm-GC 只更新受影响的区域。数据模型、协议和业务页面继续由各产品维护。
 

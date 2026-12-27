@@ -1,5 +1,7 @@
 # Live dashboard experiment
 
+The live benchmark uses a test-only adapter in `tests/fixtures/live`. New consumers should follow the [compiled entry guide](../browser/README.md). The measurements below describe specific runs and do not characterize the new compiler.
+
 Run `tools/test-browser.sh live` after installing the development dependencies. Use CHROME for a local Chromium binary. The optional PROJECTION input is a local JSON-lines dashboard fixture. Never commit captured private data. Product transport and decoding stay with the caller.
 
 The release Wasm-GC sample receives ordered changes, invalidates stale values, and updates two density variants. The JavaScript adapter owns AbortController. Query tickets protect the active view even if cancellation is ignored. A pinned reading survives a gap and language changes. Returning to live shows the latest reading. Tests cover focus, selection, scroll, offline localization, stale callbacks and recovery.

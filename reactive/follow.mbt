@@ -1,7 +1,6 @@
 ///|
 /// Each resource owns its own tracker. The product validates server identifiers.
 priv enum Receipt {
-  Awaiting
   Unlinked
   Linked(String)
 }
@@ -9,13 +8,13 @@ priv enum Receipt {
 ///|
 struct Follow {
   resource : String
-  mut ticket : Int32
+  mut ticket : Ticket
   mut receipt : Receipt
 }
 
 ///|
 pub fn Follow::new(resource : String) -> Follow {
-  { resource, ticket: 0, receipt: Unlinked, }
+  { resource, ticket: idle(), receipt: Unlinked, }
 }
 
 ///|
@@ -25,14 +24,15 @@ pub fn[T] Follow::command(
   request : T,
   send : (T, Int32) -> Unit,
 ) -> Unit {
-  self.ticket += 1
-  self.receipt = Awaiting
-  send(request, self.ticket)
+  self.ticket = self.ticket.issue()
+  self.receipt = Unlinked
+  send(request, self.ticket.generation)
 }
 
 ///|
 pub fn Follow::ack(self : Follow, ticket : Int32, id : String?) -> Bool {
-  guard self.ticket == ticket && self.receipt is Awaiting else { return false }
+  guard self.ticket.accepts(ticket) else { return false }
+  self.ticket = self.ticket.cancel()
   self.receipt = match id {
     Some(value) if !value.is_empty() => Linked(value)
     _ => Unlinked
