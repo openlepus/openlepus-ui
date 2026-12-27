@@ -15,9 +15,9 @@ OpenLepus UI 是面向实时 Web 面板的 MoonBit 工具集，主要验证对�
 
 目标是在构建期生成静态 HTML 和 CSS，运行时通过 Wasm-GC 只更新受影响的区域。数据模型、协议和业务页面继续由各产品维护。
 
-开发分支的[原生编译器与浏览器接口](browser/README.md)尚未发布。在仓库安装开发依赖后，可执行 `tools/test-bundle.sh` 验证完整构建。
+使用 `moon add openlepus/ui` 安装最新已发布版本。[原生编译器与浏览器接口](browser/README.md)需要 0.1.0 或更高版本。使用 0.0.2 的项目升级前请先阅读[迁移指南](browser/README.md#migration-from-002)。
 
-**实验阶段**，使用 `moon add openlepus/ui@0.0.2` 安装。0.x 期间 API 可能变更。参阅 [CSS 指南](docs/css.md)。
+0.x 期间 API 可能变更。参阅 [CSS 指南](docs/css.md)。在仓库安装开发依赖后，可执行 `tools/test-bundle.sh` 验证完整构建。
 
 运行 `moon run examples/showcase` 可逐行生成英文、简体中文和阿拉伯文两组独立 HTML，每组三份，先输出优化版，再输出可读版。两种密度均可在禁用 JavaScript 时展示，控件仅作静态示例。
 
