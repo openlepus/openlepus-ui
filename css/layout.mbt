@@ -58,7 +58,7 @@ pub(all) enum Element {
   Li
   Div
   Button
-  Progress
+  ProgressTag
   H2
   Strong
   Span
@@ -172,7 +172,7 @@ fn Element::css(
     Li => "li"
     Div => "div"
     Button => "button"
-    Progress => "progress"
+    ProgressTag => "progress"
     H2 => "h2"
     Strong => "strong"
     Span => "span"

@@ -107,7 +107,7 @@ pub fn file_rules() -> @css.Stylesheet {
   [
     Include(file_transfer),
     Global(group.child(@css.tag(Span)), [caption, Color(Var(c_sub))]),
-    Group([group.child(@css.tag(Progress)), input], [
+    Group([group.child(@css.tag(ProgressTag)), input], [
       Width(Percent(100)),
       MinWidth(Px(0)),
     ]),
