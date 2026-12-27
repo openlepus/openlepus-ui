@@ -73,6 +73,8 @@ jobs:
             cat .github/release/initial.md
             if [[ "$PREVIEW" == false ]]; then
               gh release create v0.0.1 "$archive" --target "$GITHUB_SHA" --title v0.0.1 --notes-file .github/release/initial.md
+              git fetch origin tag v0.0.1
+              test "$(git rev-parse v0.0.1^{commit})" = "$GITHUB_SHA"
             fi
           fi
       - name: Preview the batch
