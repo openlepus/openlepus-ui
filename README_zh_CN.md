@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/openlepus/openlepus-ui/main/docs/logo.png" width="96" height="96" alt="OpenLepus UI">
+<img src="docs/logo.svg" width="96" height="96" alt="OpenLepus UI">
 
 # OpenLepus UI
 
