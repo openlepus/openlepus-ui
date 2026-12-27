@@ -6,7 +6,7 @@ import {
 }
 
 // Values
-pub let panel : Array[@css.Rule]
+pub let panel : Array[@css.StyleItem]
 
 // Errors
 

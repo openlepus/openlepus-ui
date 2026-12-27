@@ -59,6 +59,8 @@ test "reject unresolved, duplicated or conditional placement and malformed selec
   let cases : Array[@css.Stylesheet] = [
     [],
     [Include(s), Include(s)],
+    [IncludeRemaining, IncludeRemaining],
+    [Media(MaxWidth(Px(20)), [IncludeRemaining])],
     [Include([Display(Grid)])],
     [Media(MaxWidth(Px(20)), [Include(s)])],
     [Include(s), Group([], s)],
@@ -91,4 +93,22 @@ test "selectors quote values and keep reusable predicates immutable" {
     @css.compile([], sheet~),
     "[data-label=\"a\\\"b\\\\c\"]{display:block}[data-label=\"a\\\"b\\\\c\"]:hover{display:flex}",
   )
+}
+
+///|
+test "automatic placement preserves explicit order on either side" {
+  let a : @css.Style = [Display(Grid)]
+  let b : @css.Style = [Display(Block)]
+  let c : @css.Style = [Display(Flex)]
+  let entries = [("a", "a", a), ("b", "b", b), ("c", "c", c)]
+  for optimize in [true, false] {
+    assert_eq(
+      @css.compile(
+        entries,
+        sheet=[Include(c), IncludeRemaining, Include(a)],
+        optimize~,
+      ),
+      ".c{display:flex}.b{display:block}.a{display:grid}",
+    )
+  }
 }

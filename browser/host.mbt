@@ -17,6 +17,10 @@ pub fn Scope::new() -> Scope = "host" "scope"
 pub fn Scope::keep(self : Scope, resource : Resource) -> Unit = "host" "keep"
 
 ///|
+/// Register a disposer, such as the stop function returned by observe.
+pub fn Scope::on_clear(self : Scope, stop : () -> Unit) -> Unit = "host" "on_clear"
+
+///|
 pub fn Scope::clear(self : Scope) -> Unit = "host" "clear"
 
 ///|
@@ -74,3 +78,6 @@ pub fn Buffer::byte(self : Buffer, i : Int32) -> Int32 = "host" "byte"
 
 ///|
 pub fn Buffer::size(self : Buffer) -> Int32 = "host" "bufferSize"
+
+///|
+fn Node::file_drop(self : Node) -> Resource = "host" "fileDrop"

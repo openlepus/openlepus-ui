@@ -8,7 +8,7 @@ let row : @css.Style = [
 ]
 
 ///|
-fn stack(space : Int32) -> @css.Style {
+pub fn stack(space : Int32) -> @css.Style {
   [Display(Grid), Gap([Px(space)]), MinWidth(Zero)]
 }
 
@@ -85,3 +85,34 @@ pub fn stylesheet(
     optimize~,
   )
 }
+
+///|
+pub let muted_caption : @css.Style = [caption, Color(Var(c_sub))]
+
+///|
+/// Apply to an existing flex row.
+pub fn spread(space : Int32) -> @css.Style {
+  [FlexWrap(Wrap), JustifyContent(SpaceBetween), Gap([Px(space)])]
+}
+
+///|
+pub let metric : @css.Style = [
+  FontSize(Px(22)),
+  FontWeight(630),
+  LetterSpacing(Em(-0.03)),
+  OverflowWrap(Anywhere),
+]
+
+///|
+pub fn columns(min_width : Int32) -> @css.StyleItem {
+  GridTemplateColumns([
+    AutoFit([MinMax(Min([Percent(100), Px(min_width)]), Fr(1))]),
+  ])
+}
+
+///|
+pub let form_grid : @css.Style = [
+  Display(Grid),
+  GridTemplateColumns([Repeat(2, [MinMax(Zero, Fr(1))])]),
+  Gap([Px(10)]),
+]

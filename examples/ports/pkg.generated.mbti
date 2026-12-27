@@ -6,15 +6,15 @@ import {
 }
 
 // Values
-pub let evidence : Array[@css.Rule]
+pub let evidence : Array[@css.StyleItem]
 
-pub let link : Array[@css.Rule]
+pub let link : Array[@css.StyleItem]
 
-pub let network : Array[@css.Rule]
+pub let network : Array[@css.StyleItem]
 
-pub let port : Array[@css.Rule]
+pub let port : Array[@css.StyleItem]
 
-pub let row : Array[@css.Rule]
+pub let row : Array[@css.StyleItem]
 
 // Errors
 

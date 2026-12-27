@@ -10,7 +10,7 @@ pub impl SelectorTarget for Element with fn selector_target(self) {
 }
 
 ///|
-pub impl SelectorTarget for Array[Rule] with fn selector_target(self) {
+pub impl SelectorTarget for Array[StyleItem] with fn selector_target(self) {
   Class(self)
 }
 
@@ -58,6 +58,7 @@ pub(all) enum Element {
   Li
   Div
   Button
+  ProgressTag
   H2
   Strong
   Span
@@ -171,6 +172,7 @@ fn Element::css(
     Li => "li"
     Div => "div"
     Button => "button"
+    ProgressTag => "progress"
     H2 => "h2"
     Strong => "strong"
     Span => "span"

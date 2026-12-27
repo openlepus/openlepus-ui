@@ -22,7 +22,7 @@ pub fn class_name(String) -> Selector
 
 pub fn color_var(Literal, dark? : Literal) -> ColorVar
 
-pub fn compile(Array[(String, String, Array[Rule])], sheet? : Array[SheetRule], pretty? : Bool, data_theme? : Bool, optimize? : Bool, variables? : Array[Variable], colors? : Array[(String, ColorVar)]) -> String raise
+pub fn compile(Array[(String, String, Array[StyleItem])], sheet? : Array[SheetRule], pretty? : Bool, data_theme? : Bool, optimize? : Bool, variables? : Array[Variable], colors? : Array[(String, ColorVar)]) -> String raise
 
 pub fn has(Array[Selector]) -> Selector
 
@@ -38,11 +38,11 @@ pub fn percent_var(name? : String) -> Variable
 
 pub fn root() -> Selector
 
-pub fn selector(Array[Rule]) -> Selector
+pub fn selector(Array[StyleItem]) -> Selector
 
 pub fn sibling(&SelectorTarget) -> Selector
 
-pub fn style(Array[Rule]) -> Array[Rule]
+pub fn style(Array[StyleItem]) -> Array[StyleItem]
 
 pub fn tag(Element) -> Selector
 
@@ -3338,11 +3338,12 @@ pub(all) enum Element {
   H1
   P
   Html
-  Class(Array[Rule])
+  Class(Array[StyleItem])
   Ul
   Li
   Div
   Button
+  ProgressTag
   H2
   Strong
   Span
@@ -8667,31 +8668,1059 @@ pub(all) enum RubyPositionValue {
 }
 pub fn RubyPositionValue::css(Self) -> String
 
-pub(all) enum Rule {
+pub(all) enum RuleBreakValue {
+  None
+  Normal
+  Intersection
+}
+pub fn RuleBreakValue::css(Self) -> String
+
+pub(all) enum RuleInsetCapValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  OverlapJoin
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum RuleInsetEndValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  OverlapJoin
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum RuleInsetJunctionValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  OverlapJoin
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum RuleInsetStartValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  OverlapJoin
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum RuleInsetValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  OverlapJoin
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum RuleOverlapValue {
+  RowOverColumn
+  ColumnOverRow
+}
+pub fn RuleOverlapValue::css(Self) -> String
+
+pub(all) enum RuleStyleValue {
+  None
+  Hidden
+  Dotted
+  Dashed
+  Solid
+  Double
+  Groove
+  Ridge
+  Inset
+  Outset
+}
+pub fn RuleStyleValue::css(Self) -> String
+
+pub(all) enum RuleValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Hairline
+  Thin
+  Medium
+  Thick
+  None
+  Hidden
+  Dotted
+  Dashed
+  Solid
+  Double
+  Groove
+  Ridge
+  Inset
+  Outset
+  Hex(Int32)
+  Var(ColorVar)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum RuleVisibilityItemsValue {
+  All
+  Around
+  Between
+  Normal
+}
+pub fn RuleVisibilityItemsValue::css(Self) -> String
+
+pub(all) enum RuleWidthValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Hairline
+  Thin
+  Medium
+  Thick
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum RxValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Auto
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum RyValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Auto
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScaleValue {
+  None
+  Number(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum SchemePreference {
+  Light
+  Dark
+}
+
+pub(all) enum ScrollAxisLockValue {
+  Auto
+  None
+}
+pub fn ScrollAxisLockValue::css(Self) -> String
+
+pub(all) enum ScrollBehaviorValue {
+  Auto
+  Smooth
+}
+pub fn ScrollBehaviorValue::css(Self) -> String
+
+pub(all) enum ScrollInitialTargetValue {
+  None
+  Nearest
+}
+pub fn ScrollInitialTargetValue::css(Self) -> String
+
+pub(all) enum ScrollMarginBlockEndValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginBlockStartValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginBlockValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginBottomValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginInlineEndValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginInlineStartValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginInlineValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginLeftValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginRightValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginTopValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarginValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollMarkerGroupValue {
+  None
+  Before
+  After
+  Links
+  Tabs
+}
+pub fn ScrollMarkerGroupValue::css(Self) -> String
+
+pub(all) enum ScrollPaddingBlockEndValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingBlockStartValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingBlockValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingBottomValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingInlineEndValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingInlineStartValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingInlineValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingLeftValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingRightValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingTopValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollPaddingValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ScrollSnapAlignValue {
+  None
+  Start
+  End
+  Center
+}
+pub fn ScrollSnapAlignValue::css(Self) -> String
+
+pub(all) enum ScrollSnapStopValue {
+  Normal
+  Always
+}
+pub fn ScrollSnapStopValue::css(Self) -> String
+
+pub(all) enum ScrollSnapTypeValue {
+  None
+  X
+  Y
+  Block
+  Inline
+  Both
+  Pair
+}
+pub fn ScrollSnapTypeValue::css(Self) -> String
+
+pub(all) enum ScrollTargetGroupValue {
+  None
+  Auto
+}
+pub fn ScrollTargetGroupValue::css(Self) -> String
+
+pub(all) enum ScrollTimelineAxisValue {
+  Block
+  Inline
+  X
+  Y
+}
+pub fn ScrollTimelineAxisValue::css(Self) -> String
+
+pub(all) enum ScrollTimelineNameValue {
+  None
+}
+pub fn ScrollTimelineNameValue::css(Self) -> String
+
+pub(all) enum ScrollTimelineValue {
+  None
+}
+pub fn ScrollTimelineValue::css(Self) -> String
+
+pub(all) enum ScrollbarColorValue {
+  Auto
+}
+pub fn ScrollbarColorValue::css(Self) -> String
+
+pub(all) enum ScrollbarGutterValue {
+  Auto
+  Stable
+}
+pub fn ScrollbarGutterValue::css(Self) -> String
+
+pub(all) enum ScrollbarWidthValue {
+  Auto
+  Thin
+  None
+}
+pub fn ScrollbarWidthValue::css(Self) -> String
+
+type Selector
+pub fn Selector::active(Self) -> Self
+pub fn Selector::adjacent(Self, &SelectorTarget) -> Self
+pub fn Selector::after(Self) -> Self
+pub fn Selector::attr(Self, String) -> Self
+pub fn Selector::attr_eq(Self, String, String) -> Self
+pub fn Selector::backdrop(Self) -> Self
+pub fn Selector::before(Self) -> Self
+pub fn Selector::checked(Self) -> Self
+pub fn Selector::child(Self, &SelectorTarget) -> Self
+pub fn Selector::descendant(Self, &SelectorTarget) -> Self
+pub fn Selector::disabled(Self) -> Self
+pub fn Selector::empty(Self) -> Self
+pub fn Selector::enabled(Self) -> Self
+pub fn Selector::first_child(Self) -> Self
+pub fn Selector::focus(Self) -> Self
+pub fn Selector::focus_visible(Self) -> Self
+pub fn Selector::focus_within(Self) -> Self
+pub fn Selector::has(Self, Array[Self]) -> Self
+pub fn Selector::hover(Self) -> Self
+pub fn Selector::is_any(Self, Array[Self]) -> Self
+pub fn Selector::lang(Self, Language) -> Self
+pub fn Selector::last_child(Self) -> Self
+pub fn Selector::not(Self, Array[Self]) -> Self
+pub fn Selector::nth_child(Self, Int32, Int32) -> Self
+pub fn Selector::only_child(Self) -> Self
+pub fn Selector::sibling(Self, &SelectorTarget) -> Self
+pub fn Selector::where_any(Self, Array[Self]) -> Self
+pub impl SelectorTarget for Selector
+
+pub(all) enum ShapeImageThresholdValue {
+  Number(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ShapeInsideValue {
+  Auto
+  OutsideShape
+  ShapeBox
+  Display
+}
+pub fn ShapeInsideValue::css(Self) -> String
+
+pub(all) enum ShapeMarginValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ShapeOutsideValue {
+  None
+  ContentBox
+  PaddingBox
+  BorderBox
+  MarginBox
+  HalfBorderBox
+}
+pub fn ShapeOutsideValue::css(Self) -> String
+
+pub(all) enum ShapePaddingValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum ShapeRenderingValue {
+  Auto
+  OptimizeSpeed
+  CrispEdges
+  GeometricPrecision
+}
+pub fn ShapeRenderingValue::css(Self) -> String
+
+pub(all) enum SheetRule {
+  Global(Selector, Array[StyleItem])
+  Group(Array[Selector], Array[StyleItem])
+  Include(Array[StyleItem])
+  IncludeRemaining
+  Media(Query, Array[SheetRule])
+}
+
+pub(all) enum SizeValue {
+  Auto
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Stretch
+  Contain
+  MinContent
+  MaxContent
+  FitContent
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum SliderOrientationValue {
+  Auto
+  LeftToRight
+  RightToLeft
+  TopToBottom
+  BottomToTop
+}
+pub fn SliderOrientationValue::css(Self) -> String
+
+pub(all) enum SpatialNavigationActionValue {
+  Auto
+  Focus
+  Scroll
+}
+pub fn SpatialNavigationActionValue::css(Self) -> String
+
+pub(all) enum SpatialNavigationContainValue {
+  Auto
+  Contain
+}
+pub fn SpatialNavigationContainValue::css(Self) -> String
+
+pub(all) enum SpatialNavigationFunctionValue {
+  Normal
+  Grid
+}
+pub fn SpatialNavigationFunctionValue::css(Self) -> String
+
+pub(all) enum SpatialValue {
+  None
+  Page
+  Portal
+}
+pub fn SpatialValue::css(Self) -> String
+
+pub(all) enum SpeakAsValue {
+  Normal
+  SpellOut
+  Digits
+  LiteralPunctuation
+  NoPunctuation
+}
+pub fn SpeakAsValue::css(Self) -> String
+
+pub(all) enum SpeakValue {
+  Auto
+  Never
+  Always
+}
+pub fn SpeakValue::css(Self) -> String
+
+pub(all) enum State {
+  Up
+  Down
+  Saved
+  Ready
+  Absent
+}
+
+pub(all) enum StopOpacityValue {
+  Number(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StringSetValue {
+  None
+}
+pub fn StringSetValue::css(Self) -> String
+
+pub(all) enum StrokeAlignValue {
+  Center
+  Inset
+  Outset
+}
+pub fn StrokeAlignValue::css(Self) -> String
+
+pub(all) enum StrokeAlignmentValue {
+  Center
+  Inner
+  Outer
+}
+pub fn StrokeAlignmentValue::css(Self) -> String
+
+pub(all) enum StrokeBreakValue {
+  BoundingBox
+  Slice
+  Clone
+}
+pub fn StrokeBreakValue::css(Self) -> String
+
+pub(all) enum StrokeDashCornerValue {
+  None
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StrokeDashJustifyValue {
+  None
+  Stretch
+  Compress
+  Dashes
+  Gaps
+}
+pub fn StrokeDashJustifyValue::css(Self) -> String
+
+pub(all) enum StrokeDashadjustValue {
+  None
+  Stretch
+  Compress
+}
+pub fn StrokeDashadjustValue::css(Self) -> String
+
+pub(all) enum StrokeDasharrayValue {
+  None
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Number(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StrokeDashcornerValue {
+  None
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StrokeDashoffsetValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Number(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StrokeImageValue {
+  None
+  Child
+}
+pub fn StrokeImageValue::css(Self) -> String
+
+pub(all) enum StrokeLinecapValue {
+  Butt
+  Round
+  Square
+}
+pub fn StrokeLinecapValue::css(Self) -> String
+
+pub(all) enum StrokeLinejoinValue {
+  Crop
+  Arcs
+  Miter
+  Bevel
+  Round
+  Fallback
+}
+pub fn StrokeLinejoinValue::css(Self) -> String
+
+pub(all) enum StrokeMiterlimitValue {
+  Number(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StrokeOpacityValue {
+  Number(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StrokeOriginValue {
+  MatchParent
+  FillBox
+  StrokeBox
+  ContentBox
+  PaddingBox
+  BorderBox
+}
+pub fn StrokeOriginValue::css(Self) -> String
+
+pub(all) enum StrokePositionValue {
+  Left
+  Center
+  Right
+  Top
+  Bottom
+  XStart
+  XEnd
+  YStart
+  YEnd
+  BlockStart
+  BlockEnd
+  InlineStart
+  InlineEnd
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StrokeRepeatValue {
+  RepeatX
+  RepeatY
+  RepeatBlock
+  RepeatInline
+  Repeat
+  Space
+  Round
+  NoRepeat
+}
+pub fn StrokeRepeatValue::css(Self) -> String
+
+pub(all) enum StrokeSizeValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Auto
+  Cover
+  Contain
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StrokeValue {
+  None
+  Child
+  Paint(ColorValue)
+}
+
+pub(all) enum StrokeWidthValue {
+  Px(Int32)
+  Em(Double)
+  Rem(Double)
+  Vw(Double)
+  Vh(Double)
+  Percent(Double)
+  Hairline
+  Thin
+  Medium
+  Thick
+  Number(Double)
+  Var(Variable)
+  Calc(Expr)
+  Min(Array[Expr])
+  Max(Array[Expr])
+  Clamp(Expr, Expr, Expr)
+}
+
+pub(all) enum StyleItem {
   Display(DisplayValue)
   Padding(Array[PaddingValue])
   PaddingLeft(PaddingValue)
-  Hover(Array[Rule])
-  Focus(Array[Rule])
-  Child(&SelectorTarget, Array[Rule])
-  Parent(&SelectorTarget, Array[Rule])
-  Media(Query, Array[Rule])
+  Hover(Array[StyleItem])
+  Focus(Array[StyleItem])
+  Child(&SelectorTarget, Array[StyleItem])
+  Parent(&SelectorTarget, Array[StyleItem])
+  Media(Query, Array[StyleItem])
   Width(Dimension)
   Margin(Array[Dimension])
   Gap(Array[PaddingValue])
   Color(ColorValue)
   BackgroundColor(ColorValue)
-  Descendant(&SelectorTarget, Array[Rule])
-  Adjacent(&SelectorTarget, Array[Rule])
-  Has(Relative, Array[Rule])
-  Empty(Array[Rule])
-  Enabled(Array[Rule])
+  Descendant(&SelectorTarget, Array[StyleItem])
+  Adjacent(&SelectorTarget, Array[StyleItem])
+  Has(Relative, Array[StyleItem])
+  Empty(Array[StyleItem])
+  Enabled(Array[StyleItem])
   ListStyle(ListMarker)
   PaddingTop(PaddingValue)
   GridTemplateColumns(Array[GridTrack])
-  Lang(Language, Array[Rule])
-  DataState(State, Array[Rule])
-  NotState(State, Array[Rule])
+  Lang(Language, Array[StyleItem])
+  DataState(State, Array[StyleItem])
+  NotState(State, Array[StyleItem])
   GridTemplateRows(Array[GridTrack])
   GridRow(Line)
   GridColumn(Line)
@@ -9612,1033 +10641,6 @@ pub(all) enum Rule {
   WebkitTouchCallout(WebkitTouchCalloutValue)
   WebkitUserDrag(WebkitUserDragValue)
   WebkitUserModify(WebkitUserModifyValue)
-}
-
-pub(all) enum RuleBreakValue {
-  None
-  Normal
-  Intersection
-}
-pub fn RuleBreakValue::css(Self) -> String
-
-pub(all) enum RuleInsetCapValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  OverlapJoin
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum RuleInsetEndValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  OverlapJoin
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum RuleInsetJunctionValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  OverlapJoin
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum RuleInsetStartValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  OverlapJoin
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum RuleInsetValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  OverlapJoin
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum RuleOverlapValue {
-  RowOverColumn
-  ColumnOverRow
-}
-pub fn RuleOverlapValue::css(Self) -> String
-
-pub(all) enum RuleStyleValue {
-  None
-  Hidden
-  Dotted
-  Dashed
-  Solid
-  Double
-  Groove
-  Ridge
-  Inset
-  Outset
-}
-pub fn RuleStyleValue::css(Self) -> String
-
-pub(all) enum RuleValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Hairline
-  Thin
-  Medium
-  Thick
-  None
-  Hidden
-  Dotted
-  Dashed
-  Solid
-  Double
-  Groove
-  Ridge
-  Inset
-  Outset
-  Hex(Int32)
-  Var(ColorVar)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum RuleVisibilityItemsValue {
-  All
-  Around
-  Between
-  Normal
-}
-pub fn RuleVisibilityItemsValue::css(Self) -> String
-
-pub(all) enum RuleWidthValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Hairline
-  Thin
-  Medium
-  Thick
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum RxValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Auto
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum RyValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Auto
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScaleValue {
-  None
-  Number(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum SchemePreference {
-  Light
-  Dark
-}
-
-pub(all) enum ScrollAxisLockValue {
-  Auto
-  None
-}
-pub fn ScrollAxisLockValue::css(Self) -> String
-
-pub(all) enum ScrollBehaviorValue {
-  Auto
-  Smooth
-}
-pub fn ScrollBehaviorValue::css(Self) -> String
-
-pub(all) enum ScrollInitialTargetValue {
-  None
-  Nearest
-}
-pub fn ScrollInitialTargetValue::css(Self) -> String
-
-pub(all) enum ScrollMarginBlockEndValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginBlockStartValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginBlockValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginBottomValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginInlineEndValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginInlineStartValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginInlineValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginLeftValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginRightValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginTopValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarginValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollMarkerGroupValue {
-  None
-  Before
-  After
-  Links
-  Tabs
-}
-pub fn ScrollMarkerGroupValue::css(Self) -> String
-
-pub(all) enum ScrollPaddingBlockEndValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingBlockStartValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingBlockValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingBottomValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingInlineEndValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingInlineStartValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingInlineValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingLeftValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingRightValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingTopValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollPaddingValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ScrollSnapAlignValue {
-  None
-  Start
-  End
-  Center
-}
-pub fn ScrollSnapAlignValue::css(Self) -> String
-
-pub(all) enum ScrollSnapStopValue {
-  Normal
-  Always
-}
-pub fn ScrollSnapStopValue::css(Self) -> String
-
-pub(all) enum ScrollSnapTypeValue {
-  None
-  X
-  Y
-  Block
-  Inline
-  Both
-  Pair
-}
-pub fn ScrollSnapTypeValue::css(Self) -> String
-
-pub(all) enum ScrollTargetGroupValue {
-  None
-  Auto
-}
-pub fn ScrollTargetGroupValue::css(Self) -> String
-
-pub(all) enum ScrollTimelineAxisValue {
-  Block
-  Inline
-  X
-  Y
-}
-pub fn ScrollTimelineAxisValue::css(Self) -> String
-
-pub(all) enum ScrollTimelineNameValue {
-  None
-}
-pub fn ScrollTimelineNameValue::css(Self) -> String
-
-pub(all) enum ScrollTimelineValue {
-  None
-}
-pub fn ScrollTimelineValue::css(Self) -> String
-
-pub(all) enum ScrollbarColorValue {
-  Auto
-}
-pub fn ScrollbarColorValue::css(Self) -> String
-
-pub(all) enum ScrollbarGutterValue {
-  Auto
-  Stable
-}
-pub fn ScrollbarGutterValue::css(Self) -> String
-
-pub(all) enum ScrollbarWidthValue {
-  Auto
-  Thin
-  None
-}
-pub fn ScrollbarWidthValue::css(Self) -> String
-
-type Selector
-pub fn Selector::active(Self) -> Self
-pub fn Selector::adjacent(Self, &SelectorTarget) -> Self
-pub fn Selector::after(Self) -> Self
-pub fn Selector::attr(Self, String) -> Self
-pub fn Selector::attr_eq(Self, String, String) -> Self
-pub fn Selector::backdrop(Self) -> Self
-pub fn Selector::before(Self) -> Self
-pub fn Selector::checked(Self) -> Self
-pub fn Selector::child(Self, &SelectorTarget) -> Self
-pub fn Selector::descendant(Self, &SelectorTarget) -> Self
-pub fn Selector::disabled(Self) -> Self
-pub fn Selector::empty(Self) -> Self
-pub fn Selector::enabled(Self) -> Self
-pub fn Selector::first_child(Self) -> Self
-pub fn Selector::focus(Self) -> Self
-pub fn Selector::focus_visible(Self) -> Self
-pub fn Selector::focus_within(Self) -> Self
-pub fn Selector::has(Self, Array[Self]) -> Self
-pub fn Selector::hover(Self) -> Self
-pub fn Selector::is_any(Self, Array[Self]) -> Self
-pub fn Selector::lang(Self, Language) -> Self
-pub fn Selector::last_child(Self) -> Self
-pub fn Selector::not(Self, Array[Self]) -> Self
-pub fn Selector::nth_child(Self, Int32, Int32) -> Self
-pub fn Selector::only_child(Self) -> Self
-pub fn Selector::sibling(Self, &SelectorTarget) -> Self
-pub fn Selector::where_any(Self, Array[Self]) -> Self
-pub impl SelectorTarget for Selector
-
-pub(all) enum ShapeImageThresholdValue {
-  Number(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ShapeInsideValue {
-  Auto
-  OutsideShape
-  ShapeBox
-  Display
-}
-pub fn ShapeInsideValue::css(Self) -> String
-
-pub(all) enum ShapeMarginValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ShapeOutsideValue {
-  None
-  ContentBox
-  PaddingBox
-  BorderBox
-  MarginBox
-  HalfBorderBox
-}
-pub fn ShapeOutsideValue::css(Self) -> String
-
-pub(all) enum ShapePaddingValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum ShapeRenderingValue {
-  Auto
-  OptimizeSpeed
-  CrispEdges
-  GeometricPrecision
-}
-pub fn ShapeRenderingValue::css(Self) -> String
-
-pub(all) enum SheetRule {
-  Global(Selector, Array[Rule])
-  Group(Array[Selector], Array[Rule])
-  Include(Array[Rule])
-  Media(Query, Array[SheetRule])
-}
-
-pub(all) enum SizeValue {
-  Auto
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Stretch
-  Contain
-  MinContent
-  MaxContent
-  FitContent
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum SliderOrientationValue {
-  Auto
-  LeftToRight
-  RightToLeft
-  TopToBottom
-  BottomToTop
-}
-pub fn SliderOrientationValue::css(Self) -> String
-
-pub(all) enum SpatialNavigationActionValue {
-  Auto
-  Focus
-  Scroll
-}
-pub fn SpatialNavigationActionValue::css(Self) -> String
-
-pub(all) enum SpatialNavigationContainValue {
-  Auto
-  Contain
-}
-pub fn SpatialNavigationContainValue::css(Self) -> String
-
-pub(all) enum SpatialNavigationFunctionValue {
-  Normal
-  Grid
-}
-pub fn SpatialNavigationFunctionValue::css(Self) -> String
-
-pub(all) enum SpatialValue {
-  None
-  Page
-  Portal
-}
-pub fn SpatialValue::css(Self) -> String
-
-pub(all) enum SpeakAsValue {
-  Normal
-  SpellOut
-  Digits
-  LiteralPunctuation
-  NoPunctuation
-}
-pub fn SpeakAsValue::css(Self) -> String
-
-pub(all) enum SpeakValue {
-  Auto
-  Never
-  Always
-}
-pub fn SpeakValue::css(Self) -> String
-
-pub(all) enum State {
-  Up
-  Down
-  Saved
-  Ready
-  Absent
-}
-
-pub(all) enum StopOpacityValue {
-  Number(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StringSetValue {
-  None
-}
-pub fn StringSetValue::css(Self) -> String
-
-pub(all) enum StrokeAlignValue {
-  Center
-  Inset
-  Outset
-}
-pub fn StrokeAlignValue::css(Self) -> String
-
-pub(all) enum StrokeAlignmentValue {
-  Center
-  Inner
-  Outer
-}
-pub fn StrokeAlignmentValue::css(Self) -> String
-
-pub(all) enum StrokeBreakValue {
-  BoundingBox
-  Slice
-  Clone
-}
-pub fn StrokeBreakValue::css(Self) -> String
-
-pub(all) enum StrokeDashCornerValue {
-  None
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StrokeDashJustifyValue {
-  None
-  Stretch
-  Compress
-  Dashes
-  Gaps
-}
-pub fn StrokeDashJustifyValue::css(Self) -> String
-
-pub(all) enum StrokeDashadjustValue {
-  None
-  Stretch
-  Compress
-}
-pub fn StrokeDashadjustValue::css(Self) -> String
-
-pub(all) enum StrokeDasharrayValue {
-  None
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Number(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StrokeDashcornerValue {
-  None
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StrokeDashoffsetValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Number(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StrokeImageValue {
-  None
-  Child
-}
-pub fn StrokeImageValue::css(Self) -> String
-
-pub(all) enum StrokeLinecapValue {
-  Butt
-  Round
-  Square
-}
-pub fn StrokeLinecapValue::css(Self) -> String
-
-pub(all) enum StrokeLinejoinValue {
-  Crop
-  Arcs
-  Miter
-  Bevel
-  Round
-  Fallback
-}
-pub fn StrokeLinejoinValue::css(Self) -> String
-
-pub(all) enum StrokeMiterlimitValue {
-  Number(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StrokeOpacityValue {
-  Number(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StrokeOriginValue {
-  MatchParent
-  FillBox
-  StrokeBox
-  ContentBox
-  PaddingBox
-  BorderBox
-}
-pub fn StrokeOriginValue::css(Self) -> String
-
-pub(all) enum StrokePositionValue {
-  Left
-  Center
-  Right
-  Top
-  Bottom
-  XStart
-  XEnd
-  YStart
-  YEnd
-  BlockStart
-  BlockEnd
-  InlineStart
-  InlineEnd
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StrokeRepeatValue {
-  RepeatX
-  RepeatY
-  RepeatBlock
-  RepeatInline
-  Repeat
-  Space
-  Round
-  NoRepeat
-}
-pub fn StrokeRepeatValue::css(Self) -> String
-
-pub(all) enum StrokeSizeValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Auto
-  Cover
-  Contain
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
-}
-
-pub(all) enum StrokeValue {
-  None
-  Child
-  Paint(ColorValue)
-}
-
-pub(all) enum StrokeWidthValue {
-  Px(Int32)
-  Em(Double)
-  Rem(Double)
-  Vw(Double)
-  Vh(Double)
-  Percent(Double)
-  Hairline
-  Thin
-  Medium
-  Thick
-  Number(Double)
-  Var(Variable)
-  Calc(Expr)
-  Min(Array[Expr])
-  Max(Array[Expr])
-  Clamp(Expr, Expr, Expr)
 }
 
 pub(all) enum TabSizeValue {
@@ -12819,7 +12821,7 @@ pub(all) enum ZoomValue {
 }
 
 // Type aliases
-pub type Style = Array[Rule]
+pub type Style = Array[StyleItem]
 
 pub type Stylesheet = Array[SheetRule]
 
@@ -12827,4 +12829,4 @@ pub type Stylesheet = Array[SheetRule]
 pub trait SelectorTarget {
   fn selector_target(Self) -> Element
 }
-pub impl SelectorTarget for Array[Rule]
+pub impl SelectorTarget for Array[StyleItem]

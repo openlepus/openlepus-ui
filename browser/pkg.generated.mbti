@@ -1,18 +1,40 @@
 // Generated file, DON'T EDIT IT
 package "openlepus/ui/browser"
 
+import {
+  "openlepus/ui/components",
+}
+
 // Values
+pub fn activate(String) -> Unit
+
+pub fn[I, M] append_row(@components.Editor[I, M], Int32, identify~ : (I) -> String) -> Unit
+
 pub fn buffer(Int32) -> Buffer
 
 pub fn by_id(String) -> Node
 
+pub fn checked(String) -> Bool
+
 pub fn cookie(String) -> Unit
 
+pub fn copy(String, (Bool) -> Unit) -> Resource
+
+pub fn disabled(String) -> Bool
+
 pub fn each(String, (Node) -> Unit) -> Unit
+
+pub fn[I, M, T] editor_access(@components.Editor[I, M], @components.Rows[T], identify~ : (I) -> String, editable~ : Bool, removable~ : Bool) -> Unit
 
 pub fn encode(String) -> String
 
 pub fn events(String, (String) -> Unit, () -> Unit) -> Resource
+
+pub fn exists(String) -> Bool
+
+pub fn file(String) -> File
+
+pub fn focus(String) -> Unit
 
 pub fn format_count(String) -> String
 
@@ -50,11 +72,15 @@ pub fn preferred_language() -> String
 
 pub fn probe_image(String, Int32, (Bool) -> Unit) -> Resource
 
+pub fn progress(String, Int32) -> Unit
+
 pub fn publish(String, String) -> Unit
 
 pub fn query(String) -> String
 
 pub fn reload() -> Unit
+
+pub fn remove_form(String) -> Unit
 
 pub fn remove_local(String) -> Bool
 
@@ -64,27 +90,59 @@ pub fn request(String, String) -> Request
 
 pub fn resolve_url(String, String) -> String
 
+pub fn reveal_link(String) -> String
+
+pub fn reveal_panel(String) -> Unit
+
 pub fn save_local(String, String) -> Bool
 
 pub fn scroll_to(Double, Double) -> Unit
 
+pub fn scrolled(String, reset? : Bool) -> Bool
+
 pub fn select(String) -> Node
+
+pub fn set_attr(String, String, String) -> Unit
+
+pub fn set_checked(String, Bool) -> Unit
+
+pub fn set_disabled(String, Bool) -> Unit
 
 pub fn set_hash(String) -> Unit
 
 pub fn set_language(String, String) -> Unit
 
+pub fn set_read_only(String, Bool) -> Unit
+
+pub fn set_text(String, String) -> Unit
+
+pub fn set_value(String, String) -> Unit
+
+pub fn status(String, String, String) -> Unit
+
 pub fn subscribe(String, (String) -> Unit) -> Resource
 
 pub fn swap_language(String, String) -> Bool
+
+pub fn table(String, Array[Array[String]]) -> Unit
+
+pub fn table_labels(String, String, Array[String]) -> Unit
 
 pub fn timer(Int32, () -> Unit) -> Resource
 
 pub fn timestamp(Double, String) -> String
 
+pub fn trim_rows(String, Int32) -> Unit
+
 pub fn uuid() -> String
 
+pub fn valid(String) -> Bool
+
+pub fn value(String) -> String
+
 pub fn viewport_height() -> Double
+
+pub fn write_row(String, String, Int32, Array[String], state? : String) -> Unit
 
 // Errors
 
@@ -148,6 +206,7 @@ pub fn Node::listen(Self, String, (Event) -> Unit) -> Resource
 pub fn Node::matches(Self, String) -> Bool
 pub fn Node::mount(Self, Self) -> Unit
 pub fn Node::next(Self) -> Self
+pub fn Node::on_remove(Self, (Int32) -> Unit) -> Resource
 pub fn Node::parent(Self) -> Self
 pub fn Node::progress(Self, Int32) -> Unit
 pub fn Node::remove(Self) -> Unit
@@ -195,6 +254,15 @@ pub type Scope
 pub fn Scope::clear(Self) -> Unit
 pub fn Scope::keep(Self, Resource) -> Unit
 pub fn Scope::new() -> Self
+pub fn Scope::on(Self, String, String, () -> Unit, prevent? : Bool) -> Unit
+pub fn Scope::on_choice(Self, String, (String) -> Unit) -> Unit
+pub fn Scope::on_clear(Self, () -> Unit) -> Unit
+pub fn Scope::on_click(Self, String, () -> Unit, preserve_focus? : Bool) -> Unit
+pub fn Scope::on_file(Self, String, () -> Unit) -> Unit
+pub fn Scope::on_plot(Self, String, (Double) -> Unit, (String) -> Bool, hover~ : Bool) -> Unit
+pub fn Scope::on_remove(Self, String, (Int32) -> Unit) -> Unit
+pub fn Scope::on_submit(Self, String, (String) -> Unit) -> Unit
+pub fn Scope::on_toggle(Self, String, (Bool) -> Unit) -> Unit
 
 // Type aliases
 

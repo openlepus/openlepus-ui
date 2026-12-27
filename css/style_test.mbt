@@ -1,6 +1,6 @@
 ///|
 test "spread, fallback, nested scope and returning to parent" {
-  let base : Array[@css.Rule] = [
+  let base : Array[@css.StyleItem] = [
     Display(Block),
     Display(Flex),
     Padding([Px(12)]),
@@ -55,7 +55,7 @@ test "reject unknown style and variable references" {
   let token = @css.color_var(Hex(0))
   for
     rule in [
-      @css.Rule::Child(missing, []),
+      @css.StyleItem::Child(missing, []),
       Color(Var(token)),
       Gap([]),
       Margin([]),

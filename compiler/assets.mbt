@@ -134,7 +134,7 @@ pub async fn emit(
   let imports = Map([])
   let assets : Map[String, Bytes] = Map([])
   let names : Array[String] = []
-  let styles : @html.Styles = { entries: [], optimize: true, }
+  let styles : @html.StyleRegistry = { entries: [], optimize: true, }
   let meta : Array[@html.Node[String]] = []
   for (name, bytes) in [("main", wasm), ..children] {
     guard !name.is_empty() && !names.contains(name) else {

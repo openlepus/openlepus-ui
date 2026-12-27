@@ -24,7 +24,7 @@ pub let status : Style = [
 pub let storage : Style = [NotState(Ready, warning)]
 
 ///|
-fn button(colors : Style) -> @css.Rule {
+fn button(colors : Style) -> @css.StyleItem {
   Child(Element::Button, [Enabled([..colors, Hover(colors)])])
 }
 

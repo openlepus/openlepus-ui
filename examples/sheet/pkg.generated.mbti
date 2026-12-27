@@ -6,9 +6,9 @@ import {
 }
 
 // Values
-pub let card : Array[@css.Rule]
+pub let card : Array[@css.StyleItem]
 
-pub let icon : Array[@css.Rule]
+pub let icon : Array[@css.StyleItem]
 
 pub let sheet : Array[@css.SheetRule]
 
