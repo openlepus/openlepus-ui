@@ -1,0 +1,25 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/components"
+
+import {
+  "openlepus/ui/i18n",
+}
+
+// Values
+pub fn page(@i18n.Locale, String) -> String
+
+pub fn panel(String, String, String, Array[Item], compact? : Bool) -> String
+
+// Errors
+
+// Types and methods
+pub(all) enum Item {
+  Status(String)
+  Metric(String, String)
+  Input(String, String)
+  Button(String)
+}
+
+// Type aliases
+
+// Traits

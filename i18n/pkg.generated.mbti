@@ -1,0 +1,36 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/i18n"
+
+// Values
+pub fn locale(String) -> Locale
+
+// Errors
+
+// Types and methods
+#derive(Eq)
+pub(all) enum Locale {
+  En
+  Zh
+  Ar
+}
+pub fn Locale::dir(Self) -> String
+pub fn Locale::lang(Self) -> String
+pub fn Locale::number(Self, Int32) -> String
+pub fn Locale::text(Self, Message) -> String
+
+pub(all) enum Message {
+  Overview
+  Online
+  Speed
+  Host
+  Refresh
+  Compact
+  Comfortable
+  Missing
+  History
+  Live
+}
+
+// Type aliases
+
+// Traits

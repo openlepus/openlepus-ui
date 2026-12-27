@@ -1,0 +1,88 @@
+///|
+#derive(Eq)
+pub(all) enum Locale {
+  En
+  Zh
+  Ar
+}
+
+///|
+pub fn locale(tag : String) -> Locale {
+  match tag.to_lower().split("-").head() {
+    Some("ar") => Ar
+    Some("zh") => Zh
+    _ => En
+  }
+}
+
+///|
+pub fn Locale::lang(self : Locale) -> String {
+  match self {
+    En => "en"
+    Zh => "zh-CN"
+    Ar => "ar"
+  }
+}
+
+///|
+pub fn Locale::dir(self : Locale) -> String {
+  if self == Ar {
+    "rtl"
+  } else {
+    "ltr"
+  }
+}
+
+///|
+pub(all) enum Message {
+  Overview
+  Online
+  Speed
+  Host
+  Refresh
+  Compact
+  Comfortable
+  Missing
+  History
+  Live
+}
+
+///|
+pub fn Locale::text(self : Locale, key : Message) -> String {
+  let words = match key {
+    Overview =>
+      (
+        "Network overview", "网络概览", "نظرة عامة على الشبكة",
+      )
+    Online => ("Online", "在线", "متصل")
+    Speed => ("Download", "下载速率", "سرعة التنزيل")
+    Host => ("Device name", "设备名称", "اسم الجهاز")
+    Refresh => ("Refresh", "刷新", "تحديث")
+    Compact => ("Compact", "紧凑", "مضغوط")
+    Comfortable => ("Comfortable", "宽松", "مريح")
+    Missing => ("Unavailable", "不可用", "غير متاح")
+    History => ("History", "历史", "السجل")
+    Live => ("Live", "实时", "مباشر")
+  }
+  match self {
+    En => words.0
+    Zh => words.1
+    Ar => words.2
+  }
+}
+
+///|
+pub fn Locale::number(self : Locale, n : Int32) -> String {
+  if self != Ar {
+    return n.to_string()
+  }
+  let out = StringBuilder()
+  for c in n.to_string() {
+    if c >= '0' && c <= '9' {
+      out.write_char((c.to_int() + 1584).unsafe_to_char())
+    } else {
+      out.write_char(c)
+    }
+  }
+  out.to_string()
+}
