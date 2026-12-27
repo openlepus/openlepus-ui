@@ -1,6 +1,12 @@
 name = "openlepus/ui"
 
-version = "0.1.0"
+version = "0.0.1"
+
+readme = "README.md"
+
+description = "Typed CSS, static HTML and selective live updates for MoonBit dashboards."
+
+preferred_target = "wasm-gc"
 
 license = "Apache-2.0"
 

@@ -19,7 +19,7 @@ async fn main {
   @fs.write_text(trial + "/moon.work", "members = [\"../..\",\"./author\"]\n")
   @fs.write_text(
     author + "/moon.mod",
-    "name = \"preview/author\"\nimport { \"openlepus/ui@0.1.0\" }\n",
+    "name = \"preview/author\"\nimport { \"openlepus/ui@0.0.1\" }\n",
   )
   for file in ["moon.pkg", "styles.mbt"] {
     @fs.write_text(

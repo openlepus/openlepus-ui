@@ -9,3 +9,21 @@ Review major public APIs, breaking changes, substantial dependencies and scope c
 Check affected targets and generated interfaces. Compare browser behavior across optimizations. Report CSS size as a diagnostic. For live views include recovery and disposal cases. Keep credentials, private fixtures and build outputs out of Git.
 
 Track the work through M6 in GitHub Project 7. Check English, Simplified Chinese and Arabic on first render and after switching languages. Use logical CSS, isolate mixed-direction values and preserve interaction state.
+
+## Releases
+
+Run **Actions → Release** on main with the default preview enabled. Review the
+SHA, version and notes. After maintainer approval, repeat on the same main SHA
+with preview disabled. Both paths run CI. Only the publish path creates a
+GitHub release and uses the main-only Mooncakes environment.
+
+The first release is v0.0.1. After that, semantic-release reads Conventional
+Commits since the last tag. The release-notes generator produces the changelog in each GitHub release. The initial notes were generated from the full pre-release history. Fixes and performance changes bump the patch.
+Features and breaking changes bump the minor and reset the patch. Mark breaks
+with `!` or a `BREAKING CHANGE` footer. The largest bump wins. Documentation,
+tests and CI alone do not trigger a release. Only 0.x.y versions without
+prerelease or build suffixes are eligible.
+
+The checkout version is a placeholder. Release jobs stamp the package manifest
+without committing it. Verify the tag, source ZIP and registry entry together.
+Retry a failed registry job from its original run. Never move a published tag.
