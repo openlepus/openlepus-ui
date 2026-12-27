@@ -8,7 +8,7 @@ Review major public APIs, breaking changes, substantial dependencies and scope c
 
 Check affected targets and generated interfaces. Compare browser behavior across optimizations. Report CSS size as a diagnostic. For live views include recovery and disposal cases. Keep credentials, private fixtures and build outputs out of Git.
 
-Track the work through M6 in GitHub Project 7. Check English, Simplified Chinese and Arabic on first render and after switching languages. Use logical CSS, isolate mixed-direction values and preserve interaction state.
+Track milestones and release readiness in GitHub Project 7. Check English, Simplified Chinese and Arabic on first render and after switching languages. Use logical CSS, isolate mixed-direction values and preserve interaction state.
 
 Before the first market launch, breaking changes are acceptable when they
 simplify the public API. Migrate repository consumers in the same change,

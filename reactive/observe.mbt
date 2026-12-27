@@ -16,18 +16,18 @@ pub fn[T : Eq] observe(
 ///|
 /// Invalidate before aborting. Even a synchronous completion is then stale.
 struct Query {
-  mut generation : Int32
+  mut ticket : Ticket
   mut abort : (() -> Unit)?
 }
 
 ///|
 pub fn Query::new() -> Query {
-  { generation: 0, abort: None, }
+  { ticket: idle(), abort: None, }
 }
 
 ///|
 pub fn Query::cancel(self : Query) -> Unit {
-  self.generation += 1
+  self.ticket = self.ticket.cancel()
   let previous = self.abort
   self.abort = None
   if previous is Some(stop) {
@@ -37,14 +37,20 @@ pub fn Query::cancel(self : Query) -> Unit {
 
 ///|
 pub fn Query::begin(self : Query, abort : () -> Unit) -> Int32 {
-  self.cancel()
+  let previous = self.abort
+  let next = self.ticket.issue()
+  self.ticket = next
   self.abort = Some(abort)
-  self.generation
+  if previous is Some(stop) {
+    stop()
+  }
+  next.generation
 }
 
 ///|
 pub fn Query::finish(self : Query, ticket : Int32) -> Bool {
-  guard self.generation == ticket && self.abort is Some(_) else { return false }
+  guard self.ticket.accepts(ticket) else { return false }
+  self.ticket = self.ticket.cancel()
   self.abort = None
   true
 }

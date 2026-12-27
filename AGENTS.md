@@ -6,8 +6,8 @@ Follow the review gates in CONTRIBUTING.md. Own routine implementation, tests an
 
 Use ignored .local/ for private experiments. Never publish a package or modify downstream products without authorization.
 
-## Through M6
+## Delivery
 
-Track all milestones, dependencies and evidence in GitHub Project 7. Convert drafts in place. Use issue branches and focused pull requests. Review checks before squash merging verified changes. Continue through M6 without pausing for routine decisions. Use OpenLepus fixtures and synthetic history without an Insight integration. Keep public APIs experimental pending maintainer review.
+Track all milestones, dependencies and evidence in GitHub Project 7. Convert drafts in place. Use issue branches and focused pull requests. Review checks before squash merging verified changes. Follow the current GitHub milestone. Use isolated consumers for OpenLepus and Insight validation. Keep production dependency upgrades separate. Keep public APIs experimental pending maintainer review.
 
 Verify offline locale fallback, first-render lang and dir, logical spacing, mixed-direction identifiers, accessible names, keyboard order and live updates in English, Simplified Chinese and Arabic.
