@@ -1,0 +1,167 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/browser"
+
+// Values
+pub fn action(String) -> String
+
+pub fn by_id(String) -> Node
+
+pub fn checked(String) -> Bool
+
+pub fn cookie(String) -> Unit
+
+pub fn copy(String, (Bool) -> Unit) -> Resource
+
+pub fn disabled(String, Bool) -> Unit
+
+pub fn encode(String) -> String
+
+pub fn events(String, (String) -> Unit, () -> Unit) -> Resource
+
+pub fn file(String) -> File
+
+pub fn frame((Double) -> Unit) -> Resource
+
+pub fn has(String) -> Bool
+
+pub fn hash() -> String
+
+pub fn is_disabled(String) -> Bool
+
+pub fn language() -> String
+
+pub fn load(String, Int32, (Bool) -> Unit) -> Resource
+
+pub fn load_local(String, String) -> String
+
+pub fn monotonic() -> Double
+
+pub fn navigate(String) -> Unit
+
+pub fn now() -> Double
+
+pub fn on(String, String, Bool, () -> Unit) -> Resource
+
+pub fn on_form(String, () -> Unit) -> Resource
+
+pub fn on_window(String, (Event) -> Unit) -> Resource
+
+pub fn page((Bool) -> Unit, () -> Unit) -> Resource
+
+pub fn publish(String, String) -> Unit
+
+pub fn reload() -> Unit
+
+pub fn remove_local(String) -> Bool
+
+pub fn request(String, String) -> Request
+
+pub fn save_local(String, String) -> Bool
+
+pub fn scroll_to(Double, Double) -> Unit
+
+pub fn select(String) -> Node
+
+pub fn set_checked(String, Bool) -> Unit
+
+pub fn set_hash(String) -> Unit
+
+pub fn set_language(String, String) -> Unit
+
+pub fn subscribe(String, (String) -> Unit) -> Resource
+
+pub fn timer(Int32, () -> Unit) -> Resource
+
+pub fn timestamp(Double, String) -> String
+
+pub fn valid(String) -> Bool
+
+pub fn value(String) -> String
+
+// Errors
+
+// Types and methods
+#external
+pub type Buffer
+pub fn Buffer::byte(Self, Int32) -> Int32
+pub fn Buffer::size(Self) -> Int32
+
+#external
+pub type Event
+pub fn Event::delta_y(Self) -> Double
+pub fn Event::key(Self) -> String
+pub fn Event::pointer_id(Self) -> Int32
+pub fn Event::prevent(Self) -> Unit
+pub fn Event::stop(Self) -> Unit
+pub fn Event::svg_x(Self, Node) -> Double
+pub fn Event::svg_y(Self, Node) -> Double
+pub fn Event::target(Self) -> Node
+pub fn Event::x(Self) -> Double
+pub fn Event::y(Self) -> Double
+
+#external
+pub type File
+pub fn File::name(Self) -> String
+pub fn File::read(Self, Int32, Int32, (Buffer) -> Unit) -> Resource
+pub fn File::size(Self) -> Int32
+
+#external
+pub type Node
+pub fn Node::active(Self) -> Bool
+pub fn Node::append(Self, Self) -> Unit
+pub fn Node::at(Self, String, Int32) -> Self
+pub fn Node::attr(Self, String) -> String
+pub fn Node::capture(Self, Int32) -> Unit
+pub fn Node::clear(Self) -> Unit
+pub fn Node::clone_template(Self) -> Self
+pub fn Node::closest(Self, String) -> Self
+pub fn Node::contains(Self, Self) -> Bool
+pub fn Node::count(Self, String) -> Int32
+pub fn Node::dialog(Self, Bool) -> Unit
+pub fn Node::exists(Self) -> Bool
+pub fn Node::find(Self, String) -> Self
+pub fn Node::focus(Self) -> Unit
+pub fn Node::has_attr(Self, String) -> Bool
+pub fn Node::height(Self) -> Double
+pub fn Node::left(Self) -> Double
+pub fn Node::listen(Self, String, (Event) -> Unit) -> Resource
+pub fn Node::matches(Self, String) -> Bool
+pub fn Node::remove(Self) -> Unit
+pub fn Node::remove_attr(Self, String) -> Unit
+pub fn Node::replace(Self, Self) -> Unit
+pub fn Node::scroll_to(Self, Double) -> Unit
+pub fn Node::scroll_top(Self) -> Double
+pub fn Node::set_attr(Self, String, String) -> Unit
+pub fn Node::set_text(Self, String) -> Unit
+pub fn Node::set_value(Self, String) -> Unit
+pub fn Node::text(Self) -> String
+pub fn Node::toggle(Self, String, Bool) -> Unit
+pub fn Node::top(Self) -> Double
+pub fn Node::value(Self) -> String
+pub fn Node::width(Self) -> Double
+
+#external
+pub type Request
+pub fn Request::header(Self, String, String) -> Unit
+pub fn Request::send(Self, String, Int32, Int32, (Response, String, Bool) -> Unit) -> Resource
+pub fn Request::stream(Self, String, Int32, (Response) -> Bool, (String) -> Unit, (Response, Bool) -> Unit) -> Resource
+pub fn Request::upload(Self, File, Int32, (Double, Double) -> Unit, (Response, String, Bool) -> Unit) -> Resource
+
+#external
+pub type Resource
+pub fn Resource::release(Self) -> Unit
+
+#external
+pub type Response
+pub fn Response::header(Self, String) -> String
+pub fn Response::status(Self) -> Int32
+
+#external
+pub type Scope
+pub fn Scope::clear(Self) -> Unit
+pub fn Scope::keep(Self, Resource) -> Unit
+pub fn Scope::new() -> Self
+
+// Type aliases
+
+// Traits

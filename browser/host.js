@@ -1,3 +1,5 @@
+// The Wasm-GC externref stored in a closure must be non-null. Missing
+// node and file handles use false, checked by exists() or size().
 const el = id => document.getElementById(id);
 export const closureImports = { make_closure: (fn, environment) => fn.bind(null, environment) };
 
@@ -27,20 +29,27 @@ export function listen(target, type, callback, prevent = false) {
 }
 
 export const host = {
+  // @field release
   release: r => r.release(),
+  // @field scope
   scope: () => new Set(),
+  // @field keep
   keep(scope, r) {
     for (const entry of scope) if (!entry.active) scope.delete(entry);
     scope.add(r);
   },
+  // @field clear
   clear(scope) {
     for (const entry of scope) entry.release();
     scope.clear();
   },
+  // @field on
   on(id, type, prevent, callback) {
     return listen(el(id), type, () => callback(), prevent);
   },
+  // @field onForm
   onForm(id, callback) { return listen(el(id).form, "submit", () => callback(), true); },
+  // @field page
   page(hide, restore) {
     const r = resource([hide, restore], () => {
       window.removeEventListener("pagehide", hidden);
@@ -55,6 +64,7 @@ export const host = {
     window.addEventListener("pageshow", shown);
     return r;
   },
+  // @field timer
   timer(ms, callback) {
     const r = resource([callback], () => clearTimeout(timer));
     const timer = setTimeout(() => {
@@ -64,7 +74,9 @@ export const host = {
     }, ms);
     return r;
   },
+  // @field monotonic
   monotonic: () => performance.now(),
+  // @field copy
   copy(id, done) {
     const r = resource([done]);
     Promise.resolve().then(() => navigator.clipboard.writeText(el(id).textContent)).then(() => true, () => false).then(ok => {
@@ -74,19 +86,41 @@ export const host = {
     });
     return r;
   },
+  // @field has
   has: id => !!el(id),
+  // @field value
   value: id => el(id).value,
+  // @field checked
   checked: id => el(id).checked,
+  // @field setChecked
   setChecked: (id, value) => { el(id).checked = value; },
+  // @field isDisabled
   isDisabled: id => el(id).disabled,
+  // @field disabled
   disabled: (id, value) => { if (el(id)) el(id).disabled = value; },
+  // @field valid
   valid: id => el(id).reportValidity(),
+  // @field action
   action: id => el(id).form.action,
-  file: id => el(id).files[0] ?? null,
+  // @field file
+  file: id => el(id).files[0] ?? false,
+  // @field fileName
   fileName: file => file?.name ?? "",
+  // @field fileSize
   fileSize: file => Math.min(file?.size ?? 0, 2147483647),
+  // @field byte
   byte: (buffer, i) => buffer[i],
+  // @field read
   read(file, start, end, done) {
+    if (!file) {
+      const missing = resource([done]);
+      queueMicrotask(() => {
+        const callback = missing.callbacks[0];
+        missing.release();
+        callback?.(new Uint8Array());
+      });
+      return missing;
+    }
     const r = resource([done]);
     file.slice(start, end).arrayBuffer().then(bytes => {
       const callback = r.callbacks[0];
@@ -99,7 +133,9 @@ export const host = {
     });
     return r;
   },
+  // @field bufferSize
   bufferSize: buffer => buffer.length,
+  // @field events
   events(path, receive, failed) {
     let source;
     const r = resource([receive, failed], () => {
@@ -112,8 +148,10 @@ export const host = {
     } catch { queueMicrotask(() => r.callbacks[1]?.()); }
     return r;
   },
+  // @end
 };
 
+// @legacy
 export function channel(name) {
   return {
     availability(callback) { return listen(document, name, e => callback(e.detail)); },

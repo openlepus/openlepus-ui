@@ -1,4 +1,9 @@
 import {
+  "moonbitlang/core/encoding/utf8",
+  "Sam-Hui-dot/moon-wasm-opt" @opt,
+  "moonbit-community/evol-minifier" @evol,
+  "openlepus/ui/html",
+  "openlepus/ui/css",
   "moonbitlang/core/async",
   "moonbitlang/core/async/process",
   "moonbitlang/core/async/fs",

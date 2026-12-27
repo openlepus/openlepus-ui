@@ -1,0 +1,115 @@
+const {chromium} = require("playwright-core")
+const fs = require("node:fs"), assert = require("node:assert/strict")
+const dir = process.argv[2]
+const types = {html:"text/html", css:"text/css", js:"text/javascript", wasm:"application/wasm"}
+async function run() {
+  const browser = await chromium.launch(process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:"chrome"})
+  try {
+    for(const app of ["console","history"]) {
+      const page = await browser.newPage()
+      const errors = [], requests = []
+      const files = fs.readdirSync(dir+"/"+app)
+      const read = file => fs.readFileSync(dir+"/"+app+"/"+file)
+      const js = read(files.find(f=>f.endsWith(".js"))).toString()
+      assert.equal(js.includes("XMLHttpRequest"),app==="console")
+      assert.equal(js.includes("localStorage"),app==="history")
+      assert(!js.includes("EventSource"))
+      page.on("pageerror",e=>{console.error(e);errors.push(e)})
+      page.setDefaultTimeout(5000)
+      await page.route("**/*",async route=>{
+        const req = route.request(), url = new URL(req.url()), path=url.pathname
+        requests.push(path)
+        if(path==="/events")return route.fulfill({contentType:"text/event-stream",body:"data: 网络\n\n"})
+        if(path==="/apply")return route.fulfill({headers:{"x-id":"op-"},body:req.postData()})
+        if(path==="/upload")return route.fulfill({body:"received "+req.postDataBuffer().length})
+        if(path==="/history"){
+          const q=url.searchParams.get("q")
+          if(q==="slow")await new Promise(r=>setTimeout(r,200))
+          return route.fulfill({body:q}).catch(()=>{})
+        }
+        const file=path.slice(1)||"index.html"
+        if(!files.includes(file))return route.abort()
+        return route.fulfill({contentType:types[file.split(".").pop()],body:read(file)})
+      })
+      await page.goto("http://localhost/")
+      const wait=(id,value)=>page.waitForFunction(([id,v])=>document.getElementById(id)?.textContent===v,[id,value])
+      if(app==="console"){
+        await wait("wan-flow","data: 网络\n\n")
+        assert.equal(requests.filter(p=>p.endsWith(".wasm")).length,1)
+        await page.click("#add-reservation")
+        await page.fill("#reservation-list input","draft")
+        await page.click("#apply")
+        await wait("dhcp-status","op-draft")
+        await page.setInputFiles("#file",{name:"test.bin",mimeType:"application/octet-stream",buffer:Buffer.alloc(128)})
+        await page.click("#send")
+        await wait("dhcp-status","received 128")
+        await page.click("#start")
+        await wait("dhcp-status","zh-CN")
+        assert.equal(requests.filter(p=>p.endsWith(".wasm")).length,2)
+        await page.click("#reservation-list button")
+        // Warm up first. Heap measurements are diagnostic, never CI thresholds.
+        const session=await page.context().newCDPSession(page)
+        const heap=async()=>{
+          await session.send("HeapProfiler.collectGarbage")
+          return (await session.send("Runtime.getHeapUsage")).usedSize
+        }
+        const exercise=rounds=>page.evaluate(n=>{
+          const add=document.getElementById("add-reservation")
+          const list=document.getElementById("reservation-list")
+          const times=[]
+          for(let batch=0;batch<n;batch++){
+            const start=performance.now()
+            for(let i=0;i<50;i++){
+              add.click()
+              list.querySelector("button").click()
+            }
+            times.push(performance.now()-start)
+          }
+          if(list.childElementCount)throw Error("Rows retained")
+          return times.sort((a,b)=>a-b)
+        },rounds)
+        await exercise(10)
+        const before=await heap()
+        const samples=await exercise(100)
+        const after=await heap()
+        console.log({cycles:5000,batch:50,p50:samples[49],p95:samples[94],before,after})
+        await session.detach()
+        await page.click("#dispose")
+        await page.click("#add-reservation")
+        assert.equal(await page.locator("#reservation-list input").count(),0)
+      }else{
+        await wait("selected","ready")
+        assert.equal(await page.locator("html").getAttribute("dir"),"rtl")
+        for(const [attr,result] of [[null,0],["25",0.25],["bad",0]]){
+          const ratio=await page.evaluate(v=>{
+            const el=document.querySelector("#selected")
+            if(v!==null)el.setAttribute("data-x",v)
+            return parseFloat(getComputedStyle(el).left)/document.body.clientWidth
+          },attr)
+          assert(Math.abs(ratio-result)<0.001)
+        }
+        await page.click("#graph",{position:{x:35,y:10}})
+        assert.equal(Number(await page.locator("circle").getAttribute("cx")),35)
+        for(const q of ["slow","实时","x".repeat(65),"latest"]){
+          await page.fill("#range",q)
+          await page.click("#query")
+          if(q!=="slow")await wait("selected",q.length>64?"failed":q)
+        }
+        await page.waitForTimeout(250)
+        assert.equal(await page.textContent("#selected"),"latest")
+        await page.route("http://localhost/",route=>route.fulfill({contentType:"text/html",body:read("index.html").toString().replace(/<circle.*?<\/circle>/,"")}))
+        await page.reload()
+        await wait("selected","latest")
+        await page.click("#graph",{position:{x:24,y:10}})
+        assert.equal(await page.locator("#graph").getAttribute("data-x"),"24")
+        await page.click("#dispose")
+        await page.click("#graph",{position:{x:65,y:10}})
+        assert.equal(await page.locator("#graph").getAttribute("data-x"),"24")
+      }
+      assert.deepEqual(errors,[])
+      console.log(app,files.map(file=>[file,read(file).length]))
+      await page.close()
+    }
+  } finally {await browser.close()}
+}
+run().catch(e=>{console.error(e);process.exitCode=1})
