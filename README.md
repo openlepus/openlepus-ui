@@ -6,7 +6,7 @@ OpenLepus UI is a MoonBit toolkit for real-time web dashboards. Its primary vali
 
 The goal is to generate static HTML and CSS at build time and update only affected regions in Wasm-GC. Product teams keep their data models, protocols and pages.
 
-**Experimental** — Install with `moon add openlepus/ui@0.0.1`. APIs may change in 0.x. See the [CSS guide](docs/css.md).
+**Experimental** — Install with `moon add openlepus/ui@0.0.2`. APIs may change in 0.x. See the [CSS guide](docs/css.md).
 
 Run `moon run build/showcase` to emit six standalone HTML documents (optimized then readable), one per line (English, Simplified Chinese, Arabic in each group). Both density variants work without JavaScript. The controls are static examples.
 

@@ -4,4 +4,20 @@ Experimental Wasm-GC package adapted under Apache-2.0 from the [OpenLepus browse
 
 Pass `host` and `"moonbit:ffi": closureImports` to Wasm instantiation. Keep the JS host paired with the same revision of the MoonBit package. Scope owns DOM callbacks, timers and EventSource handles. Clear it on replacement or disposal. A released resource drops callbacks before cancellation.
 
-EventSource supports simple GET streams. Topic selection, POST streaming, revision handling, upload confirmations, operation headers, connectivity policy and recovery loading stay in the product. Do not replace the Rescue asset or its size checks. The original product package remains in place until a separately approved consumer migration.
+EventSource supports simple GET streams. Topic selection, POST streaming, revision handling, upload confirmations, operation headers, connectivity policy and recovery loading stay in the product. Do not replace the Rescue asset or its size checks.
+
+For live views, assemble `dom.js` with a product entry module and pass
+`{host, listen, languageButton, direction, onLanguage}` to `createDOM`.
+The optional direction and language callbacks select writing direction and
+persist the preference. Use one instance per document. Dispose it at teardown.
+
+`appendTemplate` accepts slots with a selector, optional position, ID and
+optional event and action. The caller chooses the controls and translates
+their values. Trimming releases removed rows before detaching nodes.
+`bindPointer` reports normalized positions and separate leave events.
+The product selects keyboard commands, range controls and empty states.
+
+For small standalone pages, `view.js` exports a set of DOM operations on
+prebuilt nodes. The caller supplies selectors, template IDs and event types.
+Use one handler per event on a fixed page. Use the full host for disposable
+subscriptions. Keep browser modules and test programs in JavaScript files.

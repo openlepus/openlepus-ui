@@ -82,6 +82,24 @@ export const host = {
   disabled: (id, value) => { if (el(id)) el(id).disabled = value; },
   valid: id => el(id).reportValidity(),
   action: id => el(id).form.action,
+  file: id => el(id).files[0] ?? null,
+  fileName: file => file?.name ?? "",
+  fileSize: file => Math.min(file?.size ?? 0, 2147483647),
+  byte: (buffer, i) => buffer[i],
+  read(file, start, end, done) {
+    const r = resource([done]);
+    file.slice(start, end).arrayBuffer().then(bytes => {
+      const callback = r.callbacks[0];
+      r.release();
+      callback?.(new Uint8Array(bytes));
+    }, () => {
+      const callback = r.callbacks[0];
+      r.release();
+      callback?.(new Uint8Array());
+    });
+    return r;
+  },
+  bufferSize: buffer => buffer.length,
   events(path, receive, failed) {
     let source;
     const r = resource([receive, failed], () => {
@@ -93,5 +111,37 @@ export const host = {
       source.onerror = () => r.callbacks[1]?.();
     } catch { queueMicrotask(() => r.callbacks[1]?.()); }
     return r;
+  },
+};
+
+export function channel(name) {
+  return {
+    availability(callback) { return listen(document, name, e => callback(e.detail)); },
+    setAvailability(detail) { document.dispatchEvent(new CustomEvent(name, {detail})); },
+  };
+}
+
+export const transfer = {
+  language: () => document.documentElement.lang,
+  text: (id, value) => { el(id).textContent = value; },
+  progress(id, percent) {
+    const bar = el(id);
+    bar.hidden = percent < 0;
+    if (percent >= 0) bar.value = percent / 100;
+  },
+  status(selector, state, text) {
+    const node = document.querySelector(selector);
+    node.dataset.state = state;
+    node.textContent = text;
+  },
+  removeForm(id) { el(id)?.form.remove(); },
+  activate(id) {
+    const template = el(id);
+    if (template) template.replaceWith(template.content);
+  },
+  revealLink(selector) {
+    const sibling = document.querySelector(selector);
+    sibling.hidden = false;
+    return sibling.href;
   },
 };

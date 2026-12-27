@@ -31,3 +31,18 @@ Generate only statically known bindings. Register dynamic closures once at mount
 - **Follow** correlates evidence with a receipt and resource. Device-wide activity alone cannot establish success. The product interprets confirmation and rollback.
 
 Use existing feed and request implementations as references. Do not impose a shared wire format. Review evidence from both products before expanding the public API.
+
+## Static pages
+
+Use `html.Node[I]` with the application's identifier type. Resolve identifiers
+only at serialization. For a set of localized documents, share one
+`html.Styles` value, lower each tree, place `styles.includes()` at the intended
+cascade position, then call `styles.compile`. Pair structurally matching
+locales with `to_html`. Reserve generated class names beginning with `u`
+followed by digits. Use `html.document` for standalone pages with string IDs,
+trusted CSS and trusted module code. It rejects HTML raw-text terminators.
+Device values never supply URLs, scripts or styles.
+
+The design package supplies the shared light and dark palette, spacing,
+touch targets, borders, typography and reusable styles. Products select the
+tokens and compose their own surfaces. No product model is required.

@@ -2,11 +2,72 @@
 package "openlepus/ui/design"
 
 import {
+  "openlepus/ui/css",
   "openlepus/ui/html",
 }
 
 // Values
+pub const GAP : Int32 = 8
+
+pub const TOUCH : Int32 = 44
+
+pub let c_accent : @css.ColorVar
+
+pub let c_border : @css.ColorVar
+
+pub let c_control : @css.ColorVar
+
+pub let c_dots : @css.ColorVar
+
+pub let c_glow : @css.ColorVar
+
+pub let c_grid : @css.ColorVar
+
+pub let c_muted : @css.ColorVar
+
+pub let c_negative : @css.ColorVar
+
+pub let c_page : @css.ColorVar
+
+pub let c_positive : @css.ColorVar
+
+pub let c_secondary : @css.ColorVar
+
+pub let c_soft : @css.ColorVar
+
+pub let c_sub : @css.ColorVar
+
+pub let c_surface : @css.ColorVar
+
+pub let c_text : @css.ColorVar
+
+pub let c_track : @css.ColorVar
+
+pub let c_warn : @css.ColorVar
+
+pub let caption : @css.Rule
+
+pub let centered_row : Array[@css.Rule]
+
+pub let colors : Array[(String, @css.ColorVar)]
+
+pub let control_height : @css.Rule
+
+pub let control_radius : @css.Rule
+
+pub let field_gap : @css.Rule
+
+pub let icon_control : Array[@css.Rule]
+
+pub let scope_hint : Array[@css.Rule]
+
+pub let separator : Array[@css.Rule]
+
 pub fn stylesheet(@html.Usage, optimize? : Bool) -> String raise
+
+pub let subtle_border : @css.Rule
+
+pub let touch_square : Array[@css.Rule]
 
 // Errors
 

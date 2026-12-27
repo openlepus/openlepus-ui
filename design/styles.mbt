@@ -1,19 +1,4 @@
 ///|
-let surface : @css.ColorVar = @css.color_var(Hex(0xffffff), dark=Hex(0x172839))
-
-///|
-let ink : @css.ColorVar = @css.color_var(Hex(0x172f46), dark=Hex(0xe9f3ff))
-
-///|
-let canvas : @css.ColorVar = @css.color_var(Hex(0xf1f5f8), dark=Hex(0x0e1925))
-
-///|
-let accent : @css.ColorVar = @css.color_var(Hex(0x006759), dark=Hex(0x65e4ca))
-
-///|
-let edge : @css.ColorVar = @css.color_var(Hex(0x687e90), dark=Hex(0x8da3b7))
-
-///|
 let row : @css.Style = [
   Display(Flex),
   FlexWrap(Wrap),
@@ -33,7 +18,7 @@ fn panel(space : Int32) -> @css.Style {
     ..stack(space),
     Padding([Px(space)]),
     BorderRadius([Px(16)]),
-    Background([Var(surface)]),
+    Background([Var(c_surface)]),
   ]
 }
 
@@ -43,11 +28,11 @@ let control : @css.Style = [
   MinWidth(Zero),
   PaddingInline([Px(14)]),
   PaddingBlock([Px(10)]),
-  Border([Px(1), Solid, Var(edge)]),
-  BorderRadius([Px(8)]),
-  Color(Var(ink)),
-  Background([Var(surface)]),
-  Focus([Outline([Px(3), Solid, Var(accent)]), OutlineOffset(Px(3))]),
+  Border([Px(1), Solid, Var(c_control)]),
+  control_radius,
+  Color(Var(c_text)),
+  Background([Var(c_surface)]),
+  Focus([Outline([Px(3), Solid, Var(c_accent)]), OutlineOffset(Px(3))]),
 ]
 
 ///|
@@ -65,23 +50,23 @@ pub fn stylesheet(
         MaxWidth(Px(820)),
         Padding([Px(20)]),
         FontFamily([SystemUi, SansSerif]),
-        Color(Var(ink)),
-        Background([Var(canvas)]),
+        Color(Var(c_text)),
+        Background([Var(c_soft)]),
       ],
     ),
     ("comfortable", @html.Role::Comfortable, panel(24)),
     ("compact", @html.Role::Compact, panel(12)),
     ("row", @html.Role::Row, row),
     ("metric", @html.Role::Metric, [FontSize(Px(32)), FontWeight(700)]),
-    ("status", @html.Role::Status, [Color(Var(accent)), FontWeight(600)]),
+    ("status", @html.Role::Status, [Color(Var(c_accent)), FontWeight(600)]),
     ("input", @html.Role::Input, control),
     (
       "button",
       @html.Role::Button,
       [
         ..control,
-        Color(Var(surface)),
-        Background([Var(accent)]),
+        Color(Var(c_surface)),
+        Background([Var(c_accent)]),
         Cursor(Pointer),
       ],
     ),
@@ -91,11 +76,11 @@ pub fn stylesheet(
       usage.lookup(entry.1).map(name => (entry.0, name, entry.2))
     }),
     colors=[
-      ("surface", surface),
-      ("ink", ink),
-      ("canvas", canvas),
-      ("accent", accent),
-      ("edge", edge),
+      ("surface", c_surface),
+      ("ink", c_text),
+      ("canvas", c_soft),
+      ("accent", c_accent),
+      ("edge", c_control),
     ],
     optimize~,
   )
