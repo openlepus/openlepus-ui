@@ -1,0 +1,13 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/design"
+
+// Values
+pub fn stylesheet(optimize? : Bool) -> String raise
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

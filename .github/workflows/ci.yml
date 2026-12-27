@@ -1,5 +1,5 @@
 name: UI
-on: [push, pull_request, merge_group]
+on: [pull_request, merge_group]
 permissions:
   contents: read
 jobs:
@@ -57,3 +57,5 @@ jobs:
         run: moon run tools/specgen.mbtx --probe
       - name: Build the CLI and exercise a clean workspace
         run: env -u MOON_WORK moon run tools/preview.mbtx
+      - name: Verify localized static output
+        run: moon run tools/showcase.mbtx

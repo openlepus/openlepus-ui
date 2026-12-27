@@ -8,6 +8,6 @@ The goal is to generate static HTML and CSS at build time and update only affect
 
 **Experimental** — The typed CSS package is available in source form. No stable API or package release yet. See the [CSS guide](docs/css.md).
 
-The first shared example will show a metric and a status panel at two densities. Live updates and historical queries follow once static rendering works.
+Run `moon run build/showcase` to emit three standalone HTML documents, one per line (English, Simplified Chinese, Arabic). Both density variants work without JavaScript. The controls are static examples.
 
 [Apache License 2.0](LICENSE)
