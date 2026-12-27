@@ -142,6 +142,7 @@ fn VoidTag::name(self : VoidTag) -> String {
 pub(all) enum Attr[I] {
   Inputmode(String)
   Maxlength(String)
+  Placeholder(String)
   Colspan(String)
   DataPort(String)
   Id(I)
@@ -224,6 +225,7 @@ fn[I] Attr::write(
   let (name, value) = match self {
     Inputmode(v) => ("inputmode", v)
     Maxlength(v) => ("maxlength", v)
+    Placeholder(v) => ("placeholder", v)
     Colspan(v) => ("colspan", v)
     DataPort(v) => ("data-port", v)
     Id(v) => ("id", identify(v))

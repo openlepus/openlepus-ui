@@ -8,6 +8,7 @@ const path=new URL(route.request().url()).pathname
 if(path==="/events")return route.fulfill({contentType:"text/event-stream",body:"retry: 60000\ndata: مرحبا\n\n"})
 if(path==="/host.js")return route.fulfill({contentType:"text/javascript",body:fs.readFileSync("browser/host.js")})
 if(path==="/dom.js")return route.fulfill({contentType:"text/javascript",body:fs.readFileSync("browser/dom.js")})
+if(path==="/bindings.js")return route.fulfill({contentType:"text/javascript",body:fs.readFileSync("browser/bindings.js")})
 return route.fulfill({contentType:"text/html",body:'<button id="start">start</button><button id="stop">stop</button>'})
 })
 await page.goto("http://localhost/")
@@ -35,7 +36,21 @@ await page.setContent('<html lang="en"><body><button id="lang"></button><span id
 const trace=await page.evaluate(async()=>{
 const {host,listen}=await import("/host.js")
 const {createDOM}=await import("/dom.js")
-const ui=createDOM({host,listen,languageButton:"lang",direction:lang=>lang==="ar"?"rtl":"ltr"})
+const {createBindings}=await import("/bindings.js")
+const dom=createDOM({listen})
+const root=dom.element("rows")
+const fragment=dom.clone(dom.element("row"))
+const cell=fragment.firstElementChild
+let hits=0
+dom.attr(cell,"aria-label","kept")
+dom.bindEvent(cell,"click",()=>hits++)
+root.append(fragment)
+cell.click()
+dom.text(root,"<b>text</b>")
+cell.click()
+if(hits!==1||root.children.length!==0||root.textContent!=="<b>text</b>"||cell.getAttribute("aria-label")!=="kept")throw Error("DOM lifetime")
+dom.clear(root)
+const ui=createBindings(dom,{host,languageButton:"lang",direction:lang=>lang==="ar"?"rtl":"ltr"})
 const log=[]
 ui.appendTemplate("rows","row",[{selector:"input",id:"left"},{selector:"button",id:"del",event:"click",action:index=>log.push(index)}])
 ui.setValue("left","draft")
