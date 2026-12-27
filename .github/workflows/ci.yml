@@ -1,5 +1,10 @@
 name: UI
-on: [pull_request, merge_group, workflow_call]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  workflow_call:
 permissions:
   contents: read
 jobs:
