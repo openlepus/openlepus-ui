@@ -45,6 +45,8 @@ pub(all) enum Message {
   Missing
   History
   Live
+  Writing(Int32)
+  Failed
 }
 
 ///|
@@ -63,6 +65,13 @@ pub fn Locale::text(self : Locale, key : Message) -> String {
     Missing => ("Unavailable", "不可用", "غير متاح")
     History => ("History", "历史", "السجل")
     Live => ("Live", "实时", "مباشر")
+    Writing(n) =>
+      (
+        "Writing \{n}%",
+        "写入中 \{n}%",
+        "جارٍ الكتابة \{self.number(n)}٪",
+      )
+    Failed => ("Failed", "失败", "فشل")
   }
   match self {
     En => words.0

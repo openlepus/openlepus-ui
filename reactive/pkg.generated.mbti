@@ -7,6 +7,12 @@ pub fn[T : Eq] observe(() -> T?, (T) -> Unit, gap~ : () -> Unit) -> () -> Unit
 // Errors
 
 // Types and methods
+type Follow
+pub fn Follow::ack(Self, Int32, String?) -> Bool
+pub fn[T] Follow::command(Self, T, (T, Int32) -> Unit) -> Unit
+pub fn Follow::new(String) -> Self
+pub fn[T] Follow::related(Self, Array[T], (T) -> (String, String?)) -> Array[T]
+
 type Query
 pub fn Query::begin(Self, () -> Unit) -> Int32
 pub fn Query::cancel(Self) -> Unit
