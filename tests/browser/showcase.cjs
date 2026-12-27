@@ -17,7 +17,7 @@ const root=document.documentElement, style=getComputedStyle(document.body)
 return [root.lang,style.direction,root.scrollWidth<=innerWidth,document.querySelectorAll('bdi[dir=ltr]').length,
 [...document.querySelectorAll('input')].every(x=>x.labels.length===1),style.backgroundColor]
 })
-assert.deepEqual(result,[lang,index===2?'rtl':'ltr',true,4,true,colorScheme==='light'?'rgb(241, 245, 248)':'rgb(14, 25, 37)'])
+assert.deepEqual(result,[lang,index===2?'rtl':'ltr',true,4,true,colorScheme==='light'?'rgb(242, 246, 251)':'rgb(25, 38, 56)'])
 for(const id of ['regular-2','regular-3','dense-2','dense-3']){
 await page.keyboard.press('Tab')
 assert.equal(await page.evaluate(()=>document.activeElement.id),id)
