@@ -1,0 +1,97 @@
+
+// @field select
+adapters["ui.nodes"].select = (a) => document.querySelector(a) ?? false;
+// @field Node_exists
+adapters["ui.nodes"].Node_exists = (a) => !!a;
+// @field Node_find
+adapters["ui.nodes"].Node_find = (a, b) => a.querySelector(b) ?? false;
+// @field Node_closest
+adapters["ui.nodes"].Node_closest = (a, b) => a.closest(b) ?? false;
+// @field Node_matches
+adapters["ui.nodes"].Node_matches = (a, b) => a.matches(b);
+// @field Node_contains
+adapters["ui.nodes"].Node_contains = (a, b) => a.contains(b);
+// @field Node_at
+adapters["ui.nodes"].Node_at = (a, b, c) => a.querySelectorAll(b)[c] ?? false;
+// @field Node_count
+adapters["ui.nodes"].Node_count = (a, b) => a.querySelectorAll(b).length;
+// @field Node_clone_template
+adapters["ui.nodes"].Node_clone_template = (a) => a.content.firstElementChild.cloneNode(true);
+// @field Node_append
+adapters["ui.nodes"].Node_append = (a, b) => a.appendChild(b);
+// @field Node_clear
+adapters["ui.nodes"].Node_clear = (a) => a.replaceChildren();
+// @field Node_remove
+adapters["ui.nodes"].Node_remove = (a) => a.remove();
+// @field Node_replace
+adapters["ui.nodes"].Node_replace = (a, b) => a.replaceWith(b);
+// @field Node_text
+adapters["ui.nodes"].Node_text = (a) => a.textContent;
+// @field Node_set_text
+adapters["ui.nodes"].Node_set_text = (a, b) => { if (a.textContent !== b) a.textContent = b; };
+// @field Node_attr
+adapters["ui.nodes"].Node_attr = (a, b) => a.getAttribute(b) ?? "";
+// @field Node_has_attr
+adapters["ui.nodes"].Node_has_attr = (a, b) => a.hasAttribute(b);
+// @field Node_set_attr
+adapters["ui.nodes"].Node_set_attr = (a, b, c) => { if (a.getAttribute(b) !== c) a.setAttribute(b,c); };
+// @field Node_remove_attr
+adapters["ui.nodes"].Node_remove_attr = (a, b) => a.removeAttribute(b);
+// @field Node_toggle
+adapters["ui.nodes"].Node_toggle = (a, b, c) => a.classList.toggle(b,!!c);
+// @field Node_value
+adapters["ui.nodes"].Node_value = (a) => a.value;
+// @field Node_set_value
+adapters["ui.nodes"].Node_set_value = (a, b) => { if (a.value !== b) a.value = b; };
+// @field Node_focus
+adapters["ui.nodes"].Node_focus = (a) => a.focus();
+// @field Node_active
+adapters["ui.nodes"].Node_active = (a) => document.activeElement === a;
+// @field Node_dialog
+adapters["ui.nodes"].Node_dialog = (a, b) => b ? a.showModal() : a.close();
+// @field Node_scroll_top
+adapters["ui.nodes"].Node_scroll_top = (a) => a.scrollTop;
+// @field Node_scroll_to
+adapters["ui.nodes"].Node_scroll_to = (a, b) => { a.scrollTop = b; };
+// @field Node_left
+adapters["ui.nodes"].Node_left = (a) => a.getBoundingClientRect().left;
+// @field Node_top
+adapters["ui.nodes"].Node_top = (a) => a.getBoundingClientRect().top;
+// @field Node_width
+adapters["ui.nodes"].Node_width = (a) => a.getBoundingClientRect().width;
+// @field Node_height
+adapters["ui.nodes"].Node_height = (a) => a.getBoundingClientRect().height;
+// @field Node_capture
+adapters["ui.nodes"].Node_capture = (a, b) => a.setPointerCapture(b);
+// @field on_window
+adapters["ui.nodes"].on_window = (a, b) => listen(window,a,b);
+// @field Event_target
+adapters["ui.nodes"].Event_target = (a) => a.target;
+// @field Event_key
+adapters["ui.nodes"].Event_key = (a) => a.key ?? "";
+// @field Event_x
+adapters["ui.nodes"].Event_x = (a) => a.clientX;
+// @field Event_y
+adapters["ui.nodes"].Event_y = (a) => a.clientY;
+// @field Event_pointer_id
+adapters["ui.nodes"].Event_pointer_id = (a) => a.pointerId;
+// @field Event_delta_y
+adapters["ui.nodes"].Event_delta_y = (a) => a.deltaY;
+// @field Event_prevent
+adapters["ui.nodes"].Event_prevent = (a) => a.preventDefault();
+// @field Event_stop
+adapters["ui.nodes"].Event_stop = (a) => a.stopPropagation();
+// @field Event_svg_x
+adapters["ui.nodes"].Event_svg_x = (a, b) => new DOMPoint(a.clientX,a.clientY).matrixTransform(b.getScreenCTM().inverse()).x;
+// @field Event_svg_y
+adapters["ui.nodes"].Event_svg_y = (a, b) => new DOMPoint(a.clientX,a.clientY).matrixTransform(b.getScreenCTM().inverse()).y;
+// @field Node_parent
+adapters["ui.nodes"].Node_parent = node => node.parentElement ?? false;
+// @field Node_toggle_attr
+adapters["ui.nodes"].Node_toggle_attr = (node,name,on) => node.toggleAttribute(name,!!on);
+// @field Node_center
+adapters["ui.nodes"].Node_center = node => node.scrollIntoView({block:"center"});
+// @field Node_checked
+adapters["ui.nodes"].Node_checked = node => node.checked;
+// @field Node_set_checked
+adapters["ui.nodes"].Node_set_checked = (node,on) => { node.checked = !!on; };

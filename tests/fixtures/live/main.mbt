@@ -83,7 +83,7 @@ fn mount(on : Bool, incremental : Bool) -> Unit {
   guard on else { return }
   active.val = true
   for id in ["regular-3", "dense-3"] {
-    resources.keep(@browser.on(id, "click", false, () => refresh()))
+    resources.keep(@browser.by_id(id).listen("click", _ => refresh()))
   }
   labels(language.get())
   if incremental {

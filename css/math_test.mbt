@@ -57,3 +57,20 @@ test "reject invalid expressions before returning CSS" {
     }
   }
 }
+
+///|
+test "numeric attributes are bounded to data names and compose as scalars" {
+  let rules : @css.Style = [Left(Calc(AttrNumber("data-x", 0) * Percent(1)))]
+  let out = @css.compile([("point", "a", rules)], optimize=true)
+  assert_true(out.contains("attr(data-x number,0)"))
+  for name in ["data-", "data-a);color:red", "style"] {
+    let bad : @css.Style = [Left(Calc(AttrNumber(name, 0) * Percent(1)))]
+    let rejected = try {
+      ignore(@css.compile([("point", "a", bad)]))
+      false
+    } catch {
+      _ => true
+    }
+    assert_true(rejected)
+  }
+}

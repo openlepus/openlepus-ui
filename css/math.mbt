@@ -11,6 +11,7 @@ pub(all) enum Expr {
   Vh(Double)
   Percent(Double)
   Number(Double)
+  AttrNumber(String, Double)
   Ms(Double)
   S(Double)
   Deg(Double)
@@ -100,6 +101,18 @@ fn MathContext::render(
   nested~ : Bool = true,
 ) -> (String, Kind) raise Invalid {
   match x {
+    AttrNumber(name, fallback) => {
+      guard name.has_prefix("data-") && name.length() > 5 else {
+        raise Invalid(self.path + ": expected data attribute")
+      }
+      for ch in name {
+        guard (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '-' else {
+          raise Invalid(self.path + ": unsafe data attribute")
+        }
+      }
+      let (n, _) = self.literal(fallback, "", Scalar)
+      ("attr(" + name + " number," + n + ")", Scalar)
+    }
     Var(v) => {
       let kind = if v.kind == Percentage &&
         self.allowed.contains(Length) &&

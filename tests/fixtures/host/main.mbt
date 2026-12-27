@@ -5,7 +5,7 @@ fn report(value : String) -> Unit = "probe" "report"
 fn main {
   let scope = @browser.Scope::new()
   scope.keep(
-    @browser.on("start", "click", true, () => {
+    @browser.by_id("start").listen("click", _ => {
       scope.clear()
       scope.keep(
         @browser.events("/events", text => report(text), () => report("error")),
@@ -18,5 +18,5 @@ fn main {
       )
     }),
   )
-  ignore(@browser.on("stop", "click", true, () => scope.clear()))
+  ignore(@browser.by_id("stop").listen("click", _ => scope.clear()))
 }

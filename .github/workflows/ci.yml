@@ -66,3 +66,5 @@ jobs:
         run: tools/test-browser.sh live
       - name: Exercise scoped Wasm callbacks and EventSource
         run: tools/test-browser.sh host
+      - name: Verify deterministic static bundles and browser lifetimes
+        run: tools/test-bundle.sh

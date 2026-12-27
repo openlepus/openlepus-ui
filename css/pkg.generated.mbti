@@ -3429,6 +3429,7 @@ pub(all) enum Expr {
   Vh(Double)
   Percent(Double)
   Number(Double)
+  AttrNumber(String, Double)
   Ms(Double)
   S(Double)
   Deg(Double)
