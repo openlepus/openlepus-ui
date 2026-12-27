@@ -1,0 +1,5 @@
+import {
+  "example/consumer/styles/network",
+  "example/consumer/styles/system",
+}
+pkgtype(kind: "executable")

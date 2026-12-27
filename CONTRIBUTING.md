@@ -7,3 +7,5 @@ Use English for contributions and update both introductions together. Branch fro
 Review major public APIs, breaking changes, substantial dependencies and scope changes with maintainers first. Keep unconfirmed ideas experimental. Publication, deployments and product migrations require separate approval.
 
 Check affected targets and generated interfaces. Compare browser behavior across optimizations. Report CSS size as a diagnostic. For live views include recovery and disposal cases. Keep credentials, private fixtures and build outputs out of Git.
+
+Track the work through M6 in GitHub Project 7. Check English, Simplified Chinese and Arabic on first render and after switching languages. Use logical CSS, isolate mixed-direction values and preserve interaction state.

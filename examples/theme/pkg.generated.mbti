@@ -1,0 +1,49 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/examples/theme"
+
+import {
+  "openlepus/ui/css",
+}
+
+// Values
+pub let accent : @css.ColorValue
+
+pub let border : @css.ColorValue
+
+pub let control : @css.ColorValue
+
+pub let dots : @css.ColorValue
+
+pub let glow : @css.ColorValue
+
+pub let grid : @css.ColorValue
+
+pub let muted : @css.ColorValue
+
+pub let negative : @css.ColorValue
+
+pub let page : @css.ColorValue
+
+pub let positive : @css.ColorValue
+
+pub let secondary : @css.ColorValue
+
+pub let soft : @css.ColorValue
+
+pub let sub : @css.ColorValue
+
+pub let surface : @css.ColorValue
+
+pub let text : @css.ColorValue
+
+pub let track : @css.ColorValue
+
+pub let warn : @css.ColorValue
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits
