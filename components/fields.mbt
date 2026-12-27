@@ -110,3 +110,16 @@ pub fn[T] Rows::remove(self : Rows[T], index : Int32) -> Bool {
   (self.trim)(self.size)
   true
 }
+
+///|
+/// Observe one source and write only changed fields. On gaps, invalidate the
+/// cache without overwriting displayed values unless a fallback was supplied.
+pub fn[K, S : Eq, V : Eq] observe(
+  fields : Array[Field[K, S, V]],
+  read : () -> S?,
+  write : (K, V) -> Unit,
+  fallback~ : S? = None,
+) -> () -> Unit {
+  let paint = bindings(fields, write)
+  @reactive.observe(read, s => paint(Some(s)), gap=() => paint(fallback))
+}

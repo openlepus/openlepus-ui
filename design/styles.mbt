@@ -8,7 +8,7 @@ let row : @css.Style = [
 ]
 
 ///|
-fn stack(space : Int32) -> @css.Style {
+pub fn stack(space : Int32) -> @css.Style {
   [Display(Grid), Gap([Px(space)]), MinWidth(Zero)]
 }
 
@@ -85,3 +85,6 @@ pub fn stylesheet(
     optimize~,
   )
 }
+
+///|
+pub let muted_caption : @css.Style = [caption, Color(Var(c_sub))]

@@ -59,9 +59,13 @@ pub let field_gap : @css.Rule
 
 pub let icon_control : Array[@css.Rule]
 
+pub let muted_caption : Array[@css.Rule]
+
 pub let scope_hint : Array[@css.Rule]
 
 pub let separator : Array[@css.Rule]
+
+pub fn stack(Int32) -> Array[@css.Rule]
 
 pub fn stylesheet(@html.Usage, optimize? : Bool) -> String raise
 

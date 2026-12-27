@@ -1,7 +1,13 @@
 // Generated file, DON'T EDIT IT
 package "openlepus/ui/browser"
 
+import {
+  "openlepus/ui/components",
+}
+
 // Values
+pub fn[I, M] append_row(@components.Editor[I, M], Int32, identify~ : (I) -> String) -> Unit
+
 pub fn buffer(Int32) -> Buffer
 
 pub fn by_id(String) -> Node
@@ -148,6 +154,7 @@ pub fn Node::listen(Self, String, (Event) -> Unit) -> Resource
 pub fn Node::matches(Self, String) -> Bool
 pub fn Node::mount(Self, Self) -> Unit
 pub fn Node::next(Self) -> Self
+pub fn Node::on_remove(Self, (Int32) -> Unit) -> Resource
 pub fn Node::parent(Self) -> Self
 pub fn Node::progress(Self, Int32) -> Unit
 pub fn Node::remove(Self) -> Unit
