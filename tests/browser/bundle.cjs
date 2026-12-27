@@ -5,7 +5,14 @@ const dir = process.argv[2]
 async function cacheTest(browser) {
   const versions = ["history","changed","inline"]
   const entries = new Map()
+  const policies = new Map()
+  let deployed = "history"
   for(const version of versions) {
+    const config=fs.readFileSync(dir+"/"+version+"/_headers","utf8")
+    const policy=new Map([...config.matchAll(/^(\/.*)\n  Cache-Control: (.+)$/gm)].map(m=>[m[1],m[2]]))
+    assert.equal(policy.get("/"),"no-store")
+    assert.equal(policy.get("/index.html"),"no-store")
+    policies.set(version,policy)
     for(const name of fs.readdirSync(dir+"/"+version)){
       entries.set("/"+version+"/"+name,fs.readFileSync(dir+"/"+version+"/"+name))
     }
@@ -16,11 +23,14 @@ async function cacheTest(browser) {
   assert.equal(asset("history",".wasm"),asset("inline",".wasm"))
   const sent=[]
   const server=require("node:http").createServer((req,res)=>{
-    const bytes=entries.get(req.url)
+    const [,group,...rest]=req.url.split("/")
+    const version=group==="active"?deployed:group
+    const path="/"+rest.join("/")
+    const bytes=entries.get("/"+version+(path==="/"?"/index.html":path))
     if(!bytes){res.writeHead(204);res.end();return}
-    const ext=req.url.split(".").pop()
+    const ext=path==="/"?"html":req.url.split(".").pop()
     sent.push(bytes.length)
-    res.writeHead(200,{"Content-Type":types[ext],"Cache-Control":ext==="html"?"no-store":"public,max-age=600,immutable"})
+    res.writeHead(200,{"Content-Type":types[ext],"Cache-Control":policies.get(version).get(path)})
     res.end(bytes)
   })
   await new Promise((resolve,reject)=>server.once("error",reject).listen(0,"127.0.0.1",resolve))
@@ -41,6 +51,18 @@ async function cacheTest(browser) {
       }
       await page.close()
     }
+    const client=await browser.newPage()
+    const root="http://127.0.0.1:"+server.address().port+"/active/"
+    for(deployed of ["history","changed"]) {
+      sent.length=0
+      const response=await client.goto(root)
+      assert.equal(response.headers()["cache-control"],"no-store")
+      await client.waitForFunction(()=>document.getElementById("selected").textContent==="ready")
+      assert.equal(await client.evaluate(()=>parseFloat(getComputedStyle(document.querySelector("#selected")).left)>0),deployed==="changed")
+      assert.equal(sent.length,deployed==="history"?4:2)
+      await client.goto("about:blank")
+    }
+    await client.close()
   }finally{server.close()}
 }
 const types = {html:"text/html", css:"text/css", js:"text/javascript", wasm:"application/wasm"}

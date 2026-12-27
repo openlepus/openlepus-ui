@@ -41,8 +41,12 @@ The compiler embeds the pair only if their combined final UTF-8 byte count
 fits the limit. Wasm stays external. Unsafe end tags fail the build.
 
 Stage in a clean output directory. Serve Wasm as `application/wasm` and JS
-as a module. Use revalidation for index.html and immutable caching for
-content-named assets. Publish the index last and retain old assets for
+as a module. The generated `_headers` file sets Cache-Control no-store for
+`/` and `/index.html` and private, immutable caching for
+content-named JS, CSS and Wasm. The rules assume a root deployment.
+For a nested base path, prefix the routes. Embedded servers and hosts
+that ignore `_headers` must set the response headers themselves. Apply
+no-store to every alias that serves the entry document. Publish the index last and retain old assets for
 open tabs. Cache keys do not verify integrity. For images, call
 `@build.resource("dist", bytes, extension="webp")` and pass the returned
 name to `Src`. Templates, selectors, attributes and URLs are trusted
