@@ -61,3 +61,5 @@ jobs:
         run: moon run tools/showcase.mbtx
       - name: Replay live samples and cancelled queries
         run: moon run tools/live.mbtx
+      - name: Exercise scoped Wasm callbacks and EventSource
+        run: moon run tools/host.mbtx

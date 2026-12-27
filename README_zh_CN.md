@@ -11,3 +11,11 @@ OpenLepus UI 是面向实时 Web 面板的 MoonBit 工具集，主要验证对�
 运行 `moon run build/showcase` 可逐行生成英文、简体中文和阿拉伯文两组独立 HTML，每组三份，先输出优化版，再输出可读版。两种密度均可在禁用 JavaScript 时展示，控件仅作静态示例。
 
 [Apache License 2.0](LICENSE)
+
+## 实验功能
+
+- [实时投影和查询](docs/live.md) 通过信号按需更新，拒绝迟到的响应。
+- [浏览器互操作](browser/README.md) 包含配套的 Wasm-GC 包和 JavaScript 适配层。运行 `moon run tools/host.mbtx` 可独立验证 EventSource 和资源生命周期。
+- [静态示例](build/showcase/main.mbt) 输出优化版和可读版。运行 `moon run tools/showcase.mbtx` 可在 Chromium 中对比两者。
+
+浏览器测试使用 [CI 工具链](.github/workflows/ci.yml) 和 `npm ci --ignore-scripts`。可以通过 CHROME 指定浏览器可执行文件。示例使用模拟数据。

@@ -11,3 +11,11 @@ The goal is to generate static HTML and CSS at build time and update only affect
 Run `moon run build/showcase` to emit six standalone HTML documents (optimized then readable), one per line (English, Simplified Chinese, Arabic in each group). Both density variants work without JavaScript. The controls are static examples.
 
 [Apache License 2.0](LICENSE)
+
+## Experiments
+
+- [Live projections and queries](docs/live.md) use signals for selective updates and reject late replies.
+- [Browser boundary](browser/README.md) pairs a Wasm-GC package with a small JavaScript host. Run `moon run tools/host.mbtx` for the isolated EventSource and resource lifetime check.
+- [Static showcase](build/showcase/main.mbt) emits optimized and readable pages. Run `moon run tools/showcase.mbtx` to compare both in Chromium.
+
+Use the [CI toolchain](.github/workflows/ci.yml) and `npm ci --ignore-scripts` for browser probes. Set CHROME to override the browser executable. The examples use synthetic data.

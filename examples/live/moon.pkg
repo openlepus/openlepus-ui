@@ -1,4 +1,5 @@
 import {
+  "openlepus/ui/browser",
   "openlepus/ui/i18n",
   "openlepus/ui/reactive",
   "mizchi/signals",

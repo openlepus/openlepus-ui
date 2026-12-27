@@ -1,5 +1,6 @@
+import {host, closureImports} from "../../browser/host.js";
 // Host receives decoded changes from the product's existing feed.
-export async function bind(bytes, root = document, count = () => {}) {
+export async function bind(bytes, root = document, count = () => {}, refresh = () => {}) {
   const doc = root.documentElement;
   const nodes = new Map();
   for (const node of root.querySelectorAll("[data-bind]")) {
@@ -10,7 +11,7 @@ export async function bind(bytes, root = document, count = () => {}) {
   let mount, language, sample, select, complete, controller;
   const cancel = () => { controller?.abort(); controller = undefined; };
   const ui = {
-    cancel,
+    cancel, refresh,
     connect(m,l,s,q,c) { mount=m; language=l; sample=s; select=q; complete=c; },
     write(key,text) {
       if (key === "dir" || key === "lang") {doc[key] = text; return;}
@@ -18,9 +19,7 @@ export async function bind(bytes, root = document, count = () => {}) {
       for (const node of nodes.get(key)) {node.textContent=text; count();}
     }
   };
-  const {instance} = await WebAssembly.instantiate(bytes, {ui, "moonbit:ffi": {
-    make_closure: (fn, env) => (...args) => fn(env, ...args)
-  }}, {builtins:["js-string"], importedStringConstants:"_"});
+  const {instance} = await WebAssembly.instantiate(bytes, {ui,host,"moonbit:ffi":closureImports}, {builtins:["js-string"], importedStringConstants:"_"});
   instance.exports._start();
   let generation=0;
   return {
