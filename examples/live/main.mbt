@@ -60,8 +60,15 @@ fn repaint() -> Unit {
 }
 
 ///|
+let resources : @browser.Scope = @browser.Scope::new()
+
+///|
+fn refresh() -> Unit = "ui" "refresh"
+
+///|
 fn mount(on : Bool, incremental : Bool) -> Unit {
   active.val = false
+  resources.clear()
   pending.cancel()
   pin.val = None
   current.val = None
@@ -75,6 +82,9 @@ fn mount(on : Bool, incremental : Bool) -> Unit {
   selected.val = incremental
   guard on else { return }
   active.val = true
+  for id in ["regular-3", "dense-3"] {
+    resources.keep(@browser.on(id, "click", false, () => refresh()))
+  }
   labels(language.get())
   if incremental {
     stops.push(
