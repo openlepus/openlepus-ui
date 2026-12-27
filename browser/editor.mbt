@@ -25,3 +25,20 @@ pub fn Node::on_remove(self : Node, action : (Int32) -> Unit) -> Resource {
     }
   })
 }
+
+///|
+pub fn[I, M, T] editor_access(
+  editor : @components.Editor[I, M],
+  rows : @components.Rows[T],
+  identify~ : (I) -> String,
+  editable~ : Bool,
+  removable~ : Bool,
+) -> Unit {
+  set_disabled(identify(editor.add.1), !editable || rows.full())
+  for i in 0..<rows.length() {
+    for (_, id) in editor.inputs {
+      set_read_only(identify(id(i)), !editable)
+    }
+    set_disabled(identify((editor.remove.1)(i)), !removable)
+  }
+}

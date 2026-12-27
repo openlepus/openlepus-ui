@@ -24,13 +24,13 @@ pub fn disabled(String) -> Bool
 
 pub fn each(String, (Node) -> Unit) -> Unit
 
+pub fn[I, M, T] editor_access(@components.Editor[I, M], @components.Rows[T], identify~ : (I) -> String, editable~ : Bool, removable~ : Bool) -> Unit
+
 pub fn encode(String) -> String
 
 pub fn events(String, (String) -> Unit, () -> Unit) -> Resource
 
 pub fn exists(String) -> Bool
-
-pub fn field_value(String) -> String
 
 pub fn file(String) -> File
 
@@ -44,13 +44,7 @@ pub fn frame((Double) -> Unit) -> Resource
 
 pub fn hash() -> String
 
-pub fn hide_field(String, Bool) -> Unit
-
 pub fn hostname() -> String
-
-pub fn indicator(String, marker~ : String, active_class~ : String, active~ : Bool, label~ : String, text~ : String) -> Unit
-
-pub fn inert(String) -> Bool
 
 pub fn language() -> String
 
@@ -61,8 +55,6 @@ pub fn load_local(String, String) -> String
 pub fn matches_media(String) -> Bool
 
 pub fn monotonic() -> Double
-
-pub fn mount(String, String) -> Unit
 
 pub fn navigate(String) -> Unit
 
@@ -110,25 +102,13 @@ pub fn scrolled(String, reset? : Bool) -> Bool
 
 pub fn select(String) -> Node
 
-pub fn set_active(String, Bool, center? : Bool) -> Unit
-
 pub fn set_attr(String, String, String) -> Unit
 
 pub fn set_checked(String, Bool) -> Unit
 
-pub fn set_choice(String, String) -> Unit
-
 pub fn set_disabled(String, Bool) -> Unit
 
-pub fn set_field_value(String, String) -> Unit
-
-pub fn set_flag(String, String, Bool) -> Unit
-
-pub fn set_group_disabled(String, Bool) -> Unit
-
 pub fn set_hash(String) -> Unit
-
-pub fn set_inert(String, Bool) -> Unit
 
 pub fn set_language(String, String) -> Unit
 
@@ -147,8 +127,6 @@ pub fn swap_language(String, String) -> Bool
 pub fn table(String, Array[Array[String]]) -> Unit
 
 pub fn table_labels(String, String, Array[String]) -> Unit
-
-pub fn table_rows(String, Array[Array[String]], template~ : String, empty_template~ : String, empty~ : String, cell_attribute? : (Int32, String)) -> Unit
 
 pub fn timer(Int32, () -> Unit) -> Resource
 

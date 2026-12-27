@@ -47,6 +47,8 @@ pub let c_warn : @css.ColorVar
 
 pub let caption : @css.Rule
 
+pub let card : Array[@css.Rule]
+
 pub let centered_row : Array[@css.Rule]
 
 pub let colors : Array[(String, @css.ColorVar)]
@@ -70,6 +72,10 @@ pub let muted_caption : Array[@css.Rule]
 pub let scope_hint : Array[@css.Rule]
 
 pub let separator : Array[@css.Rule]
+
+pub let settings_panel : Array[@css.Rule]
+
+pub let split_row : Array[@css.Rule]
 
 pub fn spread(Int32) -> Array[@css.Rule]
 

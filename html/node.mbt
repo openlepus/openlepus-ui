@@ -438,17 +438,18 @@ fn[I] Styles::resolve(self : Styles, attrs : Array[Attr[I]]) -> Array[Attr[I]] {
     .count()
   let classes = []
   let result = []
-  let rules : Array[@css.Style] = []
   for attr in attrs {
     match attr {
       Class(name) => classes.push(name)
-      Inline(style) => rules.push(style)
+      Inline(style) =>
+        if !style.is_empty() {
+          let name = self.intern(style)
+          if !classes.contains(name) {
+            classes.push(name)
+          }
+        }
       _ => result.push(attr)
     }
-  }
-  let style = if rules.length() == 1 { rules[0] } else { rules.flatten() }
-  if !style.is_empty() {
-    classes.push(self.intern(style))
   }
   if !classes.is_empty() {
     result.insert(position, Class(classes.join(" ")))

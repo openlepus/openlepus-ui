@@ -165,3 +165,20 @@ pub let subtle_border : @css.Rule = Border([Px(1), Solid, Var(c_border)])
 
 ///|
 pub let caption : @css.Rule = FontSize(Px(13))
+
+///|
+pub let card : @css.Style = [MinWidth(Px(0)), Padding([Px(20), Px(0)])]
+
+///|
+pub let settings_panel : @css.Style = [
+  Display(Grid),
+  Gap([Px(4)]),
+  Padding([Px(10), Px(0)]),
+]
+
+///|
+pub let split_row : @css.Style = [
+  ..centered_row,
+  JustifyContent(SpaceBetween),
+  field_gap,
+]

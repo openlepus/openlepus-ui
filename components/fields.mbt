@@ -69,7 +69,7 @@ pub fn[K, S, V : Eq] bindings(
 /// changes. Items are compacted after removal. Use stable keys for sorted data.
 struct Rows[T] {
   limit : Int32
-  mut size : Int32
+  size : @signals.Signal[Int32]
   trim : (Int32) -> Unit
   read : (Int32) -> T
   write : (Int32, T) -> Unit
@@ -82,30 +82,30 @@ pub fn[T] rows(
   read~ : (Int32) -> T,
   write~ : (Int32, T) -> Unit,
 ) -> Rows[T] {
-  { limit: limit.max(0), size: 0, trim, read, write, }
+  { limit: limit.max(0), size: @signals.signal(0), trim, read, write, }
 }
 
 ///|
 pub fn[T] Rows::length(self : Rows[T]) -> Int32 {
-  self.size
+  self.size.get()
 }
 
 ///|
 pub fn[T] Rows::full(self : Rows[T]) -> Bool {
-  self.size >= self.limit
+  self.size.get() >= self.limit
 }
 
 ///|
 pub fn[T] Rows::draft(self : Rows[T]) -> Array[T] {
-  Array::makei(self.size, self.read)
+  Array::makei(self.size.peek(), self.read)
 }
 
 ///|
 pub fn[T] Rows::add(self : Rows[T], create : (Int32) -> Unit) -> Int32? {
-  guard !self.full() else { return None }
-  let i = self.size
+  guard self.size.peek() < self.limit else { return None }
+  let i = self.size.peek()
   create(i)
-  self.size += 1
+  self.size.set(i + 1)
   Some(i)
 }
 
@@ -116,27 +116,29 @@ pub fn[T] Rows::load(
   create~ : (Int32) -> Unit,
 ) -> Unit {
   let n = items.length().min(self.limit)
-  if n < self.size {
+  let previous = self.size.peek()
+  if n < previous {
     (self.trim)(n)
-    self.size = n
   }
-  while self.size < n {
-    ignore(self.add(create))
+  for i in previous..<n {
+    create(i)
   }
   for i in 0..<n {
     (self.write)(i, items[i])
   }
+  self.size.set(n)
 }
 
 ///|
 /// Compact the affected suffix. The caller chooses focus for a removed tail.
 pub fn[T] Rows::remove(self : Rows[T], index : Int32) -> Bool {
-  guard index >= 0 && index < self.size else { return false }
-  for i in index..<(self.size - 1) {
+  guard index >= 0 && index < self.size.peek() else { return false }
+  for i in index..<(self.size.peek() - 1) {
     (self.write)(i, (self.read)(i + 1))
   }
-  self.size -= 1
-  (self.trim)(self.size)
+  let n = self.size.peek() - 1
+  (self.trim)(n)
+  self.size.set(n)
   true
 }
 
