@@ -17,6 +17,7 @@ async fn main {
     #|const path=new URL(route.request().url()).pathname
     #|if(path==="/events")return route.fulfill({contentType:"text/event-stream",body:"retry: 60000\ndata: مرحبا\n\n"})
     #|if(path==="/host.js")return route.fulfill({contentType:"text/javascript",body:fs.readFileSync("browser/host.js")})
+    #|if(path==="/dom.js")return route.fulfill({contentType:"text/javascript",body:fs.readFileSync("browser/dom.js")})
     #|return route.fulfill({contentType:"text/html",body:'<button id="start">start</button><button id="stop">stop</button>'})
     #|})
     #|await page.goto("http://localhost/")
@@ -40,6 +41,28 @@ async fn main {
     #|return [log.filter(x=>x!=="error"),source.active,source.callbacks.length,timer.active,timer.callbacks.length]
     #|},fs.readFileSync("_build/wasm-gc/release/build/examples/host/host.wasm").toString("base64"))
     #|assert.deepEqual(result,[["hide","restore","مرحبا"],false,0,false,0])
+    #|await page.setContent('<html lang="en"><body><button id="lang"></button><span id="label" data-l-0="مرحبا">Hello</span><section id="rows"></section><template id="row"><div><input><input><button></button></div></template><div id="plot"></div></body></html>')
+    #|const trace=await page.evaluate(async()=>{
+    #|const {host,listen}=await import("/host.js")
+    #|const {createDOM}=await import("/dom.js")
+    #|const ui=createDOM({host,listen,languageButton:"lang",direction:lang=>lang==="ar"?"rtl":"ltr"})
+    #|const log=[]
+    #|ui.appendPair("rows","row","left","right","del",index=>log.push(index))
+    #|ui.setValue("left","draft")
+    #|ui.swapLanguage("ar")
+    #|log.push(document.documentElement.dir,document.getElementById("label").textContent,ui.value("left"))
+    #|const old=document.getElementById("del")
+    #|old.click()
+    #|ui.trimRows("rows",0)
+    #|old.click()
+    #|ui.bindInspector("plot",()=>{},k=>log.push(k))
+    #|const key=()=>document.getElementById("plot").dispatchEvent(new KeyboardEvent("keydown",{key:"Home"}))
+    #|key()
+    #|ui.dispose()
+    #|key()
+    #|return log
+    #|})
+    #|assert.deepEqual(trace,["rtl","مرحبا","draft",0,"Home"])
     #|}finally{await browser.close()}
     #|}
     #|main().catch(e=>{console.error(e);process.exitCode=1})
