@@ -84,14 +84,14 @@ export function createDOM({host, listen, languageButton, onLanguage, direction})
       bar.hidden = percent < 0;
       if (percent >= 0) bar.value = percent / 100;
     },
-    writeTable(id, rows) {
+    writeTable(id, rows, source) {
       const region = element(id);
-      const table = region.nextElementSibling.content.firstElementChild.cloneNode(true);
+      const table = (source ? element(source) : region.nextElementSibling).content.firstElementChild.cloneNode(true);
       const body = table.tBodies[0];
       const prototype = body.rows[0];
       const cell = prototype.cells[0];
       body.replaceChildren();
-      for (const cells of JSON.parse(rows)) {
+      for (const cells of rows) {
         const row = prototype.cloneNode(false);
         for (const value of cells) {
           const td = cell.cloneNode(false);
@@ -107,14 +107,14 @@ export function createDOM({host, listen, languageButton, onLanguage, direction})
       const table = element(id).querySelector("table");
       table.setAttribute("aria-label", label);
       const header = table.tHead.rows[0];
-      columns.split("\t").forEach((name, index) => {
+      columns.forEach((name, index) => {
         const cell = header.cells[index] ?? header.cells[0].cloneNode(false);
         cell.scope = "col";
         cell.textContent = name;
         if (!cell.parentNode) header.append(cell);
       });
     },
-    historyScrolled(id, reset) {
+    scrolled(id, reset) {
       const list = element(id);
       if (reset) list.scrollTop = 0;
       return list.scrollTop > 0;
@@ -134,7 +134,7 @@ export function createDOM({host, listen, languageButton, onLanguage, direction})
     enable(id) { element(id).disabled = false; },
     onChange(id, action) { bindEvent(element(id), "change", action); },
     onClick(id, action) { bindEvent(element(id), "click", action); },
-    revealEditor(id) {
+    revealControlled(id) {
       const toggle = element(id);
       const panel = element(toggle.getAttribute("aria-controls"));
       if (panel.getBoundingClientRect().bottom > innerHeight)
@@ -153,21 +153,20 @@ export function createDOM({host, listen, languageButton, onLanguage, direction})
         list.lastElementChild.remove();
       }
     },
-    appendPair(list, template, first, second, remove, onRemove) {
+    appendTemplate(list, template, slots) {
       const rows = element(list);
       const index = rows.childElementCount;
       const row = element(template).content.firstElementChild.cloneNode(true);
-      const [left, right] = row.querySelectorAll("input");
-      const button = row.querySelector("button");
-      left.id = first;
-      right.id = second;
-      button.id = remove;
-      bindEvent(button, "click", () => onRemove(index));
+      for (const {selector, position = 0, id, event, action} of slots) {
+        const field = row.querySelectorAll(selector)[position];
+        field.id = id;
+        if (event) bindEvent(field, event, () => action(index));
+      }
       rows.appendChild(row);
     },
-    rowState(id, index, state) {
+    rowData(id, index, key, state) {
       const row = element(id).children[index];
-      if (row.dataset.state !== state) row.dataset.state = state;
+      if (row.dataset[key] !== state) row.dataset[key] = state;
     },
     writeRow(id, template, index, ...values) {
       const list = element(id);
@@ -188,7 +187,7 @@ export function createDOM({host, listen, languageButton, onLanguage, direction})
     clockMs: Date.now,
     localTime: ms => format.time.format(ms),
     localCount: n => format.count.format(n),
-    bindInspector(id, select, key) {
+    bindTap(id, select, key) {
       const plot = element(id);
       // A tap selects. Starting a vertical scroll must not pause the chart.
       bindEvent(plot, "click", event => {
@@ -199,10 +198,12 @@ export function createDOM({host, listen, languageButton, onLanguage, direction})
         if (key(event.key)) event.preventDefault();
       });
     },
-    bindPlot(id, select, inspect, key) {
-      document.querySelectorAll("[data-range]").forEach(button => {
-        bindEvent(button, "click", () => select(Number(button.dataset.range)));
+    onData(key, action) {
+      document.querySelectorAll("[data-" + key + "]").forEach(button => {
+        bindEvent(button, "click", () => action(button.dataset[key]));
       });
+    },
+    bindPointer(id, inspect, leave, key) {
       const plot = element(id);
       function at(event) {
         const { left, width } = plot.getBoundingClientRect();
@@ -210,8 +211,8 @@ export function createDOM({host, listen, languageButton, onLanguage, direction})
       }
       bindEvent(plot, "pointermove", at);
       bindEvent(plot, "pointerdown", at);
-      bindEvent(plot, "pointerleave", event => { if (event.pointerType !== "touch") inspect(-1); });
-      bindEvent(plot, "blur", () => inspect(-1));
+      bindEvent(plot, "pointerleave", event => { if (event.pointerType !== "touch") leave(); });
+      bindEvent(plot, "blur", () => leave());
       bindEvent(plot, "keydown", event => {
         if (key(event.key)) event.preventDefault();
       });

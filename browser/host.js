@@ -123,7 +123,6 @@ export function channel(name) {
 
 export const transfer = {
   language: () => document.documentElement.lang,
-  english: () => document.documentElement.lang === "en",
   text: (id, value) => { el(id).textContent = value; },
   progress(id, percent) {
     const bar = el(id);
@@ -140,8 +139,8 @@ export const transfer = {
     const template = el(id);
     if (template) template.replaceWith(template.content);
   },
-  revealNext(id) {
-    const sibling = el(id).nextElementSibling;
+  revealLink(selector) {
+    const sibling = document.querySelector(selector);
     sibling.hidden = false;
     return sibling.href;
   },
