@@ -10,7 +10,7 @@ unzip -q "$archive" -d "$stage"
 # Compare the actual payload with the consumer sources in this checkout.
 # Include new adapters and reject unexpected development files.
 {
-  printf '%s\n' LICENSE README.md README_zh_CN.md moon.mod
+  printf '%s\n' LICENSE logo.svg README.md README_zh_CN.md moon.mod
   find browser compiler components css design html i18n reactive -type f \
     ! -name '*_test.mbt' ! -name '*_wbtest.mbt' \
     \( -name moon.pkg -o -name '*.mbt' -o -name '*.js' -o -name '*.md' \)
