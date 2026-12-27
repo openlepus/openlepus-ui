@@ -18,6 +18,7 @@ pub fn render(Array[Node[String]]) -> String
 pub(all) enum Attr[I] {
   Inputmode(String)
   Maxlength(String)
+  Placeholder(String)
   Colspan(String)
   DataPort(String)
   Id(I)

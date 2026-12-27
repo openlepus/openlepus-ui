@@ -6,8 +6,8 @@ Pass `host` and `"moonbit:ffi": closureImports` to Wasm instantiation. Keep the 
 
 EventSource supports simple GET streams. Topic selection, POST streaming, revision handling, upload confirmations, operation headers, connectivity policy and recovery loading stay in the product. Do not replace the Rescue asset or its size checks.
 
-For live views, assemble `dom.js` with a product entry module and pass
-`{host, listen, languageButton, direction, onLanguage}` to `createDOM`.
+For live views, assemble `dom.js` and optionally `bindings.js` with an entry module. Pass
+`{listen}` to `createDOM`. Pass its result and `{host, languageButton, direction, onLanguage}` to `createBindings` only for pages using the typed renderer’s locale, table or pointer conventions.
 The optional direction and language callbacks select writing direction and
 persist the preference. Use one instance per document. Dispose it at teardown.
 

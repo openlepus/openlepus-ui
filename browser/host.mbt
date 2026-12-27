@@ -72,3 +72,34 @@ pub fn events(
   receive : (String) -> Unit,
   failed : () -> Unit,
 ) -> Resource = "host" "events"
+
+///|
+#external
+pub type File
+
+///|
+#external
+pub type Buffer
+
+///|
+pub fn file(id : String) -> File = "host" "file"
+
+///|
+pub fn File::name(self : File) -> String = "host" "fileName"
+
+///|
+pub fn File::size(self : File) -> Int32 = "host" "fileSize"
+
+///|
+pub fn File::read(
+  self : File,
+  start : Int32,
+  end : Int32,
+  done : (Buffer) -> Unit,
+) -> Resource = "host" "read"
+
+///|
+pub fn Buffer::byte(self : Buffer, i : Int32) -> Int32 = "host" "byte"
+
+///|
+pub fn Buffer::size(self : Buffer) -> Int32 = "host" "bufferSize"
