@@ -18,7 +18,7 @@ with preview disabled. Both paths run CI. Only the publish path creates a
 GitHub release and uses the main-only Mooncakes environment.
 
 The first release is v0.0.1. After that, semantic-release reads Conventional
-Commits since the last tag. Fixes and performance changes bump the patch.
+Commits since the last tag. The release-notes generator produces the changelog in each GitHub release. The initial notes were generated from the full pre-release history. Fixes and performance changes bump the patch.
 Features and breaking changes bump the minor and reset the patch. Mark breaks
 with `!` or a `BREAKING CHANGE` footer. The largest bump wins. Documentation,
 tests and CI alone do not trigger a release. Only 0.x.y versions without
