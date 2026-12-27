@@ -9,7 +9,7 @@ struct EditorRef[M] {
   list : String
   inputs : Array[M]
   remove : M
-  rows : Array[RowNodes]
+  rows : Array[RowNodes?]
   label : (M, Int32) -> String
   scope : Scope
 }
@@ -39,12 +39,12 @@ pub fn[I, M : Eq] Mount::editor(
   }
   self.labels.refreshers[list] = () => {
     for i, row in handle.rows {
-      handle.relabel(row, i)
+      handle.relabel(row.unwrap(), i)
     }
   }
   self.scope.on_clear(() => {
     self.labels.refreshers.remove(list)
-    handle.rows.clear()
+    handle.release_to(0)
   })
   handle
 }
@@ -71,16 +71,14 @@ pub fn[M] EditorRef::append(self : EditorRef[M], index : Int32) -> Unit {
     remove: clone.find("button"),
   }
   self.relabel(row, index)
-  self.rows.push(row)
+  self.rows.push(Some(row))
   list.append(clone)
 }
 
 ///|
 pub fn[M] EditorRef::trim(self : EditorRef[M], count : Int32) -> Unit {
   let size = count.max(0)
-  while self.rows.length() > size {
-    ignore(self.rows.pop())
-  }
+  self.release_to(size)
   by_id(self.list).trim(size)
 }
 
@@ -93,7 +91,7 @@ pub fn[M : Eq] EditorRef::input(
   guard self.inputs.search(column) is Some(i) else {
     abort("Unknown editor column")
   }
-  self.rows[index].inputs[i]
+  self.rows[index].unwrap().inputs[i]
 }
 
 ///|
@@ -106,7 +104,8 @@ pub fn[M] EditorRef::access(
   let list = by_id(self.list)
   guard list.exists() else { return }
   list.next().next().toggle_attr("disabled", !editable || full)
-  for row in self.rows {
+  for entry in self.rows {
+    let row = entry.unwrap()
     for input in row.inputs {
       input.toggle_attr("readonly", !editable)
     }
@@ -143,4 +142,14 @@ pub fn Node::on_remove(self : Node, action : (Int32) -> Unit) -> Resource {
       }
     }
   })
+}
+
+///|
+/// Array.pop retains the vacated slot. Drop detached subtrees immediately,
+/// including when the editor is cleared without another row being added.
+fn[M] EditorRef::release_to(self : EditorRef[M], size : Int32) -> Unit {
+  while self.rows.length() > size {
+    self.rows[self.rows.length() - 1] = None
+    ignore(self.rows.pop())
+  }
 }
