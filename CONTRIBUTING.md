@@ -10,6 +10,11 @@ Check affected targets and generated interfaces. Compare browser behavior across
 
 Track the work through M6 in GitHub Project 7. Check English, Simplified Chinese and Arabic on first render and after switching languages. Use logical CSS, isolate mixed-direction values and preserve interaction state.
 
+Before the first market launch, breaking changes are acceptable when they
+simplify the public API. Migrate repository consumers in the same change,
+document the external migration and mark the breaking commit explicitly.
+Avoid compatibility layers for superseded experimental entry points.
+
 ## Releases
 
 Run **Actions → Release** on main with the default preview enabled. Review the

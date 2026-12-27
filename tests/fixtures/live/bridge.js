@@ -1,4 +1,4 @@
-import {host, closureImports} from "../../browser/host.js";
+import {host, closureImports} from "../../../browser/internal/host.js";
 // Host receives decoded changes from the product's existing feed.
 export async function bind(bytes, root = document, count = () => {}, refresh = () => {}) {
   const doc = root.documentElement;

@@ -1,8 +1,6 @@
 
 // @field select
 adapters["ui.nodes"].select = (a) => document.querySelector(a) ?? false;
-// @field by_id
-adapters["ui.nodes"].by_id = (a) => document.getElementById(a) ?? false;
 // @field Node_exists
 adapters["ui.nodes"].Node_exists = (a) => !!a;
 // @field Node_find
@@ -65,8 +63,6 @@ adapters["ui.nodes"].Node_width = (a) => a.getBoundingClientRect().width;
 adapters["ui.nodes"].Node_height = (a) => a.getBoundingClientRect().height;
 // @field Node_capture
 adapters["ui.nodes"].Node_capture = (a, b) => a.setPointerCapture(b);
-// @field Node_listen
-adapters["ui.nodes"].Node_listen = (a, b, c) => listen(a,b,c);
 // @field on_window
 adapters["ui.nodes"].on_window = (a, b) => listen(window,a,b);
 // @field Event_target
@@ -89,3 +85,13 @@ adapters["ui.nodes"].Event_stop = (a) => a.stopPropagation();
 adapters["ui.nodes"].Event_svg_x = (a, b) => new DOMPoint(a.clientX,a.clientY).matrixTransform(b.getScreenCTM().inverse()).x;
 // @field Event_svg_y
 adapters["ui.nodes"].Event_svg_y = (a, b) => new DOMPoint(a.clientX,a.clientY).matrixTransform(b.getScreenCTM().inverse()).y;
+// @field Node_parent
+adapters["ui.nodes"].Node_parent = node => node.parentElement ?? false;
+// @field Node_toggle_attr
+adapters["ui.nodes"].Node_toggle_attr = (node,name,on) => node.toggleAttribute(name,!!on);
+// @field Node_center
+adapters["ui.nodes"].Node_center = node => node.scrollIntoView({block:"center"});
+// @field Node_checked
+adapters["ui.nodes"].Node_checked = node => node.checked;
+// @field Node_set_checked
+adapters["ui.nodes"].Node_set_checked = (node,on) => { node.checked = !!on; };

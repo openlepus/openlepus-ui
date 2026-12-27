@@ -26,7 +26,8 @@ fn main {
   )
   let list = @browser.by_id("reservation-list")
   scope.keep(
-    @browser.on("add-reservation", "click", true, () => {
+    @browser.by_id("add-reservation").listen("click", event => {
+      event.prevent()
       let row = @browser.by_id("reservation-row").clone_template()
       row.set_attr("data-row", "")
       list.append(row)
@@ -42,9 +43,17 @@ fn main {
       }
     }),
   )
-  if @browser.has("dispose") {
+  if @browser.by_id("dispose").exists() {
     scope.keep(
-      @browser.on("apply", "click", true, () => {
+      @browser.by_id("language").listen("click", _ => {
+        @browser.set_language("ar", "rtl")
+        status.set_text("مرحبا")
+      }),
+    )
+    scope.keep(list.listen("keydown", event => status.set_text(event.key())))
+    scope.keep(
+      @browser.by_id("apply").listen("click", event => {
+        event.prevent()
         let command = @browser.request("POST", "/apply")
         command.header("Content-Type", "text/plain")
         scope.keep(
@@ -61,7 +70,8 @@ fn main {
       }),
     )
     scope.keep(
-      @browser.on("start", "click", true, () => {
+      @browser.by_id("start").listen("click", event => {
+        event.prevent()
         scope.keep(
           @browser.load("extra", 3000, ok => {
             if !ok {
@@ -72,8 +82,9 @@ fn main {
       }),
     )
     scope.keep(
-      @browser.on("send", "click", true, () => {
-        let file = @browser.file("file")
+      @browser.by_id("send").listen("click", event => {
+        event.prevent()
+        let file = @browser.by_id("file").file()
         if file.size() > 0 {
           scope.keep(
             @browser.request("POST", "/upload").upload(
@@ -90,6 +101,11 @@ fn main {
         }
       }),
     )
-    ignore(@browser.on("dispose", "click", true, () => scope.clear()))
+    ignore(
+      @browser.by_id("dispose").listen("click", event => {
+        event.prevent()
+        scope.clear()
+      }),
+    )
   }
 }

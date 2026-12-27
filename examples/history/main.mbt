@@ -18,9 +18,10 @@ fn main {
     }),
   )
   listeners.keep(
-    @browser.on("query", "click", true, () => {
+    @browser.by_id("query").listen("click", event => {
+      event.prevent()
       pending.clear()
-      let range = @browser.value("range")
+      let range = @browser.by_id("range").value()
       ignore(@browser.save_local("range", range))
       let req = @browser.request("GET", "/history?q=" + @browser.encode(range))
       pending.keep(
@@ -33,7 +34,8 @@ fn main {
     }),
   )
   ignore(
-    @browser.on("dispose", "click", true, () => {
+    @browser.by_id("dispose").listen("click", event => {
+      event.prevent()
       pending.clear()
       listeners.clear()
     }),

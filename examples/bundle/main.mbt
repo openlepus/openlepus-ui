@@ -16,7 +16,7 @@ async fn main {
     ]),
     Element(Div, [Id("reservation-list")], []),
     Void(Input, [Id("file"), Type("file")]),
-    ..["add-reservation", "apply", "send", "start", "dispose"].map(id => {
+    ..["language", "add-reservation", "apply", "send", "start", "dispose"].map(id => {
       @html.Node::Element(Button, [Id(id)], [Text(id)])
     }),
   ]

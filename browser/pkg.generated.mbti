@@ -2,31 +2,17 @@
 package "openlepus/ui/browser"
 
 // Values
-pub fn action(String) -> String
-
 pub fn by_id(String) -> Node
 
-pub fn checked(String) -> Bool
-
 pub fn cookie(String) -> Unit
-
-pub fn copy(String, (Bool) -> Unit) -> Resource
-
-pub fn disabled(String, Bool) -> Unit
 
 pub fn encode(String) -> String
 
 pub fn events(String, (String) -> Unit, () -> Unit) -> Resource
 
-pub fn file(String) -> File
-
 pub fn frame((Double) -> Unit) -> Resource
 
-pub fn has(String) -> Bool
-
 pub fn hash() -> String
-
-pub fn is_disabled(String) -> Bool
 
 pub fn language() -> String
 
@@ -34,15 +20,15 @@ pub fn load(String, Int32, (Bool) -> Unit) -> Resource
 
 pub fn load_local(String, String) -> String
 
+pub fn matches_media(String) -> Bool
+
 pub fn monotonic() -> Double
 
 pub fn navigate(String) -> Unit
 
 pub fn now() -> Double
 
-pub fn on(String, String, Bool, () -> Unit) -> Resource
-
-pub fn on_form(String, () -> Unit) -> Resource
+pub fn on_media(String, (Bool) -> Unit) -> Resource
 
 pub fn on_window(String, (Event) -> Unit) -> Resource
 
@@ -62,8 +48,6 @@ pub fn scroll_to(Double, Double) -> Unit
 
 pub fn select(String) -> Node
 
-pub fn set_checked(String, Bool) -> Unit
-
 pub fn set_hash(String) -> Unit
 
 pub fn set_language(String, String) -> Unit
@@ -73,10 +57,6 @@ pub fn subscribe(String, (String) -> Unit) -> Resource
 pub fn timer(Int32, () -> Unit) -> Resource
 
 pub fn timestamp(Double, String) -> String
-
-pub fn valid(String) -> Bool
-
-pub fn value(String) -> String
 
 // Errors
 
@@ -107,18 +87,23 @@ pub fn File::size(Self) -> Int32
 
 #external
 pub type Node
+pub fn Node::action(Self) -> String
 pub fn Node::active(Self) -> Bool
 pub fn Node::append(Self, Self) -> Unit
 pub fn Node::at(Self, String, Int32) -> Self
 pub fn Node::attr(Self, String) -> String
 pub fn Node::capture(Self, Int32) -> Unit
+pub fn Node::center(Self) -> Unit
+pub fn Node::checked(Self) -> Bool
 pub fn Node::clear(Self) -> Unit
 pub fn Node::clone_template(Self) -> Self
 pub fn Node::closest(Self, String) -> Self
 pub fn Node::contains(Self, Self) -> Bool
+pub fn Node::copy(Self, (Bool) -> Unit) -> Resource
 pub fn Node::count(Self, String) -> Int32
 pub fn Node::dialog(Self, Bool) -> Unit
 pub fn Node::exists(Self) -> Bool
+pub fn Node::file(Self) -> File
 pub fn Node::find(Self, String) -> Self
 pub fn Node::focus(Self) -> Unit
 pub fn Node::has_attr(Self, String) -> Bool
@@ -126,17 +111,21 @@ pub fn Node::height(Self) -> Double
 pub fn Node::left(Self) -> Double
 pub fn Node::listen(Self, String, (Event) -> Unit) -> Resource
 pub fn Node::matches(Self, String) -> Bool
+pub fn Node::parent(Self) -> Self
 pub fn Node::remove(Self) -> Unit
 pub fn Node::remove_attr(Self, String) -> Unit
 pub fn Node::replace(Self, Self) -> Unit
 pub fn Node::scroll_to(Self, Double) -> Unit
 pub fn Node::scroll_top(Self) -> Double
 pub fn Node::set_attr(Self, String, String) -> Unit
+pub fn Node::set_checked(Self, Bool) -> Unit
 pub fn Node::set_text(Self, String) -> Unit
 pub fn Node::set_value(Self, String) -> Unit
 pub fn Node::text(Self) -> String
 pub fn Node::toggle(Self, String, Bool) -> Unit
+pub fn Node::toggle_attr(Self, String, Bool) -> Unit
 pub fn Node::top(Self) -> Double
+pub fn Node::valid(Self) -> Bool
 pub fn Node::value(Self) -> String
 pub fn Node::width(Self) -> Double
 

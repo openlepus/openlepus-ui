@@ -32,9 +32,6 @@ fn select_fields(
   let mut keep = true
   for raw in source.split("\n") {
     let line = raw.trim()
-    if line == "// @legacy" {
-      break
-    }
     if line == "// @end" {
       keep = true
       continue
@@ -60,7 +57,7 @@ fn select_fields(
 
 ///|
 async fn script(root : String, imports : Map[(String, String), Bool]) -> String {
-  let dir = root + "/browser/"
+  let dir = root + "/browser/internal/"
   let sources = [
     select_fields(@fs.read_text(dir + "host.js"), "host", imports),
     @fs.read_text(dir + "start.js"),

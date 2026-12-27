@@ -1,9 +1,9 @@
 const {chromium}=require("playwright-core"),fs=require("node:fs"),assert=require("node:assert/strict")
 async function main(){
 const markup=require("node:child_process").execFileSync("moon",["run","examples/showcase"],{encoding:"utf8"}).split("\n")[0]
-const binary=fs.readFileSync("_build/wasm-gc/release/build/examples/live/live.wasm")
-const bridge=fs.readFileSync("examples/live/bridge.js","utf8")
-const host=fs.readFileSync("browser/host.js","utf8")
+const binary=fs.readFileSync("_build/wasm-gc/release/build/tests/fixtures/live/live.wasm")
+const bridge=fs.readFileSync("tests/fixtures/live/bridge.js","utf8")
+const host=fs.readFileSync("browser/internal/host.js","utf8")
 const browser=await chromium.launch({...process.env.CHROME?{executablePath:process.env.CHROME}:{channel:"chrome"},args:["--js-flags=--expose-gc","--enable-precise-memory-info"]})
 try {
 const page=await browser.newPage({viewport:{width:375,height:550}})

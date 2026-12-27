@@ -48,3 +48,9 @@ pub fn publish(event : String, detail : String) -> Unit = "ui.platform" "publish
 
 ///|
 pub fn subscribe(event : String, callback : (String) -> Unit) -> Resource = "ui.platform" "subscribe"
+
+///|
+pub fn matches_media(query : String) -> Bool = "ui.platform" "matches_media"
+
+///|
+pub fn on_media(query : String, callback : (Bool) -> Unit) -> Resource = "ui.platform" "on_media"

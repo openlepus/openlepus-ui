@@ -10,7 +10,7 @@ pub type Event
 pub fn select(selector : String) -> Node = "ui.nodes" "select"
 
 ///|
-pub fn by_id(id : String) -> Node = "ui.nodes" "by_id"
+pub fn by_id(id : String) -> Node = "host" "by_id"
 
 ///|
 pub fn Node::exists(self : Node) -> Bool = "ui.nodes" "Node_exists"
@@ -110,7 +110,7 @@ pub fn Node::listen(
   self : Node,
   event : String,
   callback : (Event) -> Unit,
-) -> Resource = "ui.nodes" "Node_listen"
+) -> Resource = "host" "Node_listen"
 
 ///|
 pub fn on_window(event : String, callback : (Event) -> Unit) -> Resource = "ui.nodes" "on_window"
@@ -144,3 +144,18 @@ pub fn Event::svg_x(self : Event, svg : Node) -> Double = "ui.nodes" "Event_svg_
 
 ///|
 pub fn Event::svg_y(self : Event, svg : Node) -> Double = "ui.nodes" "Event_svg_y"
+
+///|
+pub fn Node::parent(self : Node) -> Node = "ui.nodes" "Node_parent"
+
+///|
+pub fn Node::toggle_attr(self : Node, name : String, enabled : Bool) -> Unit = "ui.nodes" "Node_toggle_attr"
+
+///|
+pub fn Node::center(self : Node) -> Unit = "ui.nodes" "Node_center"
+
+///|
+pub fn Node::checked(self : Node) -> Bool = "ui.nodes" "Node_checked"
+
+///|
+pub fn Node::set_checked(self : Node, enabled : Bool) -> Unit = "ui.nodes" "Node_set_checked"

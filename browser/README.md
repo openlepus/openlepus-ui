@@ -28,7 +28,7 @@ The child shares browser adapters and has its own Wasm instance. Dispose
 its listeners in the child. Releasing the load resource cancels pending
 startup only.
 
-The native build reads adapters from `.mooncakes/openlepus/ui/browser`.
+The native build reads adapters from `.mooncakes/openlepus/ui/browser/internal`.
 Set `root` to the module directory in a local workspace. It optimizes each
 Wasm binary, keeps the smaller result and selects adapters from the final
 import pairs across the entry group. The compiler retains shared helpers
@@ -57,24 +57,18 @@ response text, with a final flag. Use it for small server receipts.
 Releasing any request suppresses subsequent callbacks. Use the existing
 EventSource API for simple GET subscriptions.
 
-## Legacy 0.0.2 integration
+## Migration from 0.0.2
 
-Pass `host` and `"moonbit:ffi": closureImports` to Wasm instantiation. Keep the JS host paired with the same revision of the MoonBit package. Scope owns DOM callbacks, timers and EventSource handles. Clear it on replacement or disposal. A released resource drops callbacks before cancellation.
+The JS entry points for manual assembly have been removed. Migrate a
+consumer and its build together. Replace direct imports with the MoonBit
+browser package and the native compiler. Keep selectors, translations,
+command policy and page-specific row layout in MoonBit. To avoid retaining
+detached rows, delegate events to a stable ancestor or clear a row scope
+before removal. The files under internal are private compiler inputs.
 
-EventSource supports simple GET streams. Topic selection, POST streaming, revision handling, upload confirmations, operation headers, connectivity policy and recovery loading stay in the product. Do not replace the Rescue asset or its size checks.
-
-For live views, assemble `dom.js` and optionally `bindings.js` with an entry module. Pass
-`{listen}` to `createDOM`. Pass its result and `{host, languageButton, direction, onLanguage}` to `createBindings` only for pages using the typed renderer’s locale, table or pointer conventions.
-The optional direction and language callbacks select writing direction and
-persist the preference. Use one instance per document. Dispose it at teardown.
-
-`appendTemplate` accepts slots with a selector, optional position, ID and
-optional event and action. The caller chooses the controls and translates
-their values. Trimming releases removed rows before detaching nodes.
-`bindPointer` reports normalized positions and separate leave events.
-The product selects keyboard commands, range controls and empty states.
-
-For small standalone pages, `view.js` exports a set of DOM operations on
-prebuilt nodes. The caller supplies selectors, template IDs and event types.
-Use one handler per event on a fixed page. Use the full host for disposable
-subscriptions. Keep browser modules and test programs in JavaScript files.
+Resolve an element once with `@browser.by_id(id)` or `@browser.select(selector)`.
+Use `node.value()`, `node.checked()`, `node.file()` and
+`node.toggle_attr("disabled", true)` on that handle. Replace the old
+ID-based form helper with `node.closest("form").listen("submit", ...)`
+for a nested control. If the form is external, select it directly.
+Call `event.prevent()` where the application owns submission.

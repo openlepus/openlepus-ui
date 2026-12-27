@@ -33,3 +33,7 @@ adapters["ui.platform"].timestamp = (a, b) => new Intl.DateTimeFormat(b,{dateSty
 adapters["ui.platform"].publish = (a, b) => document.dispatchEvent(new CustomEvent(a,{detail:b}));
 // @field subscribe
 adapters["ui.platform"].subscribe = (a, b) => listen(document,a,e=>b(e.detail));
+// @field matches_media
+adapters["ui.platform"].matches_media = query => matchMedia(query).matches;
+// @field on_media
+adapters["ui.platform"].on_media = (query,callback) => listen(matchMedia(query),"change",e=>callback(e.matches));

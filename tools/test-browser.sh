@@ -10,7 +10,7 @@ case "${1:-}" in
     for name in sheet composite; do
       moon run tools/css --target native -- build ".local/browser-$name" --optimize "examples/$name"
     done ;;
-  host|live) moon build "examples/$1" --target wasm-gc --release --deny-warn ;;
+  host|live) moon build "tests/fixtures/$1" --target wasm-gc --release --deny-warn ;;
   *) echo 'Usage: test-browser.sh browser|host|live' >&2; exit 2 ;;
 esac
 exec node "tests/browser/$1.cjs"

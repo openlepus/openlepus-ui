@@ -1,6 +1,5 @@
 // The Wasm-GC externref stored in a closure must be non-null. Missing
 // node and file handles use false, checked by exists() or size().
-const el = id => document.getElementById(id);
 export const closureImports = { make_closure: (fn, environment) => fn.bind(null, environment) };
 
 // Release drops callbacks before cancelling host work. Queued events and
@@ -17,11 +16,10 @@ export function resource(callbacks, cancel = () => {}) {
   };
 }
 
-export function listen(target, type, callback, prevent = false) {
+export function listen(target, type, callback) {
   const r = resource([callback], () => target.removeEventListener(type, listener));
   const listener = event => {
     if (!r.active) return;
-    if (prevent) event.preventDefault();
     r.callbacks[0](event);
   };
   target.addEventListener(type, listener);
@@ -43,12 +41,10 @@ export const host = {
     for (const entry of scope) entry.release();
     scope.clear();
   },
-  // @field on
-  on(id, type, prevent, callback) {
-    return listen(el(id), type, () => callback(), prevent);
-  },
-  // @field onForm
-  onForm(id, callback) { return listen(el(id).form, "submit", () => callback(), true); },
+  // @field by_id
+  by_id: id => document.getElementById(id) ?? false,
+  // @field Node_listen
+  Node_listen: listen,
   // @field page
   page(hide, restore) {
     const r = resource([hide, restore], () => {
@@ -77,33 +73,21 @@ export const host = {
   // @field monotonic
   monotonic: () => performance.now(),
   // @field copy
-  copy(id, done) {
+  copy(node, done) {
     const r = resource([done]);
-    Promise.resolve().then(() => navigator.clipboard.writeText(el(id).textContent)).then(() => true, () => false).then(ok => {
+    Promise.resolve().then(() => navigator.clipboard.writeText(node.textContent)).then(() => true, () => false).then(ok => {
       const callback = r.callbacks[0];
       r.release();
       callback?.(ok);
     });
     return r;
   },
-  // @field has
-  has: id => !!el(id),
-  // @field value
-  value: id => el(id).value,
-  // @field checked
-  checked: id => el(id).checked,
-  // @field setChecked
-  setChecked: (id, value) => { el(id).checked = value; },
-  // @field isDisabled
-  isDisabled: id => el(id).disabled,
-  // @field disabled
-  disabled: (id, value) => { if (el(id)) el(id).disabled = value; },
   // @field valid
-  valid: id => el(id).reportValidity(),
+  valid: node => node.reportValidity(),
   // @field action
-  action: id => el(id).form.action,
+  action: node => node.form?.action ?? "",
   // @field file
-  file: id => el(id).files[0] ?? false,
+  file: node => node.files?.[0] ?? false,
   // @field fileName
   fileName: file => file?.name ?? "",
   // @field fileSize
@@ -149,37 +133,4 @@ export const host = {
     return r;
   },
   // @end
-};
-
-// @legacy
-export function channel(name) {
-  return {
-    availability(callback) { return listen(document, name, e => callback(e.detail)); },
-    setAvailability(detail) { document.dispatchEvent(new CustomEvent(name, {detail})); },
-  };
-}
-
-export const transfer = {
-  language: () => document.documentElement.lang,
-  text: (id, value) => { el(id).textContent = value; },
-  progress(id, percent) {
-    const bar = el(id);
-    bar.hidden = percent < 0;
-    if (percent >= 0) bar.value = percent / 100;
-  },
-  status(selector, state, text) {
-    const node = document.querySelector(selector);
-    node.dataset.state = state;
-    node.textContent = text;
-  },
-  removeForm(id) { el(id)?.form.remove(); },
-  activate(id) {
-    const template = el(id);
-    if (template) template.replaceWith(template.content);
-  },
-  revealLink(selector) {
-    const sibling = document.querySelector(selector);
-    sibling.hidden = false;
-    return sibling.href;
-  },
 };
