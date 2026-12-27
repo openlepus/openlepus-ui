@@ -29,33 +29,48 @@ async fn main {
     head=[],
     body=console,
   )
-  @build.emit(
-    dest + "/history",
-    root=".",
-    wasm=binary("history"),
-    lang="ar",
-    dir="rtl",
-    head=[],
-    body=[
-      Element(
-        Svg,
-        [Id("graph"), ViewBox("0 0 100 100"), Width("100"), Height("100")],
-        [Element(Circle, [Cx(0), Cy(50), R(4)], [])],
-      ),
-      Element(
-        Div,
-        [
-          Id("selected"),
-          Inline([
-            Position(Relative),
-            Left(Calc(AttrNumber("data-x", 0) * Percent(1))),
-          ]),
-        ],
-        [],
-      ),
-      Void(Input, [Id("range")]),
-      Element(Button, [Id("query")], [Text("Query")]),
-      Element(Button, [Id("dispose")], [Text("Dispose")]),
-    ],
-  )
+  for variant in ["history", "inline", "changed"] {
+    @build.emit(
+      dest + "/" + variant,
+      inline_limit=if variant == "inline" { 4096 } else { 0 },
+      root=".",
+      wasm=binary("history"),
+      lang="ar",
+      dir="rtl",
+      head=[],
+      body=[
+        Element(
+          Svg,
+          [Id("graph"), ViewBox("0 0 100 100"), Width("100"), Height("100")],
+          [Element(Circle, [Cx(0), Cy(50), R(4)], [])],
+        ),
+        Element(
+          Div,
+          [
+            Id("selected"),
+            Inline([
+              Position(Relative),
+              Left(
+                Calc(
+                  AttrNumber(
+                    "data-x",
+                    if variant == "changed" {
+                      1.0
+                    } else {
+                      0.0
+                    },
+                  ) *
+                  Percent(1),
+                ),
+              ),
+            ]),
+          ],
+          [],
+        ),
+        Void(Input, [Id("range")]),
+        Element(Button, [Id("query")], [Text("Query")]),
+        Element(Button, [Id("dispose")], [Text("Dispose")]),
+      ],
+    )
+  }
 }

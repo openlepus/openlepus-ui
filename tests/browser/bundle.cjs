@@ -1,10 +1,53 @@
 const {chromium} = require("playwright-core")
 const fs = require("node:fs"), assert = require("node:assert/strict")
 const dir = process.argv[2]
+// Use a loopback-only static server. Interception would disable Chrome caching.
+async function cacheTest(browser) {
+  const versions = ["history","changed","inline"]
+  const entries = new Map()
+  for(const version of versions) {
+    for(const name of fs.readdirSync(dir+"/"+version)){
+      entries.set("/"+version+"/"+name,fs.readFileSync(dir+"/"+version+"/"+name))
+    }
+  }
+  const asset=(version,ext)=>fs.readdirSync(dir+"/"+version).find(f=>f.endsWith(ext))
+  for(const ext of [".wasm",".js"])assert.equal(asset("history",ext),asset("changed",ext))
+  assert.notEqual(asset("history",".css"),asset("changed",".css"))
+  assert.equal(asset("history",".wasm"),asset("inline",".wasm"))
+  const sent=[]
+  const server=require("node:http").createServer((req,res)=>{
+    const bytes=entries.get(req.url)
+    if(!bytes){res.writeHead(204);res.end();return}
+    const ext=req.url.split(".").pop()
+    sent.push(bytes.length)
+    res.writeHead(200,{"Content-Type":types[ext],"Cache-Control":ext==="html"?"no-store":"public,max-age=600,immutable"})
+    res.end(bytes)
+  })
+  await new Promise((resolve,reject)=>server.once("error",reject).listen(0,"127.0.0.1",resolve))
+  try {
+    for(const version of versions) {
+      const page=await browser.newPage()
+      page.setDefaultTimeout(5000)
+      const url="http://127.0.0.1:"+server.address().port+"/"+version+"/index.html"
+      for(const cold of [true,false]){
+        sent.length=0
+        await page.goto(url)
+        await page.waitForFunction(()=>document.getElementById("selected").textContent==="ready")
+        const left=await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector("#selected")).left))
+        assert.equal(left>0,version==="changed")
+        assert.equal(sent.length,cold?(version==="inline"?2:4):1)
+        console.log(version,cold?"cold":"warm",sent.length,sent.reduce((a,b)=>a+b,0))
+        await page.goto("about:blank")
+      }
+      await page.close()
+    }
+  }finally{server.close()}
+}
 const types = {html:"text/html", css:"text/css", js:"text/javascript", wasm:"application/wasm"}
 async function run() {
   const browser = await chromium.launch(process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:"chrome"})
   try {
+    await cacheTest(browser)
     for(const app of ["console","history"]) {
       const page = await browser.newPage()
       const errors = [], requests = []

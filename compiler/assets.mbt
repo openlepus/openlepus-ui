@@ -95,13 +95,14 @@ pub async fn emit(
   colors~ : Array[(String, @css.ColorVar)] = [],
   lang~ : String = "en",
   dir~ : String = "ltr",
+  inline_limit~ : Int32 = 0,
   root~ : String = ".mooncakes/openlepus/ui",
 ) -> Unit {
   let imports = Map([])
   let assets : Map[String, Bytes] = Map([])
   let names : Array[String] = []
   let styles : @html.Styles = { entries: [], optimize: true, }
-  let meta : Array[@html.Node[String]] = [Void(Meta, [Charset("utf-8")])]
+  let meta : Array[@html.Node[String]] = []
   for (name, bytes) in [("main", wasm), ..children] {
     guard !name.is_empty() && !names.contains(name) else {
       fail("Invalid Wasm entry " + name)
@@ -112,34 +113,46 @@ pub async fn emit(
     assets[path] = output
     meta.push(Void(Meta, [Name("ui-wasm-" + name), Content(path)]))
   }
-  let js = @utf8.encode(script(root, imports))
-  let js_path = fingerprint(js) + ".js"
-  assets[js_path] = js
+  let code = script(root, imports)
+  let js = @utf8.encode(code)
   let header = head.map(n => n.lower(styles))
   let content = body.map(n => n.lower(styles))
-  let css = @utf8.encode(
-    styles.compile([..sheet, ..styles.includes()], colors~),
-  )
-  if !css.is_empty() {
-    let path = fingerprint(css) + ".css"
-    assets[path] = css
-    meta.push(Void(Link, [Rel("stylesheet"), Href(path)]))
+  let rules = styles.compile([..sheet, ..styles.includes()], colors~)
+  let css = @utf8.encode(rules)
+  let page = if inline_limit > 0 && js.length() + css.length() <= inline_limit {
+    @html.document(
+      head=[..meta, ..header],
+      body=content,
+      css=rules,
+      script=code,
+      lang~,
+      dir~,
+    )
+  } else {
+    let js_path = fingerprint(js) + ".js"
+    assets[js_path] = js
+    if !css.is_empty() {
+      let path = fingerprint(css) + ".css"
+      assets[path] = css
+      meta.push(Void(Link, [Rel("stylesheet"), Href(path)]))
+    }
+    "<!doctype html>" +
+    @html.render([
+      Element(Html, [Lang(lang), Dir(dir)], [
+        Element(Head, [], [Void(Meta, [Charset("utf-8")]), ..meta, ..header]),
+        Element(
+          Body,
+          [],
+          [..content, Element(Script, [Type("module"), Src(js_path)], [])],
+        ),
+      ]),
+    ])
   }
-  let page = @html.render([
-    Element(Html, [Lang(lang), Dir(dir)], [
-      Element(Head, [], [..meta, ..header]),
-      Element(
-        Body,
-        [],
-        [..content, Element(Script, [Type("module"), Src(js_path)], [])],
-      ),
-    ]),
-  ])
   @fs.mkdir(directory, recursive=true, allow_existing=true)
   for path, bytes in assets {
     @fs.write_binary(directory + "/" + path, bytes)
   }
-  @fs.write_text(directory + "/index.html", "<!doctype html>" + page)
+  @fs.write_text(directory + "/index.html", page)
 }
 
 ///|

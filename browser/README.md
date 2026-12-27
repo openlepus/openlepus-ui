@@ -35,6 +35,11 @@ import pairs across the entry group. The compiler retains shared helpers
 and startup code. Unresolved imports fail the build. Authoring code never
 supplies JS. There is no runtime stylesheet compiler.
 
+By default CSS and JS are external. Set `inline_limit=4096` only for a
+single-use page whose content policy permits inline modules and styles.
+The compiler embeds the pair only if their combined final UTF-8 byte count
+fits the limit. Wasm stays external. Unsafe end tags fail the build.
+
 Stage in a clean output directory. Serve Wasm as `application/wasm` and JS
 as a module. Use revalidation for index.html and immutable caching for
 content-named assets. Publish the index last and retain old assets for
