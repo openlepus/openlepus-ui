@@ -64,7 +64,11 @@ pub async fn styles(
       if line.has_prefix("pub let ") && line.has_suffix(" : @css.ColorVar") {
         variables.push(line[8:].split(" ").collect()[0].to_owned())
       }
-      if line.has_prefix("pub let ") && line.has_suffix(" : Array[@css.Rule]") {
+      if line.has_prefix("pub let ") &&
+        (
+          line.has_suffix(" : Array[@css.StyleItem]") ||
+          line.has_suffix(" : Array[@css.Rule]")
+        ) {
         names.push(line[8:].split(" ").collect()[0].to_owned())
       }
     }

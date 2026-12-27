@@ -4,8 +4,8 @@
 pub(all) enum Node[I] {
   Text(String)
   Sheet(@css.Stylesheet)
-  Element(Tag, Array[Attr[I]], Array[Node[I]])
-  Void(VoidTag, Array[Attr[I]])
+  Element(Tag, Array[Attribute[I]], Array[Node[I]])
+  Void(VoidTag, Array[Attribute[I]])
 }
 
 ///|
@@ -139,7 +139,7 @@ fn VoidTag::name(self : VoidTag) -> String {
 }
 
 ///|
-pub(all) enum Attr[I] {
+pub(all) enum Attribute[I] {
   Inputmode(String)
   Maxlength(String)
   Placeholder(String)
@@ -217,8 +217,8 @@ fn escape_html(out : StringBuilder, value : String) -> Unit {
 }
 
 ///|
-fn[I] Attr::write(
-  self : Attr[I],
+fn[I] Attribute::write(
+  self : Attribute[I],
   out : StringBuilder,
   identify : (I) -> String,
 ) -> Unit {
@@ -303,7 +303,7 @@ fn[I] Attr::write(
 ///|
 // Only presentation attributes can be localized. URLs, input values and
 // capability selection are never supplied by a language switch.
-fn[I] Attr::localized(self : Attr[I]) -> (String, String)? {
+fn[I] Attribute::localized(self : Attribute[I]) -> (String, String)? {
   match self {
     AriaLabel(v) => Some(("aria-label", v))
     AriaValuetext(v) => Some(("aria-valuetext", v))
@@ -411,13 +411,13 @@ pub fn[I] Node::write(
 ///|
 /// A build owns the class namespace. Reuse style objects by identity so
 /// selector references survive lowering. CSS merges adjacent equal bodies.
-pub(all) struct Styles {
+pub(all) struct StyleRegistry {
   optimize : Bool
   entries : Array[(String, String, @css.Style)]
 }
 
 ///|
-fn Styles::intern(self : Styles, style : @css.Style) -> String {
+fn StyleRegistry::intern(self : StyleRegistry, style : @css.Style) -> String {
   for entry in self.entries {
     if physical_equal(entry.2, style) {
       return entry.1
@@ -430,7 +430,10 @@ fn Styles::intern(self : Styles, style : @css.Style) -> String {
 }
 
 ///|
-fn[I] Styles::resolve(self : Styles, attrs : Array[Attr[I]]) -> Array[Attr[I]] {
+fn[I] StyleRegistry::resolve(
+  self : StyleRegistry,
+  attrs : Array[Attribute[I]],
+) -> Array[Attribute[I]] {
   guard attrs.any(a => a is Inline(_)) else { return attrs }
   let position = attrs
     .iter()
@@ -458,7 +461,7 @@ fn[I] Styles::resolve(self : Styles, attrs : Array[Attr[I]]) -> Array[Attr[I]] {
 }
 
 ///|
-pub fn[I] Node::lower(self : Node[I], styles : Styles) -> Node[I] {
+pub fn[I] Node::lower(self : Node[I], styles : StyleRegistry) -> Node[I] {
   match self {
     Text(_) | Sheet(_) => self
     Void(tag, attrs) => Void(tag, styles.resolve(attrs))
@@ -511,13 +514,13 @@ pub fn document(
 }
 
 ///|
-pub fn Styles::includes(self : Styles) -> @css.Stylesheet {
+pub fn StyleRegistry::includes(self : StyleRegistry) -> @css.Stylesheet {
   self.entries.map(entry => @css.SheetRule::Include(entry.2))
 }
 
 ///|
-pub fn Styles::compile(
-  self : Styles,
+pub fn StyleRegistry::compile(
+  self : StyleRegistry,
   sheet : @css.Stylesheet,
   colors~ : Array[(String, @css.ColorVar)] = [],
   data_theme~ : Bool = true,

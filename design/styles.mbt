@@ -104,7 +104,7 @@ pub let metric : @css.Style = [
 ]
 
 ///|
-pub fn columns(min_width : Int32) -> @css.Rule {
+pub fn columns(min_width : Int32) -> @css.StyleItem {
   GridTemplateColumns([
     AutoFit([MinMax(Min([Percent(100), Px(min_width)]), Fr(1))]),
   ])

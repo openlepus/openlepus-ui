@@ -29374,7 +29374,7 @@ fn Property::key(self : Property) -> String {
 
 ///|
 fn serialize_0(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -29734,7 +29734,7 @@ fn serialize_0(
 
 ///|
 fn serialize_96(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -30072,7 +30072,7 @@ fn serialize_96(
 
 ///|
 fn serialize_192(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -30279,7 +30279,7 @@ fn serialize_192(
 
 ///|
 fn serialize_288(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -30437,7 +30437,7 @@ fn serialize_288(
 
 ///|
 fn serialize_384(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -30629,7 +30629,7 @@ fn serialize_384(
 
 ///|
 fn serialize_480(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -30786,7 +30786,7 @@ fn serialize_480(
 
 ///|
 fn serialize_576(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -30944,7 +30944,7 @@ fn serialize_576(
 
 ///|
 fn serialize_672(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -31179,7 +31179,7 @@ fn serialize_672(
 
 ///|
 fn serialize_768(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {
@@ -31301,7 +31301,7 @@ fn serialize_768(
 
 ///|
 fn serialize_864(
-  rule : Rule,
+  rule : StyleItem,
   ctx : Context,
   path : String,
 ) -> String raise Invalid {

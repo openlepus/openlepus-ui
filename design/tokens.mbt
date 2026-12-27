@@ -128,10 +128,10 @@ pub const TOUCH = 44
 pub const GAP = 8
 
 ///|
-pub let control_height : @css.Rule = MinHeight(Px(TOUCH))
+pub let control_height : @css.StyleItem = MinHeight(Px(TOUCH))
 
 ///|
-pub let field_gap : @css.Rule = Gap([Px(GAP)])
+pub let field_gap : @css.StyleItem = Gap([Px(GAP)])
 
 ///|
 pub let touch_square : @css.Style = [Width(Px(TOUCH)), Height(Px(TOUCH))]
@@ -158,13 +158,13 @@ pub let separator : @css.Style = [
 ]
 
 ///|
-pub let control_radius : @css.Rule = BorderRadius([Px(6)])
+pub let control_radius : @css.StyleItem = BorderRadius([Px(6)])
 
 ///|
-pub let subtle_border : @css.Rule = Border([Px(1), Solid, Var(c_border)])
+pub let subtle_border : @css.StyleItem = Border([Px(1), Solid, Var(c_border)])
 
 ///|
-pub let caption : @css.Rule = FontSize(Px(13))
+pub let caption : @css.StyleItem = FontSize(Px(13))
 
 ///|
 pub let card : @css.Style = [MinWidth(Px(0)), Padding([Px(20), Px(0)])]
@@ -181,4 +181,16 @@ pub let split_row : @css.Style = [
   ..centered_row,
   JustifyContent(SpaceBetween),
   field_gap,
+]
+
+///|
+/// A distinct identity lets contextual selectors target actions alone.
+pub let actions : @css.Style = [..centered_row]
+
+///|
+pub let editor_panel : @css.Style = [
+  Display(Grid),
+  Gap([Px(12)]),
+  Padding([Px(10), Px(0)]),
+  MinWidth(Px(0)),
 ]

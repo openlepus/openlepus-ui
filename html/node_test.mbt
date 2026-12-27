@@ -38,7 +38,7 @@ test "local styles survive repeated trees, template lowering and ordered placeme
     [Element(Template, [], [Element(Span, [Inline(other)], [])])],
   )
   for optimize in [true, false] {
-    let styles : @html.Styles = { optimize, entries: [], }
+    let styles : @html.StyleRegistry = { optimize, entries: [], }
     let first = @html.render([tree.lower(styles)])
     let second = @html.render([tree.lower(styles)])
     assert_eq(first, second)
@@ -63,7 +63,7 @@ test "local styles survive repeated trees, template lowering and ordered placeme
 test "shared and component classes retain independent placement" {
   let shared : @css.Style = [Display(Grid)]
   let component : @css.Style = [Display(Flex)]
-  let styles : @html.Styles = { optimize: true, entries: [], }
+  let styles : @html.StyleRegistry = { optimize: true, entries: [], }
   let tree : @html.Node[String] = Element(
     Div,
     [Inline(component), Inline(shared), Inline(component)],

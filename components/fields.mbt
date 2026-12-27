@@ -5,7 +5,7 @@ pub(all) struct Field[K, S, V] {
   id : K
   select : (S) -> V
   tag : @html.Tag
-  attrs : Array[@html.Attr[K]]
+  attrs : Array[@html.Attribute[K]]
 }
 
 ///|
@@ -13,7 +13,7 @@ pub fn[K, S, V] field(
   id : K,
   select : (S) -> V,
   tag~ : @html.Tag = Span,
-  attrs~ : Array[@html.Attr[K]] = [],
+  attrs~ : Array[@html.Attribute[K]] = [],
 ) -> Field[K, S, V] {
   { id, select, tag, attrs, }
 }
@@ -24,7 +24,7 @@ pub fn[K, S, V] Field::node(
   self : Field[K, S, V],
   placeholder? : String,
 ) -> @html.Node[K] {
-  let attrs : Array[@html.Attr[K]] = [Id(self.id)]
+  let attrs : Array[@html.Attribute[K]] = [Id(self.id)]
   for attr in self.attrs {
     if !(attr is Id(_)) {
       attrs.push(attr)

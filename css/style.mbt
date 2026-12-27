@@ -22,15 +22,15 @@ pub(all) enum DisplayValue {
 }
 
 ///|
-pub(all) enum Rule {
+pub(all) enum StyleItem {
   Display(DisplayValue)
   Padding(Array[PaddingValue])
   PaddingLeft(PaddingValue)
-  Hover(Array[Rule])
-  Focus(Array[Rule])
+  Hover(Array[StyleItem])
+  Focus(Array[StyleItem])
   Child(&SelectorTarget, Style)
   Parent(&SelectorTarget, Style)
-  Media(Query, Array[Rule])
+  Media(Query, Array[StyleItem])
   Width(Dimension)
   Margin(Array[Dimension])
   Gap(Array[PaddingValue])
@@ -976,11 +976,11 @@ pub(all) enum Rule {
 }
 
 ///|
-pub type Style = Array[Rule]
+pub type Style = Array[StyleItem]
 
 ///|
 /// Preserve declaration order, including shorthand and longhand overrides.
-pub fn style(rules : Array[Rule]) -> Style {
+pub fn style(rules : Array[StyleItem]) -> Style {
   rules.copy()
 }
 
@@ -1020,7 +1020,7 @@ fn render(
   out : StringBuilder,
   owner : String,
   selectors : Array[String],
-  rules : Array[Rule],
+  rules : Array[StyleItem],
 ) -> Unit raise Invalid {
   let mut opened = false
   for i, rule in rules {

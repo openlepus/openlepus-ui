@@ -10,9 +10,9 @@ pub let delay : @css.Variable
 
 pub let offset : @css.Variable
 
-pub let panel : Array[@css.Rule]
+pub let panel : Array[@css.StyleItem]
 
-pub let pin : Array[@css.Rule]
+pub let pin : Array[@css.StyleItem]
 
 pub let sheet : Array[@css.SheetRule]
 

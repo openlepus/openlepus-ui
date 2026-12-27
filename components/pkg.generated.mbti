@@ -2,16 +2,39 @@
 package "openlepus/ui/components"
 
 import {
+  "openlepus/ui/css",
   "openlepus/ui/html",
   "openlepus/ui/i18n",
 }
 
 // Values
+pub fn[I] actions(Array[View[I]]) -> View[I]
+
 pub fn[K, S, V : Eq] bindings(Array[Field[K, S, V]], (K, V) -> Unit) -> (S?) -> Unit
+
+pub fn[I] button(I, String, disabled? : Bool) -> View[I]
+
+pub fn[I] card(Array[View[I]], style? : Array[@css.StyleItem]) -> View[I]
+
+pub fn[I] checkbox(I, String) -> View[I]
+
+pub fn[I] confirmation(I, Prompt[I], confirm~ : (I, String), cancel~ : (I, String)) -> View[I]
 
 pub fn[I, M] editor(I, I, Array[(M, (Int32) -> I)], remove~ : (M, (Int32) -> I), add~ : (M, I)) -> Editor[I, M]
 
-pub fn[K, S, V] field(K, (S) -> V, tag? : @html.Tag, attrs? : Array[@html.Attr[K]]) -> Field[K, S, V]
+pub fn[I] editor_panel(I, Array[View[I]], labelled_by? : I) -> View[I]
+
+pub fn[I] feedback(I, inline? : Bool) -> View[I]
+
+pub fn[K, S, V] field(K, (S) -> V, tag? : @html.Tag, attrs? : Array[@html.Attribute[K]]) -> Field[K, S, V]
+
+pub fn[I] form_grid(Array[View[I]]) -> View[I]
+
+pub fn[I] from_node(@html.Node[I]) -> View[I]
+
+pub fn[I] group(Array[View[I]]) -> View[I]
+
+pub fn[I] hint(String) -> View[I]
 
 pub fn[K, S : Eq, V : Eq] observe(Array[Field[K, S, V]], () -> S?, (K, V) -> Unit, fallback? : S) -> () -> Unit
 
@@ -19,7 +42,19 @@ pub fn page(@i18n.Locale, @html.Usage, (@html.Usage) -> String) -> String
 
 pub fn panel(String, String, String, Array[Item], usage? : @html.Usage, compact? : Bool) -> String
 
+pub fn[I] progress(I, String) -> View[I]
+
+pub fn[I] reading(I, placeholder? : String) -> View[I]
+
+pub fn[I, S, V] readings(I, Array[Field[I, S, V]], state? : String) -> View[I]
+
 pub fn[T] rows(Int32, trim~ : (Int32) -> Unit, read~ : (Int32) -> T, write~ : (Int32, T) -> Unit) -> Rows[T]
+
+pub fn[I] settings_panel(Array[View[I]]) -> View[I]
+
+pub fn[I] split_row(Array[View[I]]) -> View[I]
+
+pub fn[I] text_input(I, String, password? : Bool, ltr? : Bool) -> View[I]
 
 // Errors
 
@@ -32,21 +67,29 @@ pub struct Editor[I, M] {
   add : (M, I)
 }
 pub fn[I, M] Editor::labels(Self[I, M], Int32, (I, M) -> Unit) -> Unit
-pub fn[I, M] Editor::nodes(Self[I, M], (M) -> String, group? : Array[@html.Attr[I]], input? : Array[@html.Attr[I]]) -> Array[@html.Node[I]]
+pub fn[I, M] Editor::nodes(Self[I, M], (M) -> String, group? : Array[@html.Attribute[I]], input? : Array[@html.Attribute[I]]) -> Array[@html.Node[I]]
+pub fn[I, M] Editor::section(Self[I, M], (M) -> String, title~ : M, hint~ : (I, M), state? : String, id~ : I, ltr? : Bool) -> View[I]
 
 pub(all) struct Field[K, S, V] {
   id : K
   select : (S) -> V
   tag : @html.Tag
-  attrs : Array[@html.Attr[K]]
+  attrs : Array[@html.Attribute[K]]
 }
 pub fn[K, S, V] Field::node(Self[K, S, V], placeholder? : String) -> @html.Node[K]
+pub fn[I, S, V] Field::view(Self[I, S, V], placeholder? : String) -> View[I]
 
 pub(all) enum Item {
   Status(String)
   Metric(String, String)
   Input(String, String)
   Button(String)
+}
+
+pub(all) enum Prompt[I] {
+  Message(String)
+  Live(I)
+  TextEntry(I, String)
 }
 
 type Rows[T]
@@ -56,6 +99,9 @@ pub fn[T] Rows::full(Self[T]) -> Bool
 pub fn[T] Rows::length(Self[T]) -> Int32
 pub fn[T] Rows::load(Self[T], Array[T], create~ : (Int32) -> Unit) -> Unit
 pub fn[T] Rows::remove(Self[T], Int32) -> Bool
+
+type View[I]
+pub fn[I] View::to_node(Self[I]) -> @html.Node[I]
 
 // Type aliases
 

@@ -8,9 +8,9 @@ import {
 // Values
 pub let accent : @css.ColorVar
 
-pub let address : Array[@css.Rule]
+pub let address : Array[@css.StyleItem]
 
-pub let card : Array[@css.Rule]
+pub let card : Array[@css.StyleItem]
 
 pub let surface : @css.ColorVar
 

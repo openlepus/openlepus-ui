@@ -11,6 +11,8 @@ pub const GAP : Int32 = 8
 
 pub const TOUCH : Int32 = 44
 
+pub let actions : Array[@css.StyleItem]
+
 pub let c_accent : @css.ColorVar
 
 pub let c_border : @css.ColorVar
@@ -45,47 +47,49 @@ pub let c_track : @css.ColorVar
 
 pub let c_warn : @css.ColorVar
 
-pub let caption : @css.Rule
+pub let caption : @css.StyleItem
 
-pub let card : Array[@css.Rule]
+pub let card : Array[@css.StyleItem]
 
-pub let centered_row : Array[@css.Rule]
+pub let centered_row : Array[@css.StyleItem]
 
 pub let colors : Array[(String, @css.ColorVar)]
 
-pub fn columns(Int32) -> @css.Rule
+pub fn columns(Int32) -> @css.StyleItem
 
-pub let control_height : @css.Rule
+pub let control_height : @css.StyleItem
 
-pub let control_radius : @css.Rule
+pub let control_radius : @css.StyleItem
 
-pub let field_gap : @css.Rule
+pub let editor_panel : Array[@css.StyleItem]
 
-pub let form_grid : Array[@css.Rule]
+pub let field_gap : @css.StyleItem
 
-pub let icon_control : Array[@css.Rule]
+pub let form_grid : Array[@css.StyleItem]
 
-pub let metric : Array[@css.Rule]
+pub let icon_control : Array[@css.StyleItem]
 
-pub let muted_caption : Array[@css.Rule]
+pub let metric : Array[@css.StyleItem]
 
-pub let scope_hint : Array[@css.Rule]
+pub let muted_caption : Array[@css.StyleItem]
 
-pub let separator : Array[@css.Rule]
+pub let scope_hint : Array[@css.StyleItem]
 
-pub let settings_panel : Array[@css.Rule]
+pub let separator : Array[@css.StyleItem]
 
-pub let split_row : Array[@css.Rule]
+pub let settings_panel : Array[@css.StyleItem]
 
-pub fn spread(Int32) -> Array[@css.Rule]
+pub let split_row : Array[@css.StyleItem]
 
-pub fn stack(Int32) -> Array[@css.Rule]
+pub fn spread(Int32) -> Array[@css.StyleItem]
+
+pub fn stack(Int32) -> Array[@css.StyleItem]
 
 pub fn stylesheet(@html.Usage, optimize? : Bool) -> String raise
 
-pub let subtle_border : @css.Rule
+pub let subtle_border : @css.StyleItem
 
-pub let touch_square : Array[@css.Rule]
+pub let touch_square : Array[@css.StyleItem]
 
 // Errors
 

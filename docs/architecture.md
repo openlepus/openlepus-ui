@@ -12,12 +12,37 @@ One MoonBit module shares version resolution. Only imports reachable from a targ
 | html | Nodes, identifier resolution, escaping, inline style lowering and serialization |
 | design | Palette, spacing, typography, density and reusable rules |
 | i18n | Locale negotiation, direction and typed presentation |
-| components | Field selection, draft rows and static panel helpers |
+| components | Opaque views, static controls, field selection and draft rows |
 | compiler | Native and LLVM build functions, class references, palettes, linked Wasm imports and asset delivery |
 | browser | Wasm-GC handles for DOM, requests, storage, files, events and disposal |
 | reactive | Watchers, query ownership and receipt correlation using signals |
 
-The components package still includes string-returning static panel helpers. They bypass the page AST and cannot participate in whole-tree optimization. Use typed nodes for new pages. There is no charts package or general virtual DOM. Product code owns protocol validation, retries, authorization, operation state, page layout and chart semantics.
+## Component and syntax boundaries
+
+Page functions compose [`View[I]`](../components/controls.mbt) values. The identifier type `I` belongs to the caller. For example, with `components` imported as `@view`, a confirmation can use localized strings and the same identifiers as its event handlers.
+
+```mbt
+fn review(prompt : String, accept : String, cancel : String) -> @view.View[String] {
+  @view.confirmation(
+    "review",
+    Message(prompt),
+    confirm=("apply", accept),
+    cancel=("cancel", cancel),
+  )
+}
+```
+
+A view wraps one static node. Component functions build the tree once during page generation. Use `from_node` for a custom element and `to_node` at the document boundary. The application owns request state, authorization, focus policy and live subscriptions. Static field construction never needs a device sample.
+
+| Layer | Representation | Responsibility |
+| --- | --- | --- |
+| Component | `View[I]` | Combine layout and controls without exposing their child structure |
+| [HTML syntax](../html/node.mbt) | `Node[I]`, `Tag`, `VoidTag`, `Attribute[I]` | Represent text, sheets and ordinary or void elements with typed identifiers |
+| [Style block](../css/style.mbt) | `Style` containing ordered `StyleItem` values | Preserve declarations and nested selectors or queries in source order |
+| [Stylesheet](../css/sheet.mbt) | `Stylesheet` containing ordered `SheetRule` values | Place selector groups, media rules and included styles |
+| Build | `StyleRegistry` | Resolve style identities across pages, lower inline styles and emit shared CSS |
+
+The older string-returning panel helpers bypass this path. Use views for new controls. There is no runtime reconciliation tree.
 
 ## Static delivery
 

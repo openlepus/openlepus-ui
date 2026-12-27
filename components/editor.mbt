@@ -22,8 +22,8 @@ pub fn[I, M] editor(
 pub fn[I, M] Editor::nodes(
   self : Editor[I, M],
   text : (M) -> String,
-  group~ : Array[@html.Attr[I]] = [],
-  input~ : Array[@html.Attr[I]] = [],
+  group~ : Array[@html.Attribute[I]] = [],
+  input~ : Array[@html.Attribute[I]] = [],
 ) -> Array[@html.Node[I]] {
   [
     Element(Ul, [Id(self.list)], []),
@@ -58,4 +58,36 @@ pub fn[I, M] Editor::labels(
     write(id(index), key)
   }
   write((self.remove.1)(index), self.remove.0)
+}
+
+///|
+/// A titled row editor with a persistent hint and one inert row template.
+pub fn[I, M] Editor::section(
+  self : Editor[I, M],
+  text : (M) -> String,
+  title~ : M,
+  hint~ : (I, M),
+  state? : String,
+  id~ : I,
+  ltr~ : Bool = false,
+) -> View[I] {
+  let attrs : Array[@html.Attribute[I]] = [Id(id)]
+  if state is Some(value) {
+    attrs.push(DataState(value))
+  }
+  from_node(
+    Element(
+      Div,
+      attrs,
+      [
+        Element(Strong, [], [Text(text(title))]),
+        Element(Span, [Id(hint.0)], [Text(text(hint.1))]),
+        ..self.nodes(
+          text,
+          group=[Inline(@design.form_grid)],
+          input=if ltr { [Dir("ltr")] } else { [] },
+        ),
+      ],
+    ),
+  )
 }

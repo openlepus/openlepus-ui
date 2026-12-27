@@ -10,7 +10,7 @@ pub impl SelectorTarget for Element with fn selector_target(self) {
 }
 
 ///|
-pub impl SelectorTarget for Array[Rule] with fn selector_target(self) {
+pub impl SelectorTarget for Array[StyleItem] with fn selector_target(self) {
   Class(self)
 }
 

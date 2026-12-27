@@ -15,7 +15,7 @@ pub fn render(Array[Node[String]]) -> String
 // Errors
 
 // Types and methods
-pub(all) enum Attr[I] {
+pub(all) enum Attribute[I] {
   Inputmode(String)
   Maxlength(String)
   Placeholder(String)
@@ -23,7 +23,7 @@ pub(all) enum Attr[I] {
   DataPort(String)
   Id(I)
   Class(String)
-  Inline(Array[@css.Rule])
+  Inline(Array[@css.StyleItem])
   Lang(String)
   Dir(String)
   Charset(String)
@@ -90,10 +90,10 @@ pub(all) enum Attr[I] {
 pub(all) enum Node[I] {
   Text(String)
   Sheet(Array[@css.SheetRule])
-  Element(Tag, Array[Attr[I]], Array[Node[I]])
-  Void(VoidTag, Array[Attr[I]])
+  Element(Tag, Array[Attribute[I]], Array[Node[I]])
+  Void(VoidTag, Array[Attribute[I]])
 }
-pub fn[I] Node::lower(Self[I], Styles) -> Self[I]
+pub fn[I] Node::lower(Self[I], StyleRegistry) -> Self[I]
 pub fn[I] Node::to_html(Self[I], Self[I], identify~ : (I) -> String) -> String
 pub fn[I] Node::write(Self[I], StringBuilder, identify~ : (I) -> String, colors? : Array[(String, @css.ColorVar)], alternate? : Self[I]?) -> Unit
 
@@ -109,12 +109,12 @@ pub(all) enum Role {
   Button
 }
 
-pub(all) struct Styles {
+pub(all) struct StyleRegistry {
   optimize : Bool
-  entries : Array[(String, String, Array[@css.Rule])]
+  entries : Array[(String, String, Array[@css.StyleItem])]
 }
-pub fn Styles::compile(Self, Array[@css.SheetRule], colors? : Array[(String, @css.ColorVar)], data_theme? : Bool) -> String raise
-pub fn Styles::includes(Self) -> Array[@css.SheetRule]
+pub fn StyleRegistry::compile(Self, Array[@css.SheetRule], colors? : Array[(String, @css.ColorVar)], data_theme? : Bool) -> String raise
+pub fn StyleRegistry::includes(Self) -> Array[@css.SheetRule]
 
 pub(all) enum Tag {
   Html

@@ -20,7 +20,7 @@ for (const name of Object.keys(lexer.properties).sort()) {
 }
 const root = fs.readFileSync("css/style.mbt", "utf8");
 const manual = root
-  .split("pub(all) enum Rule {")[1]
+  .split("pub(all) enum StyleItem {")[1]
   .split("// BEGIN generated properties")[0];
 // Preserve hand-written APIs, including selector constructors.
 const existing = new Set([...manual.matchAll(/^  (\w+)\(/gm)].map((m) => m[1]));
@@ -635,7 +635,7 @@ if (process.argv[2] === "--families") {
     const names = arms.map(a => a.split("(")[0] + "(_)");
     const fn = "serialize_" + i;
     dispatch.push(names.join(" | ") + " => " + fn + "(rule,ctx,path)");
-    code.push("fn " + fn + "(rule : Rule, ctx : Context, path : String) -> String raise Invalid { match rule {\n" +
+    code.push("fn " + fn + "(rule : StyleItem, ctx : Context, path : String) -> String raise Invalid { match rule {\n" +
       arms.join("\n") + '\n_ => raise Invalid(path + ": invalid serializer dispatch")\n} }');
   }
   function block(source, label, lines) {

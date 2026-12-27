@@ -6,11 +6,11 @@ import {
 }
 
 // Values
-pub let caption : Array[@css.Rule]
+pub let caption : Array[@css.StyleItem]
 
-pub fn grid(Int32) -> Array[@css.Rule]
+pub fn grid(Int32) -> Array[@css.StyleItem]
 
-pub let hidden : Array[@css.Rule]
+pub let hidden : Array[@css.StyleItem]
 
 // Errors
 
