@@ -26,6 +26,8 @@ The components package still includes string-returning static panel helpers. The
 3. Serve the generated HTML with no-store on every entry URL. The default output uses separate content-named assets. Small single-use pages may opt into combined inline JS and CSS. The generated _headers file requires a supporting host. Embedded servers must apply their own HTTP policy.
 4. The client attaches listeners, updates affected fields and clones templates. It owns cancellation scopes. A page refresh starts from a fresh projection and never automatically resends a command.
 
+For fixed HTTP routes, serve `@build.runtime()` once and pass its local URL as `shared` to `@build.adapter` with the final main and child Wasm bytes. Omit `shared` for a self-contained module. Supply `ui-wasm-main` and `ui-wasm-<name>` meta elements with the corresponding URLs. The caller owns cache headers for these routes. Use `@build.optimize_wasm` before resolving imports.
+
 The source archive contains consumer libraries and private adapter inputs. Repository examples, fixtures, tests, tools and npm dependencies stay outside the package. Shell orchestrates maintainer tasks. Webref and browser tests use Node. Deployed pages do not run Node or the compiler.
 
 ## Reactive contracts

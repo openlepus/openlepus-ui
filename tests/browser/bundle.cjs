@@ -70,7 +70,8 @@ async function run() {
   const browser = await chromium.launch(process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:"chrome"})
   try {
     await cacheTest(browser)
-    for(const app of ["console","history"]) {
+    for(const variant of ["console","shared","history"]) {
+      const app=variant==="shared"?"console":variant
       const page = await browser.newPage()
       const errors = [], requests = []
       const files = fs.readdirSync(dir+"/"+app)
@@ -84,6 +85,9 @@ async function run() {
       await page.route("**/*",async route=>{
         const req = route.request(), url = new URL(req.url()), path=url.pathname
         requests.push(path)
+        if(path==="/echo")return route.fulfill({body:req.postDataBuffer()})
+        if(path==="/oversize")return route.fulfill({body:Buffer.alloc(2)})
+        if(variant==="shared"&&path.endsWith(".js"))return route.fulfill({contentType:types.js,body:fs.readFileSync(dir+(path==="/shared.js"?path:"/entry.js"))})
         if(path==="/events")return route.fulfill({contentType:"text/event-stream",body:"data: 网络\n\n"})
         if(path==="/apply")return route.fulfill({headers:{"x-id":"op-"},body:req.postData()})
         if(path==="/upload")return route.fulfill({body:"received "+req.postDataBuffer().length})
@@ -100,6 +104,7 @@ async function run() {
       const wait=(id,value)=>page.waitForFunction(([id,v])=>document.getElementById(id)?.textContent===v,[id,value])
       if(app==="console"){
         await wait("wan-flow","data: 网络\n\n")
+        assert.equal(requests.includes("/shared.js"),variant==="shared")
         assert.equal(requests.filter(p=>p.endsWith(".wasm")).length,1)
         await page.click("#add-reservation")
         await page.fill("#reservation-list input","draft")

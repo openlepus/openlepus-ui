@@ -29,6 +29,16 @@ async fn main {
     head=[],
     body=console,
   )
+  @fs.write_text(dest + "/shared.js", @build.runtime(root="."))
+  @fs.write_text(
+    dest + "/entry.js",
+    @build.adapter(
+      binary("console"),
+      children=[binary("child")],
+      root=".",
+      shared="/shared.js",
+    ),
+  )
   for variant in ["history", "inline", "changed"] {
     @build.emit(
       dest + "/" + variant,

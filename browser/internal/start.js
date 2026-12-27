@@ -1,6 +1,6 @@
 const adapters = {
   host, "moonbit:ffi": closureImports,
-  "ui.nodes": {}, "ui.platform": {}, "ui.http": {}, "ui.upload": {}, "ui.loader": {}
+  "ui.binary": {}, "ui.nodes": {}, "ui.platform": {}, "ui.http": {}, "ui.upload": {}, "ui.loader": {}
 };
 
 async function instantiate(name, signal) {
