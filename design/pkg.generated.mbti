@@ -103,6 +103,8 @@ pub let primary_button : Array[@css.StyleItem]
 
 pub let scope_hint : Array[@css.StyleItem]
 
+pub let separated_section : Array[@css.StyleItem]
+
 pub let separator : Array[@css.StyleItem]
 
 pub let settings_panel : Array[@css.StyleItem]
@@ -116,6 +118,8 @@ pub fn stack(Int32) -> Array[@css.StyleItem]
 pub fn stylesheet(@html.Usage, optimize? : Bool, sheet? : Array[@css.SheetRule]) -> String raise
 
 pub let subtle_border : @css.StyleItem
+
+pub fn summary_rules(@css.Selector, @css.Selector) -> Array[@css.SheetRule]
 
 pub fn surface(Int32) -> Array[@css.StyleItem]
 

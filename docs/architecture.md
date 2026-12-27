@@ -34,6 +34,8 @@ fn review(prompt : String, accept : String, cancel : String) -> @view.View[Strin
 }
 ```
 
+For localized actions, share a `ButtonProps[I, M]` or `ConfirmationProps[I, M]` value between the page and its event handlers. Call `.view(text)` to resolve message keys at page generation and use the same value’s `.id`, `.confirm.id` or `.cancel.id` when binding. Each independent instance needs distinct keys.
+
 `View[I]` is an alias for a static HTML node. Use component functions and array spread to compose siblings without wrapper elements. Custom elements can take the same children directly. The application owns request state, authorization, focus policy and live subscriptions. Static field construction never needs a device sample.
 
 For consumers of the previous component API, remove `from_node` and `to_node` calls and use `field.view()` in place of `field.node()`. Apply typography with `field.view(style=@design.metric)`. Keep `ltr=true` for identifiers whose reading direction is fixed. Feedback uses one status span and takes its layout from CSS. Pass `style` and `ltr` to editor rows instead of raw attribute arrays. Share a `FilePicker[I]` between rendering and event handlers, then pass localized strings to its `view` method. For other markup, build a custom node with the field's ID. The old `Item`, `panel` and `page` demo API has moved out of the library. See the [showcase](../examples/showcase/main.mbt) for document assembly. A browser mount can use `scope.observe(fields, read, write)` to dispose the subscription with its event handlers.

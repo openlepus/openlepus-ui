@@ -13,13 +13,13 @@ pub fn[I] actions(Array[@html.Node[I]]) -> @html.Node[I]
 
 pub fn[K, S, V : Eq] bindings(Array[Field[K, S, V]], (K, V) -> Unit) -> (S?) -> Unit
 
-pub fn[I] button(ButtonProps[I], disabled? : Bool) -> @html.Node[I]
+pub fn[I] button(ButtonProps[I, String], disabled? : Bool) -> @html.Node[I]
 
 pub fn[I] card(Array[@html.Node[I]], style? : Array[@css.StyleItem]) -> @html.Node[I]
 
 pub fn[I] checkbox(I, String) -> @html.Node[I]
 
-pub fn[I] confirmation(ConfirmationProps[I]) -> @html.Node[I]
+pub fn[I] confirmation(ConfirmationProps[I, String]) -> @html.Node[I]
 
 pub fn[I] data_table(I, status~ : I, ltr? : Bool) -> @html.Node[I]
 
@@ -70,17 +70,19 @@ pub fn[I] text_input(I, String, password? : Bool, ltr? : Bool) -> @html.Node[I]
 // Errors
 
 // Types and methods
-pub(all) struct ButtonProps[I] {
+pub(all) struct ButtonProps[I, M] {
   id : I
-  label : String
+  label : M
 }
+pub fn[I, M] ButtonProps::view(Self[I, M], (M) -> String, disabled? : Bool) -> @html.Node[I]
 
-pub(all) struct ConfirmationProps[I] {
+pub(all) struct ConfirmationProps[I, M] {
   id : I
-  prompt : Prompt[I]
-  confirm : ButtonProps[I]
-  cancel : ButtonProps[I]
+  prompt : Prompt[I, M]
+  confirm : ButtonProps[I, M]
+  cancel : ButtonProps[I, M]
 }
+pub fn[I, M] ConfirmationProps::view(Self[I, M], (M) -> String) -> @html.Node[I]
 
 pub struct Editor[I, M] {
   list : I
@@ -130,16 +132,17 @@ pub(all) enum IconAction[I] {
   Popover(I)
 }
 
-pub(all) enum Prompt[I] {
-  Message(String)
+pub(all) enum Prompt[I, M] {
+  Message(M)
   Live(I)
-  TextEntry(I, String)
+  TextEntry(I, M)
 }
 
 pub(all) struct ReadingsProps[I, S, V] {
   id : I
   fields : Array[Field[I, S, V]]
 }
+pub fn[I, S, V] ReadingsProps::view(Self[I, S, V], state? : String) -> @html.Node[I]
 
 type Rows[T]
 pub fn[T] Rows::add(Self[T], (Int32) -> Unit) -> Int32?

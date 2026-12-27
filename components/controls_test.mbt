@@ -44,7 +44,7 @@ test "confirmation keeps cancel enabled and separates dynamic and typed prompts"
       TextEntry("token", "Verify"),
     ] {
     let review : @components.Component[
-      @components.ConfirmationProps[String],
+      @components.ConfirmationProps[String, String],
       String,
     ] = @components.confirmation
     let view = review({
@@ -182,4 +182,39 @@ test "custom children and projected readings share one tree" {
     @html.render([Element(Div, [], [row])]),
     "<div><span><span>عنوان &amp; </span><span id=\"id\" dir=\"ltr\">&lt;</span><span id=\"status\"></span></span></div>",
   )
+}
+
+///|
+test "confirmation references survive locale changes and independent instances" {
+  fn dialog(prefix : String) -> @components.ConfirmationProps[String, Int32] {
+    {
+      id: prefix,
+      prompt: TextEntry(prefix + "-input", 0),
+      confirm: { id: prefix + "-ok", label: 1, },
+      cancel: { id: prefix + "-back", label: 2, },
+    }
+  }
+  let first = dialog("one")
+  let second = dialog("two")
+  for
+    labels in [
+      ["Enter", "Apply", "Cancel"],
+      ["输入", "应用", "取消"],
+      ["إدخال", "تطبيق", "إلغاء"],
+    ] {
+    let text = key => labels[key]
+    let page : @html.Node[String] = Element(Div, [], [
+      first.view(text),
+      second.view(text),
+    ])
+    let ids = page.binding_ids(identify=x => x)
+    assert_eq(ids.length(), 8)
+    assert_eq(ids[2], first.confirm.id)
+    assert_eq(ids[7], second.cancel.id)
+    let registry : @html.StyleRegistry = { entries: [], optimize: true, }
+    let markup = @html.render([page.lower(registry)])
+    for label in labels {
+      assert_true(markup.contains(label))
+    }
+  }
 }

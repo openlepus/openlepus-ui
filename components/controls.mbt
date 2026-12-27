@@ -92,7 +92,10 @@ pub fn[I] editor_panel(
 }
 
 ///|
-pub fn[I] button(props : ButtonProps[I], disabled~ : Bool = false) -> View[I] {
+pub fn[I] button(
+  props : ButtonProps[I, String],
+  disabled~ : Bool = false,
+) -> View[I] {
   let { id, label, } = props
   let attrs : Array[@html.Attribute[I]] = [Id(id), Type("button")]
   if disabled {
@@ -139,15 +142,15 @@ pub fn[I] text_input(
 }
 
 ///|
-pub(all) enum Prompt[I] {
-  Message(String)
+pub(all) enum Prompt[I, M] {
+  Message(M)
   Live(I)
-  TextEntry(I, String)
+  TextEntry(I, M)
 }
 
 ///|
 /// Confirmation starts disabled until the owner has validated the request.
-pub fn[I] confirmation(props : ConfirmationProps[I]) -> View[I] {
+pub fn[I] confirmation(props : ConfirmationProps[I, String]) -> View[I] {
   let { id, prompt, confirm, cancel, } = props
   let content : View[I] = match prompt {
     Message(label) => Element(P, [], [Text(label)])
