@@ -32,4 +32,5 @@ adapters["ui.binary"].binary = (request, data, timeout, limit, done) => {
     r.release();
     callback?.(...result);
   });
+  return r;
 };
