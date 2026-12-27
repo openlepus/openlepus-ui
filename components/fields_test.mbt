@@ -71,3 +71,25 @@ test "bounded drafts retain the prefix and reject stale indices" {
   assert_eq(rows.length(), 0)
   assert_eq(dom, [])
 }
+
+///|
+test "static slots and live writes share a single field identity" {
+  let value : @components.Field[String, String, String] = @components.field(
+    "rate",
+    s => s,
+    tag=Strong,
+    attrs=[Id("other"), Dir("ltr")],
+  )
+  let note : @components.Field[String, String, String] = @components.field(
+    "note",
+    s => s,
+  )
+  assert_eq(
+    @html.render([value.node(placeholder="<"), note.node()]),
+    "<strong id=\"rate\" dir=\"ltr\">&lt;</strong><span id=\"note\"></span>",
+  )
+  let writes = []
+  let paint = @components.bindings([value, note], (id, _) => writes.push(id))
+  paint(Some("sample"))
+  assert_eq(writes, ["rate", "note"])
+}

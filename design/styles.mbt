@@ -88,3 +88,24 @@ pub fn stylesheet(
 
 ///|
 pub let muted_caption : @css.Style = [caption, Color(Var(c_sub))]
+
+///|
+/// Apply to an existing flex row.
+pub fn spread(space : Int32) -> @css.Style {
+  [FlexWrap(Wrap), JustifyContent(SpaceBetween), Gap([Px(space)])]
+}
+
+///|
+pub let metric : @css.Style = [
+  FontSize(Px(22)),
+  FontWeight(630),
+  LetterSpacing(Em(-0.03)),
+  OverflowWrap(Anywhere),
+]
+
+///|
+pub fn columns(min_width : Int32) -> @css.Rule {
+  GridTemplateColumns([
+    AutoFit([MinMax(Min([Percent(100), Px(min_width)]), Fr(1))]),
+  ])
+}

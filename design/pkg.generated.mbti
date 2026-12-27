@@ -51,6 +51,8 @@ pub let centered_row : Array[@css.Rule]
 
 pub let colors : Array[(String, @css.ColorVar)]
 
+pub fn columns(Int32) -> @css.Rule
+
 pub let control_height : @css.Rule
 
 pub let control_radius : @css.Rule
@@ -59,11 +61,15 @@ pub let field_gap : @css.Rule
 
 pub let icon_control : Array[@css.Rule]
 
+pub let metric : Array[@css.Rule]
+
 pub let muted_caption : Array[@css.Rule]
 
 pub let scope_hint : Array[@css.Rule]
 
 pub let separator : Array[@css.Rule]
+
+pub fn spread(Int32) -> Array[@css.Rule]
 
 pub fn stack(Int32) -> Array[@css.Rule]
 

@@ -4,11 +4,40 @@
 pub(all) struct Field[K, S, V] {
   id : K
   select : (S) -> V
+  tag : @html.Tag
+  attrs : Array[@html.Attr[K]]
 }
 
 ///|
-pub fn[K, S, V] field(id : K, select : (S) -> V) -> Field[K, S, V] {
-  { id, select, }
+pub fn[K, S, V] field(
+  id : K,
+  select : (S) -> V,
+  tag~ : @html.Tag = Span,
+  attrs~ : Array[@html.Attr[K]] = [],
+) -> Field[K, S, V] {
+  { id, select, tag, attrs, }
+}
+
+///|
+/// Build the static text slot. Its identity always comes from the binding.
+pub fn[K, S, V] Field::node(
+  self : Field[K, S, V],
+  placeholder? : String,
+) -> @html.Node[K] {
+  let attrs : Array[@html.Attr[K]] = [Id(self.id)]
+  for attr in self.attrs {
+    if !(attr is Id(_)) {
+      attrs.push(attr)
+    }
+  }
+  Element(
+    self.tag,
+    attrs,
+    match placeholder {
+      Some(text) => [Text(text)]
+      None => []
+    },
+  )
 }
 
 ///|
