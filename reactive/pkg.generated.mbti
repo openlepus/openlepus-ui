@@ -1,0 +1,18 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/reactive"
+
+// Values
+pub fn[T : Eq] observe(() -> T?, (T) -> Unit, gap~ : () -> Unit) -> () -> Unit
+
+// Errors
+
+// Types and methods
+type Query
+pub fn Query::begin(Self, () -> Unit) -> Int32
+pub fn Query::cancel(Self) -> Unit
+pub fn Query::finish(Self, Int32) -> Bool
+pub fn Query::new() -> Self
+
+// Type aliases
+
+// Traits
