@@ -1,6 +1,6 @@
 # Architecture
 
-The development branch targets 0.1.0. The published 0.0.2 package predates the native compiler and node handles. See the [browser migration guide](../browser/README.md) before changing an application. The two products remain independently versioned consumers.
+The native compiler and node handles target 0.1.0 and later.
 
 ## Package boundaries
 
