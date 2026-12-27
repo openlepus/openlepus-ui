@@ -42,7 +42,7 @@ async fn main {
   assert_eq(@fs.read_text(dest + "/style.css"), css)
   let graph = run(["-C", root, "tree"])
   guard graph.contains("(no dependencies)") else { fail(graph) }
-  for t in ["llvm", "js", "wasm-gc"] {
+  for t in ["native", "js", "wasm-gc"] {
     let result = run(["-C", root, "run", ".", "--target", t, "--deny-warn"])
     assert_eq(
       result.trim().to_owned(),

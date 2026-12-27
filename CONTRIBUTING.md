@@ -15,6 +15,9 @@ simplify the public API. Migrate repository consumers in the same change,
 document the external migration and mark the breaking commit explicitly.
 Avoid compatibility layers for superseded experimental entry points.
 
+Use stable MoonBit with a C compiler for the native target. CI also checks JS
+and Wasm-GC. LLVM is optional for downstream builds. Run `moon prove reactive --deny-warn` with Z3 on PATH to check the ticket transitions.
+
 ## Releases
 
 Run **Actions → Release** on main with the default preview enabled. Review the
