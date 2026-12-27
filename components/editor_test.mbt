@@ -5,7 +5,7 @@ test "editor shares localized labels and positional identifiers" {
     "row",
     [("name", i => "field-\{i}")],
     remove=("delete", i => "remove-\{i}"),
-    add=("new", "add"),
+    add="new",
   )
   let labels = []
   editor.labels(3, (id, msg) => labels.push((id, msg)))

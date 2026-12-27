@@ -34,11 +34,52 @@ pub fn[I, M, T] editor_access(
   editable~ : Bool,
   removable~ : Bool,
 ) -> Unit {
-  set_disabled(identify(editor.add.1), !editable || rows.full())
+  let add = editor_add(editor, identify~)
+  guard add.exists() else { return }
+  add.toggle_attr("disabled", !editable || rows.full())
   for i in 0..<rows.length() {
     for (_, id) in editor.inputs {
       set_read_only(identify(id(i)), !editable)
     }
     set_disabled(identify((editor.remove.1)(i)), !removable)
+  }
+}
+
+///|
+/// The add button immediately follows the editor's inert template.
+fn[I, M] editor_add(
+  editor : @components.Editor[I, M],
+  identify~ : (I) -> String,
+) -> Node {
+  let template = by_id(identify(editor.template))
+  if template.exists() {
+    template.next()
+  } else {
+    template
+  }
+}
+
+///|
+pub fn[I, M] Scope::mount_editor(
+  self : Scope,
+  editor : @components.Editor[I, M],
+  identify~ : (I) -> String,
+  on_add~ : () -> Unit,
+  on_remove~ : (Int32) -> Unit,
+) -> Unit {
+  let add = editor_add(editor, identify~)
+  guard add.exists() else { return }
+  self.on_remove(identify(editor.list), on_remove)
+  self.keep(add.listen("click", _ => on_add()))
+}
+
+///|
+pub fn[I, M] focus_add(
+  editor : @components.Editor[I, M],
+  identify~ : (I) -> String,
+) -> Unit {
+  let add = editor_add(editor, identify~)
+  if add.exists() {
+    add.focus()
   }
 }

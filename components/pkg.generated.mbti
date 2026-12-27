@@ -7,6 +7,8 @@ import {
 }
 
 // Values
+pub fn[M, E] action(M, on_click~ : E, key~ : (M) -> String) -> Action[M, E]
+
 pub fn[I] action_grid(Array[@html.Node[I]]) -> @html.Node[I]
 
 pub fn[I] actions(Array[@html.Node[I]]) -> @html.Node[I]
@@ -25,7 +27,7 @@ pub fn[I] data_table(I, status~ : I, ltr? : Bool) -> @html.Node[I]
 
 pub fn[I] disclosure(I, (I, String), title~ : String, heading~ : I, panel~ : I, indicator~ : @html.Node[I]) -> @html.Node[I]
 
-pub fn[I, M] editor(I, I, Array[(M, (Int32) -> I)], remove~ : (M, (Int32) -> I), add~ : (M, I)) -> Editor[I, M]
+pub fn[I, M] editor(I, I, Array[(M, (Int32) -> I)], remove~ : (M, (Int32) -> I), add~ : M) -> Editor[I, M]
 
 pub fn[I] editor_panel(I, Array[@html.Node[I]], labelled_by? : I) -> @html.Node[I]
 
@@ -70,6 +72,13 @@ pub fn[I] text_input(I, String, password? : Bool, ltr? : Bool) -> @html.Node[I]
 // Errors
 
 // Types and methods
+pub struct Action[M, E] {
+  label : M
+  on_click : E
+  binding : String
+}
+pub fn[I, M, E] Action::view(Self[M, E], (M) -> String) -> @html.Node[I]
+
 pub(all) struct ButtonProps[I, M] {
   id : I
   label : M
@@ -89,7 +98,7 @@ pub struct Editor[I, M] {
   template : I
   inputs : Array[(M, (Int32) -> I)]
   remove : (M, (Int32) -> I)
-  add : (M, I)
+  add : M
 }
 pub fn[I, M] Editor::labels(Self[I, M], Int32, (I, M) -> Unit) -> Unit
 pub fn[I, M] Editor::nodes(Self[I, M], (M) -> String, style? : Array[@css.StyleItem], ltr? : Bool) -> Array[@html.Node[I]]
@@ -138,9 +147,16 @@ pub(all) enum Prompt[I, M] {
   TextEntry(I, M)
 }
 
+#derive(Eq)
+pub(all) enum Reading[M] {
+  Status(String, M)
+  Label(M)
+  Blank
+}
+
 pub(all) struct ReadingsProps[I, S, V] {
   id : I
-  fields : Array[Field[I, S, V]]
+  fields : Array[(S) -> V]
 }
 pub fn[I, S, V] ReadingsProps::view(Self[I, S, V], state? : String) -> @html.Node[I]
 

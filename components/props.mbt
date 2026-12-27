@@ -19,7 +19,7 @@ pub(all) struct ConfirmationProps[I, M] {
 ///|
 pub(all) struct ReadingsProps[I, S, V] {
   id : I
-  fields : Array[Field[I, S, V]]
+  fields : Array[(S) -> V]
 }
 
 ///|
@@ -70,4 +70,48 @@ pub fn[I, S, V] ReadingsProps::view(
   state? : String,
 ) -> View[I] {
   readings(self, state?)
+}
+
+///|
+/// The event payload is portable across static rendering and Wasm mounting.
+pub struct Action[M, E] {
+  label : M
+  on_click : E
+  binding : String
+}
+
+///|
+pub fn[M, E] action(
+  label : M,
+  on_click~ : E,
+  key~ : (M) -> String,
+) -> Action[M, E] {
+  let binding = key(label)
+  guard !binding.is_empty() else { abort("Empty action key") }
+  for c in binding {
+    match c {
+      '0'..<='9' | 'a'..<='z' | 'A'..<='Z' | '_' | '-' => ()
+      _ => abort("Invalid action key")
+    }
+  }
+  { label, on_click, binding, }
+}
+
+///|
+pub fn[I, M, E] Action::view(
+  self : Action[M, E],
+  text : (M) -> String,
+) -> View[I] {
+  Element(Button, [Type("button"), DataBind(self.binding)], [
+    Text(text(self.label)),
+  ])
+}
+
+///|
+/// A projected value is translated only when it changes or the locale changes.
+#derive(Eq)
+pub(all) enum Reading[M] {
+  Status(String, M)
+  Label(M)
+  Blank
 }

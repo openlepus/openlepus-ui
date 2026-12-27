@@ -34,6 +34,10 @@ fn review(prompt : String, accept : String, cancel : String) -> @view.View[Strin
 }
 ```
 
+For a button with a unique, stable message key, declare `@components.action(label, on_click=event, key=code)`. Render it with `.view(text)` and dispatch its typed payload through `scope.mount_action(action, dispatch)`. The key becomes a data binding, so use a scoped key for repeated labels. The payload stays in MoonBit.
+
+A readings group keeps one root ID. Its selectors produce `Label`, `Status` or `Blank`. `scope.mount_readings` captures each child once, observes changed values and reuses the last values on locale changes. Replacing the group requires clearing and mounting its scope. `scope.mount_editor` binds both row removal and the template’s adjacent add button.
+
 For localized actions, share a `ButtonProps[I, M]` or `ConfirmationProps[I, M]` value between the page and its event handlers. Call `.view(text)` to resolve message keys at page generation and use the same value’s `.id`, `.confirm.id` or `.cancel.id` when binding. Each independent instance needs distinct keys.
 
 `View[I]` is an alias for a static HTML node. Use component functions and array spread to compose siblings without wrapper elements. Custom elements can take the same children directly. The application owns request state, authorization, focus policy and live subscriptions. Static field construction never needs a device sample.

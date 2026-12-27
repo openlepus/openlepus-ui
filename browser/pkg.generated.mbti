@@ -20,6 +20,8 @@ pub fn cookie(String) -> Unit
 
 pub fn copy(String, (Bool) -> Unit) -> Resource
 
+pub fn[M, E] disable_action(@components.Action[M, E], Bool) -> Unit
+
 pub fn disabled(String) -> Bool
 
 pub fn each(String, (Node) -> Unit) -> Unit
@@ -35,6 +37,8 @@ pub fn exists(String) -> Bool
 pub fn file(String) -> File
 
 pub fn focus(String) -> Unit
+
+pub fn[I, M] focus_add(@components.Editor[I, M], identify~ : (I) -> String) -> Unit
 
 pub fn format_count(String) -> String
 
@@ -259,6 +263,9 @@ pub type Scope
 pub fn Scope::clear(Self) -> Unit
 pub fn Scope::keep(Self, Resource) -> Unit
 pub fn Scope::labels(Self) -> Labels
+pub fn[M, E] Scope::mount_action(Self, @components.Action[M, E], (E) -> Unit) -> Unit
+pub fn[I, M] Scope::mount_editor(Self, @components.Editor[I, M], identify~ : (I) -> String, on_add~ : () -> Unit, on_remove~ : (Int32) -> Unit) -> Unit
+pub fn[I, S : Eq, M : Eq] Scope::mount_readings(Self, @components.ReadingsProps[I, S, @components.Reading[M]], identify~ : (I) -> String, labels~ : Labels, () -> S?, text~ : (M) -> String, fallback? : S) -> Unit
 pub fn Scope::new() -> Self
 pub fn[K, S : Eq, V : Eq] Scope::observe(Self, Array[@components.Field[K, S, V]], () -> S?, (K, V) -> Unit, fallback? : S) -> Unit
 pub fn Scope::on(Self, String, String, () -> Unit, prevent? : Bool) -> Unit

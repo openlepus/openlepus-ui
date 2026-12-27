@@ -4,7 +4,7 @@ pub struct Editor[I, M] {
   template : I
   inputs : Array[(M, (Int32) -> I)]
   remove : (M, (Int32) -> I)
-  add : (M, I)
+  add : M
 }
 
 ///|
@@ -13,7 +13,7 @@ pub fn[I, M] editor(
   template : I,
   inputs : Array[(M, (Int32) -> I)],
   remove~ : (M, (Int32) -> I),
-  add~ : (M, I),
+  add~ : M,
 ) -> Editor[I, M] {
   { list, template, inputs, remove, add, }
 }
@@ -53,9 +53,7 @@ pub fn[I, M] Editor::nodes(
         Element(Button, [Type("button")], [Text(text(self.remove.0))]),
       ]),
     ]),
-    Element(Button, [Id(self.add.1), Type("button"), Disabled], [
-      Text(text(self.add.0)),
-    ]),
+    Element(Button, [Type("button"), Disabled], [Text(text(self.add))]),
   ]
 }
 

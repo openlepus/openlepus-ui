@@ -602,13 +602,21 @@ pub fn[I] Node::binding_ids(
       Element(_, a, _) | Void(_, a) => a
     }
     let mut bound = false
+    let mut action = false
     for attr in attrs {
+      if attr is DataBind(key) {
+        guard !action && !key.is_empty() && !seen.contains("bind:" + key) else {
+          fail("Invalid or duplicate action: " + key)
+        }
+        action = true
+        seen["bind:" + key] = true
+      }
       if attr is Id(key) {
         let name = identify(key)
-        guard !bound && !name.is_empty() && !seen.contains(name) else {
+        guard !bound && !name.is_empty() && !seen.contains("id:" + name) else {
           fail("Invalid or duplicate binding: " + name)
         }
-        seen[name] = true
+        seen["id:" + name] = true
         bound = true
         ids.push(name)
       }

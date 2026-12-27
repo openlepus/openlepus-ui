@@ -55,7 +55,7 @@ pub fn[I, S, V] readings(
   if state is Some(value) {
     attrs.push(DataState(value))
   }
-  Element(Div, attrs, fields.map(field => field.view()))
+  Element(Div, attrs, fields.map(_ => @html.Node::Element(Span, [], [])))
 }
 
 ///|

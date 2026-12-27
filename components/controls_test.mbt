@@ -75,15 +75,15 @@ test "confirmation keeps cancel enabled and separates dynamic and typed prompts"
 test "static readings do not evaluate live selectors" {
   let calls = Ref(0)
   let fields = [
-    @components.field("counter", (n : Int32) => {
+    (n : Int32) => {
       calls.val += 1
       n
-    }),
+    },
   ]
   let view = @components.readings({ id: "stats", fields, }, state="waiting")
   assert_eq(
     @html.render([view]),
-    "<div id=\"stats\" data-state=\"waiting\"><span id=\"counter\"></span></div>",
+    "<div id=\"stats\" data-state=\"waiting\"><span></span></div>",
   )
   assert_eq(calls.val, 0)
 }
@@ -217,4 +217,19 @@ test "confirmation references survive locale changes and independent instances" 
       assert_true(markup.contains(label))
     }
   }
+}
+
+///|
+test "action identity is independent of translation and carries a typed event" {
+  let action = @components.action("reload", on_click=42, key=x => x)
+  let node : @html.Node[String] = action.view(_ => "刷新")
+  assert_eq(action.on_click, 42)
+  assert_eq(
+    @html.render([node]),
+    "<button type=\"button\" data-bind=\"reload\">刷新</button>",
+  )
+  let duplicate : @html.Node[String] = Element(Div, [], [node, node])
+  assert_true(
+    (Some(duplicate.binding_ids(identify=x => x)) catch { _ => None }) is None,
+  )
 }
