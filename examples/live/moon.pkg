@@ -1,0 +1,18 @@
+import {
+  "openlepus/ui/i18n",
+  "openlepus/ui/reactive",
+  "mizchi/signals",
+}
+
+supported_targets = "+wasm-gc"
+
+pkgtype(kind: "executable")
+
+options(
+  link: {
+    "wasm-gc": {
+      "use-js-builtin-string": true,
+      "imported-string-constants": "_",
+    },
+  },
+)

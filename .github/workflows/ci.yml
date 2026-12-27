@@ -59,3 +59,5 @@ jobs:
         run: env -u MOON_WORK moon run tools/preview.mbtx
       - name: Verify localized static output
         run: moon run tools/showcase.mbtx
+      - name: Replay live samples and cancelled queries
+        run: moon run tools/live.mbtx
