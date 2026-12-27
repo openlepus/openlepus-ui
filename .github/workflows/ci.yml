@@ -41,6 +41,8 @@ jobs:
           moon test --target native --deny-warn
           moon test --target js --deny-warn
           moon test --target wasm-gc --deny-warn
+      - name: Verify the Mooncakes source archive
+        run: bash .github/scripts/check-package.sh
       - name: Verify standalone references and stale output detection
         run: moon run tools/verify.mbtx
       - name: Compile the network panel with explicit theme overrides
