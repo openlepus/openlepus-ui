@@ -1,20 +1,19 @@
 const {chromium}=require("playwright-core"),fs=require("node:fs"),assert=require("node:assert/strict")
 async function main(){
 const markup=require("node:child_process").execFileSync("moon",["run","examples/showcase"],{encoding:"utf8"}).split("\n")[0]
-const binary=fs.readFileSync("_build/wasm-gc/release/build/tests/fixtures/live/live.wasm")
+const binary=require("./fixture.cjs")("live")
 const bridge=fs.readFileSync("tests/fixtures/live/bridge.js","utf8")
-const host=fs.readFileSync("browser/internal/host.js","utf8")
 const browser=await chromium.launch({...process.env.CHROME?{executablePath:process.env.CHROME}:{channel:"chrome"},args:["--js-flags=--expose-gc","--enable-precise-memory-info"]})
 try {
 const page=await browser.newPage({viewport:{width:375,height:550}})
 await page.setContent(markup)
-await page.addScriptTag({content:host.replaceAll("export ","")+"\n"+bridge.slice(bridge.indexOf("\n")).replace("export async","async")})
+await page.addScriptTag({content:"globalThis.runLive=()=>{"+binary+"};"+bridge})
 let net;const fixture=process.env.PROJECTION?fs.readFileSync(process.env.PROJECTION,"utf8").trim().split("\n").map(line=>{const f=JSON.parse(line);net=f.data["network.status"]??net;return [f.type==="snapshot"?0:Number(f.revision)-1,net.traffic?Math.floor(net.traffic.download_bps/1000000):-1,net.controller==="Current"]}):[]
 const gzip=require("node:zlib").gzipSync,all=require("node:child_process").execFileSync("moon",["run","examples/showcase"],{encoding:"utf8"}).trim().split("\n")
-console.log("gzip bytes per page with embedded CSS, Wasm, adapter, host, combined",all.map(html=>{const sizes=[html,binary,bridge,host].map(data=>gzip(data).length);return [...sizes,sizes.reduce((a,b)=>a+b)]}))
-const [results,trace]=await page.evaluate(async ([b,frames])=>{
+console.log("gzip bytes per page with embedded CSS, JS, fixture, combined",all.map(html=>{const sizes=[html,binary,bridge].map(data=>gzip(data).length);return [...sizes,sizes.reduce((a,b)=>a+b)]}))
+const [results,trace]=await page.evaluate(async frames=>{
 let writes=0,refreshes=0
-const api=await bind(Uint8Array.fromBase64(b),document,()=>writes++,()=>refreshes++)
+const api=await bind(document,()=>writes++,()=>refreshes++)
 const check=(ok)=>{if(!ok)throw Error("live invariant failed")}
 const input=document.querySelector("#regular-2"), metric=document.querySelector("#regular-1")
 input.value="draft";input.focus();input.setSelectionRange(1,3)
@@ -54,10 +53,10 @@ click();check(refreshes===1)
 runs.push({selected,calls,p50:times[49],p95:times[94],before,after:heap()})
 }
 return [runs,api.coverage()]
-},[binary.toString("base64"),fixture])
+},fixture)
 for(const r of results)assert.equal(r.calls,r.selected?20000:40000)
-console.log(binary.length,Buffer.byteLength(markup),JSON.stringify(results))
 require("./coverage.cjs")("live",trace)
+console.log(binary.length,Buffer.byteLength(markup),JSON.stringify(results))
 }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

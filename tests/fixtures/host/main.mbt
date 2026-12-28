@@ -1,5 +1,6 @@
 ///|
-fn report(value : String) -> Unit = "probe" "report"
+#module("fixture")
+extern "js" fn report(value : String) -> Unit = "report"
 
 ///|
 fn main {
@@ -116,8 +117,10 @@ fn check_mount(scope : @browser.Scope) -> Unit {
 }
 
 ///|
-fn click(node : @browser.Node) -> Unit = "probe" "click"
+#module("fixture")
+extern "js" fn click(node : @browser.Node) -> Unit = "click"
 
 ///|
 /// Include callbacks that ran after startup.
-fn on_finish(flush : () -> Unit) -> Unit = "probe" "on_finish"
+#module("fixture")
+extern "js" fn on_finish(flush : () -> Unit) -> Unit = "on_finish"

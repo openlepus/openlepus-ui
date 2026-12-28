@@ -1,14 +1,16 @@
 ///|
-fn connect(
-  mount : FuncRef[(Bool, Bool) -> Unit],
-  locale : FuncRef[(String) -> Unit],
-  sample : FuncRef[(Int32, Int32, Bool) -> Unit],
-  select : FuncRef[(Int32) -> Int32],
-  complete : FuncRef[(Int32, Int32) -> Unit],
-) -> Unit = "ui" "connect"
+#module("fixture")
+extern "js" fn connect(
+  mount : (Bool, Bool) -> Unit,
+  locale : (String) -> Unit,
+  sample : (Int32, Int32, Bool) -> Unit,
+  select : (Int32) -> Int32,
+  complete : (Int32, Int32) -> Unit,
+) -> Unit = "connect"
 
 ///|
-fn write(field : String, value : String) -> Unit = "ui" "write"
+#module("fixture")
+extern "js" fn write(field : String, value : String) -> Unit = "write"
 
 ///|
 let language : @signals.Signal[@i18n.Locale] = @signals.signal(En)
@@ -68,7 +70,8 @@ fn repaint() -> Unit {
 let resources : @browser.Scope = @browser.Scope::new()
 
 ///|
-fn refresh() -> Unit = "ui" "refresh"
+#module("fixture")
+extern "js" fn refresh() -> Unit = "refresh"
 
 ///|
 fn mount(on : Bool, incremental : Bool) -> Unit {
@@ -146,7 +149,8 @@ let pin : Ref[Int32?] = Ref(None)
 let current : Ref[Int32?] = Ref(None)
 
 ///|
-fn cancel() -> Unit = "ui" "cancel"
+#module("fixture")
+extern "js" fn cancel() -> Unit = "cancel"
 
 ///|
 
@@ -183,4 +187,5 @@ fn main {
 
 ///|
 /// Include callbacks that ran after startup.
-fn on_finish(flush : () -> Unit) -> Unit = "probe" "on_finish"
+#module("fixture")
+extern "js" fn on_finish(flush : () -> Unit) -> Unit = "on_finish"

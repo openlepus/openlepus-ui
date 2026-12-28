@@ -1,64 +1,35 @@
+import {resource, listen} from "./host.js";
 
-// @field frame
-adapters["ui.platform"].frame = (a) => {const r=resource([a],()=>cancelAnimationFrame(id)); const id=requestAnimationFrame(t=>{const fn=r.callbacks[0];r.release();fn?.(t)});return r};
-// @field load_local
-adapters["ui.platform"].load_local = (a, b) => {try{return localStorage.getItem(a) ?? b}catch{return b}};
-// @field save_local
-adapters["ui.platform"].save_local = (a, b) => {try{localStorage.setItem(a,b);return true}catch{return false}};
-// @field remove_local
-adapters["ui.platform"].remove_local = (a) => {try{localStorage.removeItem(a);return true}catch{return false}};
-// @field cookie
-adapters["ui.platform"].cookie = (a) => {document.cookie=a};
-// @field language
-adapters["ui.platform"].language = () => document.documentElement.lang;
-// @field set_language
-adapters["ui.platform"].set_language = (a, b) => {document.documentElement.lang=a;document.documentElement.dir=b};
-// @field hash
-adapters["ui.platform"].hash = () => location.hash;
-// @field set_hash
-adapters["ui.platform"].set_hash = (a) => {location.hash=a};
-// @field navigate
-adapters["ui.platform"].navigate = (a) => location.assign(a);
-// @field reload
-adapters["ui.platform"].reload = () => location.reload();
-// @field scroll_to
-adapters["ui.platform"].scroll_to = (a, b) => window.scrollTo(a,b);
-// @field encode
-adapters["ui.platform"].encode = (a) => encodeURIComponent(a);
-// @field now
-adapters["ui.platform"].now = () => Date.now();
-// @field timestamp
-adapters["ui.platform"].timestamp = (a, b) => new Intl.DateTimeFormat(b,{dateStyle:"short",timeStyle:"medium"}).format(a);
-// @field publish
-adapters["ui.platform"].publish = (a, b) => document.dispatchEvent(new CustomEvent(a,{detail:b}));
-// @field subscribe
-adapters["ui.platform"].subscribe = (a, b) => listen(document,a,e=>b(e.detail));
-// @field matches_media
-adapters["ui.platform"].matches_media = query => matchMedia(query).matches;
-// @field on_media
-adapters["ui.platform"].on_media = (query,callback) => listen(matchMedia(query),"change",e=>callback(e.matches));
-// @field uuid
-adapters["ui.platform"].uuid = () => crypto.randomUUID();
-// @field hostname
-adapters["ui.platform"].hostname = () => location.hostname;
-// @field origin
-adapters["ui.platform"].origin = () => location.origin;
-// @field query
-adapters["ui.platform"].query = (key) => new URLSearchParams(location.search).get(key) ?? "";
-// @field preferred_language
-adapters["ui.platform"].preferred_language = () => navigator.language;
-// @field replace_location
-adapters["ui.platform"].replace_location = (url) => location.replace(url);
-// @field viewport_height
-adapters["ui.platform"].viewport_height = () => innerHeight;
-// @field resolve_url
-adapters["ui.platform"].resolve_url = (path, base) => new URL(path,base).href;
-// @field format_time
-adapters["ui.platform"].format_time = (instant) => new Intl.DateTimeFormat(document.documentElement.lang,{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(instant);
-// @field format_count
-adapters["ui.platform"].format_count = (decimal) => new Intl.NumberFormat(document.documentElement.lang).format(decimal);
-// @field swap_language
-adapters["ui.platform"].swap_language = (next, dir) => {
+export const ui_platform_frame = (a) => {const r=resource([a],()=>cancelAnimationFrame(id)); const id=requestAnimationFrame(t=>{const fn=r.callbacks[0];r.release();fn?.(t)});return r};
+export const ui_platform_load_local = (a, b) => {try{return localStorage.getItem(a) ?? b}catch{return b}};
+export const ui_platform_save_local = (a, b) => {try{localStorage.setItem(a,b);return true}catch{return false}};
+export const ui_platform_remove_local = (a) => {try{localStorage.removeItem(a);return true}catch{return false}};
+export const ui_platform_cookie = (a) => {document.cookie=a};
+export const ui_platform_language = () => document.documentElement.lang;
+export const ui_platform_set_language = (a, b) => {document.documentElement.lang=a;document.documentElement.dir=b};
+export const ui_platform_hash = () => location.hash;
+export const ui_platform_set_hash = (a) => {location.hash=a};
+export const ui_platform_navigate = (a) => location.assign(a);
+export const ui_platform_reload = () => location.reload();
+export const ui_platform_scroll_to = (a, b) => window.scrollTo(a,b);
+export const ui_platform_encode = (a) => encodeURIComponent(a);
+export const ui_platform_now = () => Date.now();
+export const ui_platform_timestamp = (a, b) => new Intl.DateTimeFormat(b,{dateStyle:"short",timeStyle:"medium"}).format(a);
+export const ui_platform_publish = (a, b) => document.dispatchEvent(new CustomEvent(a,{detail:b}));
+export const ui_platform_subscribe = (a, b) => listen(document,a,e=>b(e.detail));
+export const ui_platform_matches_media = query => matchMedia(query).matches;
+export const ui_platform_on_media = (query,callback) => listen(matchMedia(query),"change",e=>callback(e.matches));
+export const ui_platform_uuid = () => crypto.randomUUID();
+export const ui_platform_hostname = () => location.hostname;
+export const ui_platform_origin = () => location.origin;
+export const ui_platform_query = (key) => new URLSearchParams(location.search).get(key) ?? "";
+export const ui_platform_preferred_language = () => navigator.language;
+export const ui_platform_replace_location = (url) => location.replace(url);
+export const ui_platform_viewport_height = () => innerHeight;
+export const ui_platform_resolve_url = (path, base) => new URL(path,base).href;
+export const ui_platform_format_time = (instant) => new Intl.DateTimeFormat(document.documentElement.lang,{hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).format(instant);
+export const ui_platform_format_count = (decimal) => new Intl.NumberFormat(document.documentElement.lang).format(decimal);
+export const ui_platform_swap_language = (next, dir) => {
   function languageBindings(root, bindings) {
     for (const node of root.querySelectorAll("*")) {
       if (node instanceof HTMLTemplateElement && !languageBindings(node.content, bindings)) return null;
@@ -87,8 +58,7 @@ adapters["ui.platform"].swap_language = (next, dir) => {
     document.documentElement.dir = dir;
     return true;
 };
-// @field probe_image
-adapters["ui.platform"].probe_image = (url, timeout, callback) => {
+export const ui_platform_probe_image = (url, timeout, callback) => {
   const image = new Image();
   image.referrerPolicy = "no-referrer";
   const r = resource([callback], () => {

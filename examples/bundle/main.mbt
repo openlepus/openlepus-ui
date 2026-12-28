@@ -1,8 +1,6 @@
 ///|
-async fn binary(name : String) -> Bytes {
-  @fs.read_binary(
-    "_build/wasm-gc/release/build/examples/" + name + "/" + name + ".wasm",
-  )
+fn entry_path(name : String) -> String {
+  "_build/js/release/build/examples/" + name + "/" + name + ".js"
 }
 
 ///|
@@ -23,28 +21,18 @@ async fn main {
   @build.emit(
     dest + "/console",
     root=".",
-    wasm=binary("console"),
-    children=[("extra", binary("child"))],
+    entry=entry_path("console"),
+    children=[("extra", entry_path("child"))],
     lang="zh-CN",
     head=[],
     body=console,
   )
-  @fs.write_text(dest + "/shared.js", @build.runtime(root="."))
-  @fs.write_text(
-    dest + "/entry.js",
-    @build.adapter(
-      binary("console"),
-      children=[binary("child")],
-      root=".",
-      shared="/shared.js",
-    ),
-  )
   for variant in ["history", "inline", "changed"] {
     @build.emit(
       dest + "/" + variant,
-      inline_limit=if variant == "inline" { 4096 } else { 0 },
+      inline_limit=if variant == "inline" { 1000000 } else { 0 },
       root=".",
-      wasm=binary("history"),
+      entry=entry_path("history"),
       lang="ar",
       dir="rtl",
       head=[],

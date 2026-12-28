@@ -1,9 +1,5 @@
-// The Wasm-GC externref stored in a closure must be non-null. Missing
-// node and file handles use false, checked by exists() or size().
-export const closureImports = { make_closure: (fn, environment) => fn.bind(null, environment) };
-
 // Release drops callbacks before cancelling host work. Queued events and
-// late promises use the same empty cell, so they cannot retain or call Wasm.
+// late promises use the same empty cell, so they cannot retain or call application code.
 export function resource(callbacks, cancel = () => {}) {
   return {
     callbacks, active: true,
@@ -26,32 +22,23 @@ export function listen(target, type, callback) {
   return r;
 }
 
-export const host = {
-  // @field release
-  release: r => r.release(),
-  // @field scope
-  scope: () => new Set(),
-  // @field keep
-  keep(scope, r) {
+export const host_release = r => r.release();
+export const host_scope = () => new Set();
+export function host_keep(scope, r) {
     for (const entry of scope) if (!entry.active) scope.delete(entry);
     scope.add(r);
-  },
-  // @field on_clear
-  on_clear(scope, stop) {
+  }
+export function host_on_clear(scope, stop) {
     scope.add(resource([], stop));
-  },
-  // @field clear
-  clear(scope) {
+  }
+export function host_clear(scope) {
     const entries = Array.from(scope);
     scope.clear();
     for (const entry of entries) entry.release();
-  },
-  // @field by_id
-  by_id: id => document.getElementById(id) ?? false,
-  // @field Node_listen
-  Node_listen: listen,
-  // @field page
-  page(hide, restore) {
+  }
+export const host_by_id = id => document.getElementById(id) ?? false;
+export const host_Node_listen = listen;
+export function host_page(hide, restore) {
     const r = resource([hide, restore], () => {
       window.removeEventListener("pagehide", hidden);
       window.removeEventListener("pageshow", shown);
@@ -64,9 +51,8 @@ export const host = {
     window.addEventListener("pagehide", hidden);
     window.addEventListener("pageshow", shown);
     return r;
-  },
-  // @field timer
-  timer(ms, callback) {
+  }
+export function host_timer(ms, callback) {
     const r = resource([callback], () => clearTimeout(timer));
     const timer = setTimeout(() => {
       const done = r.callbacks[0];
@@ -74,11 +60,9 @@ export const host = {
       done?.();
     }, ms);
     return r;
-  },
-  // @field monotonic
-  monotonic: () => performance.now(),
-  // @field copy
-  copy(node, done) {
+  }
+export const host_monotonic = () => performance.now();
+export function host_copy(node, done) {
     const r = resource([done]);
     Promise.resolve().then(() => navigator.clipboard.writeText(node.textContent)).then(() => true, () => false).then(ok => {
       const callback = r.callbacks[0];
@@ -86,15 +70,11 @@ export const host = {
       callback?.(ok);
     });
     return r;
-  },
-  // @field valid
-  valid: node => node.reportValidity(),
-  // @field action
-  action: node => node.form?.action ?? "",
-  // @field file
-  file: node => node.files?.[0] ?? false,
-  // @field fileDrop
-  fileDrop(input, drag) {
+  }
+export const host_valid = node => node.reportValidity();
+export const host_action = node => node.form?.action ?? "";
+export const host_file = node => node.files?.[0] ?? false;
+export function host_fileDrop(input, drag) {
     const zone = input.closest("label") || input;
     const reset = () => drag(false);
     const over = event => {
@@ -125,15 +105,11 @@ export const host = {
       reset();
       for (const [type, handler] of Object.entries(handlers)) zone.removeEventListener(type, handler);
     });
-  },
-  // @field fileName
-  fileName: file => file?.name ?? "",
-  // @field fileSize
-  fileSize: file => Math.min(file?.size ?? 0, 2147483647),
-  // @field byte
-  byte: (buffer, i) => buffer[i],
-  // @field read
-  read(file, start, end, done) {
+  }
+export const host_fileName = file => file?.name ?? "";
+export const host_fileSize = file => Math.min(file?.size ?? 0, 2147483647);
+export const host_byte = (buffer, i) => buffer[i];
+export function host_read(file, start, end, done) {
     if (!file) {
       const missing = resource([done]);
       queueMicrotask(() => {
@@ -154,11 +130,9 @@ export const host = {
       callback?.(new Uint8Array());
     });
     return r;
-  },
-  // @field bufferSize
-  bufferSize: buffer => buffer.length,
-  // @field events
-  events(path, receive, failed) {
+  }
+export const host_bufferSize = buffer => buffer.length;
+export function host_events(path, receive, failed) {
     let source;
     const r = resource([receive, failed], () => {
       if (source) { source.onmessage = source.onerror = null; source.close(); }
@@ -169,6 +143,4 @@ export const host = {
       source.onerror = () => r.callbacks[1]?.();
     } catch { queueMicrotask(() => r.callbacks[1]?.()); }
     return r;
-  },
-  // @end
-};
+  }

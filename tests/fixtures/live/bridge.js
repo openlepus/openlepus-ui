@@ -1,6 +1,5 @@
-import {host, closureImports} from "../../../browser/internal/host.js";
 // Host receives decoded changes from the product's existing feed.
-export async function bind(bytes, root = document, count = () => {}, refresh = () => {}) {
+async function bind(root = document, count = () => {}, refresh = () => {}) {
   const doc = root.documentElement;
   const nodes = new Map();
   for (const node of root.querySelectorAll("[data-bind]")) {
@@ -20,8 +19,9 @@ export async function bind(bytes, root = document, count = () => {}, refresh = (
     }
   };
   const trace=[];
-  const {instance} = await WebAssembly.instantiate(bytes, {ui,host,probe:{on_finish:f=>flush=f},console:{log:line=>trace.push(line)},"moonbit:ffi":closureImports}, {builtins:["js-string"], importedStringConstants:"_"});
-  instance.exports._start();
+  globalThis.fixture = {...ui,on_finish:f=>flush=f};
+  console.log=line=>trace.push(line);
+  runLive();
   let generation=0;
   return {
     coverage() { flush(); return trace; },

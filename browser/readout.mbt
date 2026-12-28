@@ -1,5 +1,4 @@
 ///|
-#cfg(target="js")
 fn Scope::readout(self : Scope, id : String) -> (String) -> Unit {
   guard @dom.document().getElementById(id) is Some(container) else {
     return _ => ()
@@ -11,11 +10,4 @@ fn Scope::readout(self : Scope, id : String) -> (String) -> Unit {
   )
   self.on_clear(dispose)
   next => value.set(next)
-}
-
-///|
-#cfg(target="wasm-gc")
-fn Scope::readout(_self : Scope, id : String) -> (String) -> Unit {
-  let node = by_id(id)
-  next => if node.exists() { node.set_text(next) }
 }

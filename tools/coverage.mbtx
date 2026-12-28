@@ -108,6 +108,6 @@ async fn main {
     println("| `\{name}` | \{groups[name].display()} |")
   }
   println(
-    "\nNative, JS and Wasm-GC tests plus the Chromium host and live scenarios. Includes examples and fixtures.",
+    "\nNative and JS tests plus the Chromium host and live scenarios. Includes examples and fixtures.",
   )
 }

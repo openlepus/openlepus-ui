@@ -13,8 +13,8 @@ One MoonBit module shares version resolution. Only imports reachable from a targ
 | design | Palette, spacing, typography, density and reusable rules |
 | i18n | Locale negotiation, direction and typed presentation |
 | components | Opaque views, static controls, field selection and draft rows |
-| compiler | Native and LLVM build functions, JS bundles, linked Wasm imports and asset delivery |
-| browser | JS and Wasm-GC handles for DOM, requests, storage, files, events and disposal |
+| compiler | Native and LLVM build functions, JS bundles and asset delivery |
+| browser | JS handles for DOM, requests, storage, files, events and disposal |
 | reactive | Watchers, query ownership and receipt correlation using signals |
 
 ## Component and syntax boundaries
@@ -58,7 +58,7 @@ See the [CSS migration guide](css.md).
 
 ## Static delivery
 
-The [compiler](../compiler/assets.mbt) turns page declarations and linked Wasm into static assets. See the [bundle example](../examples/bundle/main.mbt) for standalone and shared adapters. For fixed routes the embedding server owns the HTTP cache policy. The [Chrome suite](../tests/browser/bundle.cjs) exercises deployment changes and browser lifetimes.
+The [compiler](../compiler/assets.mbt) turns page declarations and compiled JavaScript into static assets. See the [bundle example](../examples/bundle/main.mbt) for standalone and lazy entries. For fixed routes the embedding server owns the HTTP cache policy. The [Chrome suite](../tests/browser/bundle.cjs) exercises deployment changes and browser lifetimes.
 
 ## Reactive contracts
 
@@ -68,17 +68,16 @@ See [field composition](fields.md), [browser lifetimes](../browser/README.md) an
 
 ## JavaScript entry and field hydration
 
-The browser package has two targets. Build a MoonBit JS executable with ESM
-linking and pass its path to `@build.javascript(entry, scratch=absolute_path)`
-with esbuild on PATH. Use one dedicated temporary JS file per build.
-The bundle includes the browser host. Lazy Wasm children still use the page
-manifest. Keep the existing Wasm adapter for standalone Wasm entries.
+Build the browser executable with MoonBit JS and ESM linking. Pass its
+path to `@build.javascript(entry)` with esbuild on PATH. ES module imports
+select the browser operations to retain. Deferred entries are self-contained
+modules that begin only after a successful, uncancelled fetch.
 
 `Field.view` renders a Luna dynamic text node inside its own container.
 Use a locale-independent placeholder. Attach the same field list once with
 `labels.fields(fields, identify)` before observing values. Both literal and
 localized writes use that mount until its scope clears. JS hydrates each
-field independently. Wasm uses the existing text writer. Handwritten
+field independently. Handwritten
 exhaustive matches on HTML nodes must handle `LiveText`.
 
 The editor length and focus decisions and picker transitions live in

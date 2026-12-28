@@ -17,6 +17,5 @@ unzip -q "$archive" -d "$stage"
 } | LC_ALL=C sort > "$stage/expected"
 unzip -Z1 "$archive" | grep -v '\.mbti$' | LC_ALL=C sort | diff -u "$stage/expected" -
 rm "$stage/expected"
-moon -C "$stage" check --target wasm-gc --deny-warn
 moon -C "$stage" check --target native --deny-warn
 moon -C "$stage" check --target js --deny-warn

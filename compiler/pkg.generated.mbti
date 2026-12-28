@@ -1,0 +1,23 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/compiler"
+
+import {
+  "openlepus/ui/html",
+}
+
+// Values
+pub fn binding_name(String) -> String raise
+
+pub async fn emit(String, entry~ : String, head~ : Array[@html.Node[String]], body~ : Array[@html.Node[String]], children? : Array[(String, String)], sheet? : String, lang? : String, dir? : String, inline_limit? : Int32, root? : String) -> Unit
+
+pub async fn javascript(String, child? : Bool, root? : String, esbuild? : String) -> String
+
+pub async fn resource(String, Bytes, extension~ : String) -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

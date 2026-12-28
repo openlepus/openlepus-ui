@@ -2,15 +2,10 @@ import {
   "openlepus/ui/browser",
 }
 
-supported_targets = "+wasm-gc"
+supported_targets = "+js"
 
 pkgtype(kind: "executable")
 
 options(
-  link: {
-    "wasm-gc": {
-      "use-js-builtin-string": true,
-      "imported-string-constants": "_",
-    },
-  },
+  link: { "js": { "format": "esm" } },
 )

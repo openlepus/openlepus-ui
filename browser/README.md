@@ -1,49 +1,34 @@
 # Browser boundary
 
-Experimental JS and Wasm-GC package adapted under Apache-2.0 from the [OpenLepus browser API](https://github.com/openlepus/openlepus/tree/531b06b6/libs/browser_api) and [matching host](https://github.com/openlepus/openlepus/blob/531b06b6/apps/dashboard/public/transfer.js). Changes include separating the generic operations, using the UI package path and dropping device-only bindings.
+Experimental MoonBit JS package adapted under Apache-2.0 from the [OpenLepus browser API](https://github.com/openlepus/openlepus/tree/531b06b6/libs/browser_api) and [matching host](https://github.com/openlepus/openlepus/blob/531b06b6/apps/dashboard/public/transfer.js). Changes include separating the generic operations, using the UI package path and dropping device-only bindings.
 
-## MoonBit-only entries
+## Migration to 0.3.0
 
-Use the native package `"openlepus/ui/compiler" @build` and the browser
-package `"openlepus/ui/browser"`. They share a module version. Import `mizchi/luna/x/css` for inline styles. Use
-`use-js-builtin-string: true` and `imported-string-constants: "_"` in the
-Wasm-GC executable link options. Build the executable in release mode.
-A native build function can then call
+Native is the build and proof default. Build a JS executable with `--target js` and ESM linking and put esbuild on PATH. Install
+the pinned development tools with `npm ci --ignore-scripts` in this repo.
+The native compiler reads the package from `.mooncakes/openlepus/ui`.
+Set `root` to the UI checkout when using a workspace.
 
-```moonbit
-@build.emit(
-  "dist",
-  wasm=@fs.read_binary(entry),
-  head=[Element(Title, [], [Text("Overview")])],
-  body=[Element(Span, [Id("state"), Inline(@css.create([@css.rule(@css.Property::Display, "block")]))], [])],
-)
-```
+Pass the compiled entry path to `@build.emit(directory, entry~, head~, body~)`.
+For a server with fixed routes use `@build.javascript(entry)`. Remove
+separate adapter and runtime routes. Serve JavaScript as text/javascript.
+The [example](../examples/bundle/main.mbt) shows both inline and external assets.
 
-In the Wasm entry, use `@browser.by_id("state").set_text(message)`.
-Check `.exists()` before using optional lookup results. A template needs
-one root element. Clone before insertion. Retain event resources in a
-scope and clear it when replacing a view. An optional child supplied in
-`children=[("details", bytes)]` starts on `@browser.load("details", 5000, done)`.
-The child shares browser adapters and has its own Wasm instance. Dispose
-its listeners in the child. Releasing the load resource cancels pending
-startup only.
-
-The native build reads adapters from `.mooncakes/openlepus/ui/browser/internal`.
-Set `root` to the module directory in a local workspace. It optimizes each
-Wasm binary, keeps the smaller result and selects adapters from the final
-import pairs across the entry group. The compiler retains shared helpers
-and startup code. Unresolved imports fail the build. Authoring code never
-supplies JS. There is no runtime stylesheet compiler.
+Declare optional modules with `children=[("extra", path)]`. A child starts
+when `@browser.load("extra", timeout, done)` completes. Release cancels
+pending work. The child owns its listeners after startup. Lazy loading
+requires same-origin fetch and permission to import blob modules.
+Pages that only use the main entry need neither a blob URL nor the loader.
 
 By default CSS and JS are external. Set `inline_limit=4096` only for a
 single-use page whose content policy permits inline modules and styles.
 The compiler embeds the pair only if their combined final UTF-8 byte count
-fits the limit. Wasm stays external. Unsafe end tags fail the build.
+fits the limit. Lazy entries stay external. Unsafe end tags fail the build.
 
-Stage in a clean output directory. Serve Wasm as `application/wasm` and JS
+Stage in a clean output directory. Serve JS
 as a module. The generated `_headers` file sets Cache-Control no-store for
 `/` and `/index.html` and private, immutable caching for
-content-named JS, CSS and Wasm. The rules assume a root deployment.
+content-named JS and CSS. The rules assume a root deployment.
 For a nested base path, prefix the routes. Embedded servers and hosts
 that ignore `_headers` must set the response headers themselves. Apply
 no-store to every alias that serves the entry document. Publish the index last and retain old assets for
