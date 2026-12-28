@@ -12,7 +12,7 @@ await page.addScriptTag({content:host.replaceAll("export ","")+"\n"+bridge.slice
 let net;const fixture=process.env.PROJECTION?fs.readFileSync(process.env.PROJECTION,"utf8").trim().split("\n").map(line=>{const f=JSON.parse(line);net=f.data["network.status"]??net;return [f.type==="snapshot"?0:Number(f.revision)-1,net.traffic?Math.floor(net.traffic.download_bps/1000000):-1,net.controller==="Current"]}):[]
 const gzip=require("node:zlib").gzipSync,all=require("node:child_process").execFileSync("moon",["run","examples/showcase"],{encoding:"utf8"}).trim().split("\n")
 console.log("gzip bytes per page with embedded CSS, Wasm, adapter, host, combined",all.map(html=>{const sizes=[html,binary,bridge,host].map(data=>gzip(data).length);return [...sizes,sizes.reduce((a,b)=>a+b)]}))
-const results=await page.evaluate(async ([b,frames])=>{
+const [results,trace]=await page.evaluate(async ([b,frames])=>{
 let writes=0,refreshes=0
 const api=await bind(Uint8Array.fromBase64(b),document,()=>writes++,()=>refreshes++)
 const check=(ok)=>{if(!ok)throw Error("live invariant failed")}
@@ -53,10 +53,11 @@ for(let j=0;j<500;j++){const push=api.start(selected);push(0,j,true);api.stop();
 click();check(refreshes===1)
 runs.push({selected,calls,p50:times[49],p95:times[94],before,after:heap()})
 }
-return runs
+return [runs,api.coverage()]
 },[binary.toString("base64"),fixture])
 for(const r of results)assert.equal(r.calls,r.selected?20000:40000)
 console.log(binary.length,Buffer.byteLength(markup),JSON.stringify(results))
+require("./coverage.cjs")("live",trace)
 }finally{await browser.close()}
 }
 main().catch(e=>{console.error(e);process.exitCode=1})

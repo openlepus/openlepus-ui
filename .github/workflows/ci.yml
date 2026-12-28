@@ -5,6 +5,7 @@ on:
   pull_request:
   merge_group:
   workflow_call:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -34,9 +35,8 @@ jobs:
           moon fmt
           moon info
           git diff --exit-code
-          moon test --target native --deny-warn
-          moon test --target js --deny-warn
-          moon test --target wasm-gc --deny-warn
+      - name: Run MoonBit tests with coverage
+        run: moon test --target native,js,wasm-gc --enable-coverage --deny-warn
       - name: Prove query and receipt ticket transitions
         run: |
           archive=z3-4.13.3-x64-glibc-2.35
@@ -57,3 +57,30 @@ jobs:
         run: tools/test-browser.sh host
       - name: Verify deterministic static bundles and browser lifetimes
         run: tools/test-bundle.sh
+      - name: Collect Chromium callbacks and summarize MoonBit coverage
+        shell: bash
+        env:
+          UI_COVERAGE: "1"
+        run: |
+          moon build tests/fixtures/host tests/fixtures/live --target wasm-gc --release --enable-coverage --deny-warn
+          node tests/browser/host.cjs
+          node tests/browser/live.cjs
+          moon coverage report -f full_summary > _build/branches.txt
+          moon coverage report -f coveralls -o _build/coveralls.json
+          moon run tools/coverage.mbtx --deny-warn | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish main line coverage to Coveralls
+        id: coveralls
+        if: >-
+          github.repository == 'openlepus/openlepus-ui' &&
+          github.event.repository.visibility == 'public' &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'push' ||
+          (github.event_name == 'workflow_dispatch' && github.workflow == 'UI'))
+        timeout-minutes: 1
+        continue-on-error: true
+        env:
+          COVERALLS_REPO_TOKEN: ${{ github.token }}
+        run: moon coverage report -f coveralls --send-to coveralls
+      - name: Report stale coverage badge
+        if: steps.coveralls.outcome == 'failure'
+        run: echo "::warning::Coveralls upload failed. Check the repository in Coveralls and rerun UI on main."

@@ -4,6 +4,7 @@
 
 <p>
   <a href="https://github.com/openlepus/openlepus-ui/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/openlepus/openlepus-ui/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI on main"></a>
+  <a href="https://coveralls.io/github/openlepus/openlepus-ui?branch=main"><img src="https://coveralls.io/repos/github/openlepus/openlepus-ui/badge.svg?branch=main" alt="Line coverage on main"></a>
   <a href="https://github.com/openlepus/openlepus-ui/releases/latest"><img src="https://img.shields.io/github/v/release/openlepus/openlepus-ui" alt="Latest release"></a>
   <a href="https://mooncakes.io/docs/openlepus/ui"><img src="https://img.shields.io/badge/Mooncakes-openlepus%2Fui-6954ba" alt="Mooncakes package"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache_2.0-blue" alt="License: Apache 2.0"></a>

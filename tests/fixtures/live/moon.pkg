@@ -1,4 +1,5 @@
 import {
+  "moonbitlang/core/coverage",
   "openlepus/ui/browser",
   "openlepus/ui/i18n",
   "openlepus/ui/reactive",
