@@ -24,6 +24,8 @@ pub fn color_var(Literal, dark? : Literal) -> ColorVar
 
 pub fn compile(Array[(String, String, Array[StyleItem])], sheet? : Array[SheetRule], pretty? : Bool, data_theme? : Bool, optimize? : Bool, variables? : Array[Variable], colors? : Array[(String, ColorVar)]) -> String raise
 
+pub fn component_styles(Array[Array[StyleItem]], colors? : Array[(String, ColorVar)]) -> (Array[String], String) raise
+
 pub fn has(Array[Selector]) -> Selector
 
 pub fn id(String) -> Selector
