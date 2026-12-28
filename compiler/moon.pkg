@@ -8,3 +8,7 @@ import {
 }
 
 supported_targets = "+native+llvm"
+
+import {
+  "moonbitlang/core/async",
+} for "wbtest"

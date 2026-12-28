@@ -8,7 +8,7 @@ export async function bind(bytes, root = document, count = () => {}, refresh = (
     if (!nodes.has(key)) nodes.set(key, []);
     nodes.get(key).push(node);
   }
-  let mount, language, sample, select, complete, controller;
+  let flush, mount, language, sample, select, complete, controller;
   const cancel = () => { controller?.abort(); controller = undefined; };
   const ui = {
     cancel, refresh,
@@ -19,10 +19,12 @@ export async function bind(bytes, root = document, count = () => {}, refresh = (
       for (const node of nodes.get(key)) {node.textContent=text; count();}
     }
   };
-  const {instance} = await WebAssembly.instantiate(bytes, {ui,host,"moonbit:ffi":closureImports}, {builtins:["js-string"], importedStringConstants:"_"});
+  const trace=[];
+  const {instance} = await WebAssembly.instantiate(bytes, {ui,host,probe:{on_finish:f=>flush=f},console:{log:line=>trace.push(line)},"moonbit:ffi":closureImports}, {builtins:["js-string"], importedStringConstants:"_"});
   instance.exports._start();
   let generation=0;
   return {
+    coverage() { flush(); return trace; },
     start(incremental=true) {
       const owner=++generation;
       mount(true,incremental);

@@ -1,0 +1,113 @@
+----
+import {
+  "moonbitlang/core/async/fs",
+  "moonbitlang/core/json",
+  "moonbitlang/core/string",
+}
+----
+
+///|
+#derive(Eq)
+struct Points {
+  hit : Int32
+  total : Int32
+}
+
+///|
+fn Points::percent(self : Points) -> String {
+  if self.total == 0 {
+    return "—"
+  }
+  let tenths = (self.hit.to_int64() * 1000 + self.total.to_int64() / 2) /
+    self.total.to_int64()
+  "\{tenths / 10}.\{tenths % 10}%"
+}
+
+///|
+fn parse_counts(counts : StringView) -> Points raise {
+  guard counts.split_once("/") is Some((hit, total)) else {
+    fail("Invalid MoonBit coverage counts")
+  }
+  let hit = @string.parse_int(hit, radix=10)
+  let total = @string.parse_int(total, radix=10)
+  guard hit >= 0 && hit <= total else {
+    fail("Invalid MoonBit coverage counts")
+  }
+  { hit, total, }
+}
+
+///|
+/// Coveralls represents lines without a coverage point as null.
+fn line_counts(report : Json) -> Points raise {
+  guard report is { "source_files": Array(files), .. } else {
+    fail("Missing Coveralls source files")
+  }
+  let mut hit = 0
+  let mut total = 0
+  for file in files {
+    guard file is { "coverage": Array(lines), .. } else {
+      fail("Missing Coveralls line counts")
+    }
+    for line in lines {
+      match line {
+        Null => continue
+        Number(n, ..) if n >= 0 => {
+          total += 1
+          if n > 0 {
+            hit += 1
+          }
+        }
+        _ => fail("Invalid Coveralls line count")
+      }
+    }
+  }
+  guard total > 0 else { fail("Empty Coveralls report") }
+  { hit, total, }
+}
+
+///|
+fn Points::display(self : Points) -> String {
+  "\{self.percent()} (\{self.hit}/\{self.total})"
+}
+
+///|
+async fn main {
+  let lines = line_counts(@json.parse(@fs.read_text("_build/coveralls.json")))
+  let report = @fs.read_text("_build/branches.txt")
+  guard report.trim().rev_split_once("\n") is Some((files, last)) &&
+    last.strip_prefix("Total: ") is Some(counts) else {
+    fail("Missing MoonBit coverage total")
+  }
+  let branches = parse_counts(counts)
+  let groups : Map[String, Points] = Map([])
+  let mut hit = 0
+  let mut total = 0
+  for line in files.split("\n") {
+    guard line.rev_split_once(": ") is Some((path, counts)) &&
+      path.split_once("/") is Some((dir, _)) else {
+      fail("Invalid MoonBit coverage row")
+    }
+    let added = parse_counts(counts)
+    let name = dir.to_owned()
+    let old = groups.get_or_default(name, { hit: 0, total: 0, })
+    groups[name] = { hit: old.hit + added.hit, total: old.total + added.total, }
+    hit += added.hit
+    total += added.total
+  }
+  guard total > 0 && branches == { hit, total, } else {
+    fail("Inconsistent MoonBit coverage total")
+  }
+  println("### MoonBit coverage\n")
+  println("Lines · \{lines.display()}\n")
+  println("Branches · \{branches.display()}\n")
+  println("| Directory | Branch coverage |")
+  println("| --- | ---: |")
+  let names = groups.keys().to_array()
+  names.sort()
+  for name in names {
+    println("| `\{name}` | \{groups[name].display()} |")
+  }
+  println(
+    "\nNative, JS and Wasm-GC tests plus the Chromium host and live scenarios. Includes examples and fixtures.",
+  )
+}

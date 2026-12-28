@@ -3,9 +3,28 @@ fn report(value : String) -> Unit = "probe" "report"
 
 ///|
 fn main {
+  on_finish(() => @coverage.end())
   let scope = @browser.Scope::new()
   check_mount(scope)
+  @browser.remove_form("submit")
+  @browser.remove_form("submit")
+  @browser.activate("done")
+  @browser.activate("done")
+  @browser.status("#state", "ok", "Saved")
+  guard @browser.reveal_link("#details") == "http://localhost/details" else {
+    abort("Unexpected details URL")
+  }
+  let table = @browser.by_id("report")
+  table.table([["old"], ["stale"]])
+  table.table([["<router>", "192.0.2.1"]])
+  table.table_labels("الأجهزة", ["名称", "地址"])
   let labels = scope.labels()
+  let fields = ["label", "missing"].map(id => {
+    @components.field(id, (s : String) => s)
+  })
+  labels.fields(fields, id => id)
+  labels.fields(fields, id => id)
+  labels.set_text("missing", "optional")
   let mut language = "one"
   labels.localized("label", () => language)
   labels.localized("literal", () => language)
@@ -98,3 +117,7 @@ fn check_mount(scope : @browser.Scope) -> Unit {
 
 ///|
 fn click(node : @browser.Node) -> Unit = "probe" "click"
+
+///|
+/// Include callbacks that ran after startup.
+fn on_finish(flush : () -> Unit) -> Unit = "probe" "on_finish"

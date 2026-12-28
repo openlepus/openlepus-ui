@@ -43,3 +43,30 @@ with `shellcheck tools/*.sh .github/scripts/*.sh`. Keep code generation and
 validation in MoonBit. Run `tools/generate.sh` after changing host signatures.
 Run `tools/test-browser.sh browser` to check native Luna styles against CSS
 in Chromium. Node is used for development probes and binding generation.
+
+## Coverage
+
+The [UI workflow](.github/workflows/ci.yml) reports line and branch coverage
+for the whole module, including examples and test fixtures. Each shared
+MoonBit branch counts once across native, JS and Wasm-GC. The Chromium host
+and live scenarios run again with instrumentation to include callbacks after
+startup. The browser measurements from the first run use uninstrumented
+builds. Other browser probes and handwritten JavaScript are outside the report.
+
+To reproduce in a clean checkout with the CI toolchain and Chrome, run
+
+```bash
+npm ci --ignore-scripts
+moon test --target native,js,wasm-gc --enable-coverage --deny-warn
+moon build tests/fixtures/host tests/fixtures/live --target wasm-gc --release --enable-coverage --deny-warn
+UI_COVERAGE=1 node tests/browser/host.cjs
+UI_COVERAGE=1 node tests/browser/live.cjs
+moon coverage report -f full_summary > _build/branches.txt
+moon coverage report -f coveralls -o _build/coveralls.json
+moon run tools/coverage.mbtx --deny-warn
+```
+
+Run `moon clean` before repeating to discard old traces. The README badge
+shows rounded line coverage from [Coveralls](https://coveralls.io/github/openlepus/openlepus-ui?branch=main).
+Only pushes to public upstream main and manual UI runs there upload results.
+If the badge is stale, check the upload step and rerun UI on main.

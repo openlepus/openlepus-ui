@@ -152,6 +152,7 @@ fn cancel() -> Unit = "ui" "cancel"
 
 ///|
 fn main {
+  on_finish(() => @coverage.end())
   connect(
     (a, b) => mount(a, b),
     tag => {
@@ -179,3 +180,7 @@ fn main {
     (ticket, speed) => if pending.finish(ticket) { rate.set(Some(speed)) },
   )
 }
+
+///|
+/// Include callbacks that ran after startup.
+fn on_finish(flush : () -> Unit) -> Unit = "probe" "on_finish"
