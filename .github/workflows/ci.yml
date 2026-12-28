@@ -23,20 +23,19 @@ jobs:
         with:
           version: stable
       - run: moon version --all
-      - name: Regenerate twice and inspect public API
+      - name: Check public API
         run: |
           moon update
-          moon -C "$HOME/.moon/lib/core" bundle --target native,js,wasm-gc,wasm
+          moon -C "$HOME/.moon/lib/core" bundle --target native,js
           npm ci --ignore-scripts
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+          export PATH="$PWD/node_modules/.bin:$PATH"
           shellcheck tools/*.sh .github/scripts/*.sh
-          tools/generate.sh
-          git diff --exit-code browser
-          tools/generate.sh
           moon fmt
-          moon info
+          moon info --target js,native
           git diff --exit-code
       - name: Run MoonBit tests with coverage
-        run: moon test --target native,js,wasm-gc --enable-coverage --deny-warn
+        run: moon test --target native,js --enable-coverage --deny-warn
       - name: Prove query and receipt ticket transitions
         run: |
           archive=z3-4.13.3-x64-glibc-2.35
@@ -53,7 +52,7 @@ jobs:
         run: node tests/browser/showcase.cjs
       - name: Replay live samples and cancelled queries
         run: tools/test-browser.sh live
-      - name: Exercise scoped Wasm callbacks and EventSource
+      - name: Exercise scoped JS callbacks and EventSource
         run: tools/test-browser.sh host
       - name: Verify deterministic static bundles and browser lifetimes
         run: tools/test-bundle.sh
@@ -62,7 +61,7 @@ jobs:
         env:
           UI_COVERAGE: "1"
         run: |
-          moon build tests/fixtures/host tests/fixtures/live --target wasm-gc --release --enable-coverage --deny-warn
+          moon build tests/fixtures/host tests/fixtures/live --target js --release --enable-coverage --deny-warn
           node tests/browser/host.cjs
           node tests/browser/live.cjs
           moon coverage report -f full_summary > _build/branches.txt

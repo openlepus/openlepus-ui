@@ -18,9 +18,9 @@ async function cacheTest(browser) {
     }
   }
   const asset=(version,ext)=>fs.readdirSync(dir+"/"+version).find(f=>f.endsWith(ext))
-  for(const ext of [".wasm",".js"])assert.equal(asset("history",ext),asset("changed",ext))
+  for(const ext of [".js"])assert.equal(asset("history",ext),asset("changed",ext))
   assert.notEqual(asset("history",".css"),asset("changed",".css"))
-  assert.equal(asset("history",".wasm"),asset("inline",".wasm"))
+  assert.equal(asset("inline",".js"),undefined)
   const sent=[]
   const server=require("node:http").createServer((req,res)=>{
     const [,group,...rest]=req.url.split("/")
@@ -45,7 +45,7 @@ async function cacheTest(browser) {
         await page.waitForFunction(()=>document.getElementById("selected").textContent==="ready")
         const left=await page.evaluate(()=>parseFloat(getComputedStyle(document.querySelector("#selected")).left))
         assert.equal(left>0,version==="changed")
-        assert.equal(sent.length,cold?(version==="inline"?2:4):1)
+        assert.equal(sent.length,cold?(version==="inline"?1:3):1)
         console.log(version,cold?"cold":"warm",sent.length,sent.reduce((a,b)=>a+b,0))
         await page.goto("about:blank")
       }
@@ -59,24 +59,24 @@ async function cacheTest(browser) {
       assert.equal(response.headers()["cache-control"],"no-store")
       await client.waitForFunction(()=>document.getElementById("selected").textContent==="ready")
       assert.equal(await client.evaluate(()=>parseFloat(getComputedStyle(document.querySelector("#selected")).left)>0),deployed==="changed")
-      assert.equal(sent.length,deployed==="history"?4:2)
+      assert.equal(sent.length,deployed==="history"?3:2)
       await client.goto("about:blank")
     }
     await client.close()
   }finally{server.close()}
 }
-const types = {html:"text/html", css:"text/css", js:"text/javascript", wasm:"application/wasm"}
+const types = {html:"text/html", css:"text/css", js:"text/javascript"}
 async function run() {
   const browser = await chromium.launch(process.env.CHROME ? {executablePath:process.env.CHROME} : {channel:"chrome"})
   try {
     await cacheTest(browser)
-    for(const variant of ["console","shared","history"]) {
-      const app=variant==="shared"?"console":variant
+    for(const variant of ["console","history"]) {
+      const app=variant
       const page = await browser.newPage()
       const errors = [], requests = []
       const files = fs.readdirSync(dir+"/"+app)
       const read = file => fs.readFileSync(dir+"/"+app+"/"+file)
-      const js = read(files.find(f=>f.endsWith(".js"))).toString()
+      const js = read(read("index.html").toString().match(/src="([^"]+\.js)"/)[1]).toString()
       assert.equal(js.includes("XMLHttpRequest"),app==="console")
       assert.equal(js.includes("localStorage"),app==="history")
       assert(!js.includes("EventSource"))
@@ -87,7 +87,6 @@ async function run() {
         requests.push(path)
         if(path==="/echo")return route.fulfill({body:req.postDataBuffer()})
         if(path==="/oversize")return route.fulfill({body:Buffer.alloc(2)})
-        if(variant==="shared"&&path.endsWith(".js"))return route.fulfill({contentType:types.js,body:fs.readFileSync(dir+(path==="/shared.js"?path:"/entry.js"))})
         if(path==="/events")return route.fulfill({contentType:"text/event-stream",body:"data: 网络\n\n"})
         if(path==="/apply")return route.fulfill({headers:{"x-id":"op-"},body:req.postData()})
         if(path==="/upload")return route.fulfill({body:"received "+req.postDataBuffer().length})
@@ -104,8 +103,7 @@ async function run() {
       const wait=(id,value)=>page.waitForFunction(([id,v])=>document.getElementById(id)?.textContent===v,[id,value])
       if(app==="console"){
         await wait("wan-flow","data: 网络\n\n")
-        assert.equal(requests.includes("/shared.js"),variant==="shared")
-        assert.equal(requests.filter(p=>p.endsWith(".wasm")).length,1)
+        assert.equal(requests.filter(p=>p.endsWith(".js")).length,1)
         await page.click("#add-reservation")
         await page.fill("#reservation-list input","draft")
         await page.locator("#dhcp-status").evaluate(node=>{
@@ -140,7 +138,7 @@ async function run() {
         await wait("dhcp-status","received 128")
         await page.click("#start")
         await wait("dhcp-status","ar")
-        assert.equal(requests.filter(p=>p.endsWith(".wasm")).length,2)
+        assert.equal(requests.filter(p=>p.endsWith(".js")).length,2)
         const removed = await page.locator("#reservation-list button").elementHandle()
         await page.click("#reservation-list button")
         await removed.evaluate(el=>el.click())

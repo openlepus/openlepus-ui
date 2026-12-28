@@ -1,3 +1,4 @@
+import {resource, listen} from "./host.js";
 function sendFile(request, file, timeout, progress, receive) {
   const xhr = new XMLHttpRequest();
   const r = resource([progress,receive], () => {
@@ -18,5 +19,4 @@ function sendFile(request, file, timeout, progress, receive) {
   xhr.send(file);
   return r;
 }
-// @field Request_upload
-adapters["ui.upload"].Request_upload = (a, b, c, d, e) => sendFile(a,b,c,d,e);
+export const ui_upload_Request_upload = (a, b, c, d, e) => sendFile(a,b,c,d,e);

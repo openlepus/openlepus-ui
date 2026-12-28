@@ -14,7 +14,7 @@
 
 OpenLepus UI 是面向实时 Web 面板的 MoonBit 工具集，主要验证对象为 [OpenLepus](https://github.com/openlepus/openlepus)。[Insight](https://github.com/openlepus/openlepus-insight) 提供历史查询和图表验证场景。
 
-目标是在构建期生成静态 HTML 和 CSS，运行时通过 JS 或 Wasm-GC 只更新受影响的区域。数据模型、协议和业务页面继续由各产品维护。
+目标是在构建期生成静态 HTML 和 CSS，运行时通过 MoonBit JS 只更新受影响的区域。数据模型、协议和业务页面继续由各产品维护。
 
 使用 `moon add openlepus/ui` 安装最新已发布版本。[原生编译器与浏览器接口](browser/README.md)需要 0.1.0 或更高版本。使用 0.0.2 的项目升级前请先阅读[迁移指南](browser/README.md#migration-from-002)。
 
@@ -27,7 +27,7 @@ OpenLepus UI 是面向实时 Web 面板的 MoonBit 工具集，主要验证对�
 ## 实验功能
 
 - [实时投影和查询](docs/live.md) 通过信号按需更新，拒绝迟到的响应。
-- [浏览器互操作](browser/README.md) 包含JS、Wasm-GC 接口和 JavaScript 适配层。运行 `tools/test-browser.sh host` 可独立验证 EventSource 和资源生命周期。
+- [浏览器互操作](browser/README.md) 提供 MoonBit JS 接口和按需打包的浏览器操作。运行 `tools/test-browser.sh host` 可独立验证 EventSource 和资源生命周期。
 - [静态示例](examples/showcase/main.mbt) 输出共享样式表和逐组件生成样式表两种版本。运行 `node tests/browser/showcase.cjs` 可在 Chromium 中对比两者。
 
 浏览器测试使用 [CI 工具链](.github/workflows/ci.yml) 和 `npm ci --ignore-scripts`。可以通过 CHROME 指定浏览器可执行文件。示例使用模拟数据。

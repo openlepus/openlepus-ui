@@ -1,3 +1,4 @@
+import {resource, listen} from "./host.js";
 function readResponse(request, body, timeout, limit, accept, chunk, done) {
   const controller = new AbortController();
   const r = resource([accept, chunk, done], () => {
@@ -46,15 +47,9 @@ function readResponse(request, body, timeout, limit, accept, chunk, done) {
   });
   return r;
 }
-// @field request
-adapters["ui.http"].request = (a, b) => ({method:a,url:b,headers:new Headers()});
-// @field Request_header
-adapters["ui.http"].Request_header = (a, b, c) => a.headers.set(b,c);
-// @field Response_status
-adapters["ui.http"].Response_status = (a) => a.status;
-// @field Response_header
-adapters["ui.http"].Response_header = (a, b) => a.getResponseHeader ? a.getResponseHeader(b) ?? "" : a.headers.get(b) ?? "";
-// @field Request_send
-adapters["ui.http"].Request_send = (a, b, c, d, e) => readResponse(a,b,c,d,null,null,e);
-// @field Request_stream
-adapters["ui.http"].Request_stream = (a, b, c, d, e, f) => readResponse(a,b,c,0,d,e,(res,_,ok)=>f(res,ok));
+export const ui_http_request = (a, b) => ({method:a,url:b,headers:new Headers()});
+export const ui_http_Request_header = (a, b, c) => a.headers.set(b,c);
+export const ui_http_Response_status = (a) => a.status;
+export const ui_http_Response_header = (a, b) => a.getResponseHeader ? a.getResponseHeader(b) ?? "" : a.headers.get(b) ?? "";
+export const ui_http_Request_send = (a, b, c, d, e) => readResponse(a,b,c,d,null,null,e);
+export const ui_http_Request_stream = (a, b, c, d, e, f) => readResponse(a,b,c,0,d,e,(res,_,ok)=>f(res,ok));

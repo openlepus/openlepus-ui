@@ -15,8 +15,7 @@ simplify the public API. Migrate repository consumers in the same change,
 document the external migration and mark the breaking commit explicitly.
 Avoid compatibility layers for superseded experimental entry points.
 
-Use stable MoonBit with a C compiler for the native target. CI also checks JS
-and Wasm-GC. LLVM is optional for downstream builds. Run `moon prove reactive --deny-warn` with Z3 on PATH to check the ticket transitions.
+Use stable MoonBit with a C compiler for the native target. CI also checks JS. LLVM is optional for downstream builds. Run `moon prove reactive --deny-warn` with Z3 on PATH to check the ticket transitions.
 
 ## Releases
 
@@ -40,15 +39,15 @@ Retry a failed registry job from its original run. Never move a published tag.
 
 Use Bash with strict error handling for command orchestration. Check scripts
 with `shellcheck tools/*.sh .github/scripts/*.sh`. Keep code generation and
-validation in MoonBit. Run `tools/generate.sh` after changing host signatures.
+validation in MoonBit. Check host signatures against the ES module exports.
 Run `tools/test-browser.sh browser` to check native Luna styles against CSS
-in Chromium. Node is used for development probes and binding generation.
+in Chromium. Node is used for development probes and bundling.
 
 ## Coverage
 
 The [UI workflow](.github/workflows/ci.yml) reports line and branch coverage
 for the whole module, including examples and test fixtures. Each shared
-MoonBit branch counts once across native, JS and Wasm-GC. The Chromium host
+MoonBit branch counts once across native and JS. The Chromium host
 and live scenarios run again with instrumentation to include callbacks after
 startup. The browser measurements from the first run use uninstrumented
 builds. Other browser probes and handwritten JavaScript are outside the report.
@@ -57,8 +56,9 @@ To reproduce in a clean checkout with the CI toolchain and Chrome, run
 
 ```bash
 npm ci --ignore-scripts
-moon test --target native,js,wasm-gc --enable-coverage --deny-warn
-moon build tests/fixtures/host tests/fixtures/live --target wasm-gc --release --enable-coverage --deny-warn
+export PATH="$PWD/node_modules/.bin:$PATH"
+moon test --target native,js --enable-coverage --deny-warn
+moon build tests/fixtures/host tests/fixtures/live --target js --release --enable-coverage --deny-warn
 UI_COVERAGE=1 node tests/browser/host.cjs
 UI_COVERAGE=1 node tests/browser/live.cjs
 moon coverage report -f full_summary > _build/branches.txt

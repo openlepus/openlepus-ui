@@ -73,7 +73,7 @@ pub fn[I, S, V] ReadingsProps::view(
 }
 
 ///|
-/// The event payload is portable across static rendering and Wasm mounting.
+/// The event payload is portable across static rendering and client mounting.
 pub struct Action[M, E] {
   label : M
   on_click : E

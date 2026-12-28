@@ -1,9 +1,7 @@
-// @field buffer
-adapters["ui.binary"].buffer = size => new Uint8Array(size);
-// @field set
-adapters["ui.binary"].set = (data,index,value) => { data[index]=value; };
-// @field binary
-adapters["ui.binary"].binary = (request, data, timeout, limit, done) => {
+import {resource, listen} from "./host.js";
+export const ui_binary_buffer = size => new Uint8Array(size);
+export const ui_binary_set = (data,index,value) => { data[index]=value; };
+export const ui_binary_binary = (request, data, timeout, limit, done) => {
   const controller = new AbortController();
   const r = resource([done], () => { clearTimeout(timer); controller.abort() });
   const timer = timeout > 0 ? setTimeout(()=>controller.abort(),timeout) : undefined;

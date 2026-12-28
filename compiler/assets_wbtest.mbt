@@ -1,19 +1,4 @@
 ///|
-test "field selection is scoped and rejects ambiguous providers" {
-  let requested = Map([(("a", "same"), false), (("b", "same"), false)])
-  let input = "// @field same\nkeep\n// @field unused\ndrop\n"
-  assert_eq(select_fields(input, "a", requested), "keep\n")
-  assert_eq(requested.get(("b", "same")), Some(false))
-  let rejected = try {
-    ignore(select_fields(input, "a", requested))
-    false
-  } catch {
-    _ => true
-  }
-  assert_true(rejected)
-}
-
-///|
 test "asset cache keys change with final bytes" {
   assert_true(fingerprint(b"abc") != fingerprint(b"abd"))
   assert_eq(fingerprint(b"abc"), "e71fa2190541574b")
@@ -27,16 +12,28 @@ test "binding names preserve acronym runs" {
 }
 
 ///|
+async test "an unsuccessful bundler cannot publish an empty script" {
+  let rejected = try {
+    ignore(javascript("missing.js", esbuild="false"))
+    false
+  } catch {
+    _ => true
+  }
+  assert_true(rejected)
+}
+
+///|
 async test "static delivery keeps entry HTML fresh and fingerprints external assets" {
   let dir = @fs.tmpdir(prefix="ui-assets")
   defer @fs.remove(dir, recursive=true)
-  let wasm = b"\x00asm\x01\x00\x00\x00"
+  let entry = dir + "/entry.js"
+  @fs.write_text(entry, "console.log(1)")
   let sheet = "body{color:red}"
   for inline_limit in [0, 1000000] {
     let path = dir + "/" + inline_limit.to_string()
     emit(
       path,
-      wasm~,
+      entry~,
       head=[],
       body=[],
       sheet~,
@@ -53,7 +50,7 @@ async test "static delivery keeps entry HTML fresh and fingerprints external ass
     let assets = @fs.readdir(path).filter(name => {
       !name.has_prefix("_") && name != "index.html"
     })
-    assert_eq(assets.length(), if inline_limit == 0 { 3 } else { 1 })
+    assert_eq(assets.length(), if inline_limit == 0 { 2 } else { 0 })
     for name in assets {
       let bytes = @fs.read_binary(path + "/" + name)
       assert_true(name.has_prefix(fingerprint(bytes) + "."))
@@ -81,16 +78,4 @@ async test "resources keep bytes and reject unsafe extensions" {
     )
   }
   assert_eq(@fs.readdir(dir), [name])
-}
-
-///|
-async test "shared runtime URLs must be local absolute paths" {
-  let wasm = b"\x00asm\x01\x00\x00\x00"
-  let shared = "/assets/Runtime-1.0.js"
-  assert_true(adapter(wasm, root=".", shared~).contains(shared))
-  for shared in ["relative.js", "//other.example/a.js", "/a'b.js"] {
-    assert_true(
-      (Some(adapter(wasm, root=".", shared~)) catch { _ => None }) is None,
-    )
-  }
 }
