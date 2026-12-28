@@ -23,7 +23,12 @@ pub fn[K, S, V] Field::view(
   placeholder? : String,
   style? : @css.Style,
 ) -> View[K] {
-  reading(self.id, placeholder?, style?, ltr=self.ltr)
+  let node = reading(self.id, placeholder?, style?, ltr=self.ltr)
+  if node is Element(tag, attrs, _) {
+    Element(tag, attrs, [LiveText(placeholder.unwrap_or(""))])
+  } else {
+    node
+  }
 }
 
 ///|

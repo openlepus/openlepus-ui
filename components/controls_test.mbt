@@ -180,7 +180,7 @@ test "custom children and projected readings share one tree" {
   let row = @components.inline_text([..nodes, @components.reading("status")])
   assert_eq(
     @html.render([Element(Div, [], [row])]),
-    "<div><span><span>عنوان &amp; </span><span id=\"id\" dir=\"ltr\">&lt;</span><span id=\"status\"></span></span></div>",
+    "<div><span><span>عنوان &amp; </span><span id=\"id\" dir=\"ltr\"><!--t:0-->&lt;<!--/t--></span><span id=\"status\"></span></span></div>",
   )
 }
 

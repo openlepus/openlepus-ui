@@ -1,6 +1,28 @@
 import {
+  "openlepus/ui/components/behavior",
   "openlepus/ui/components",
   "openlepus/ui/reactive",
 }
 
-supported_targets = "+wasm-gc"
+supported_targets = "+wasm-gc+js"
+
+options(
+  targets: {
+    "host.mbt": [ "wasm-gc" ],
+    "binary.mbt": [ "wasm-gc" ],
+    "nodes.mbt": [ "wasm-gc" ],
+    "platform.mbt": [ "wasm-gc" ],
+    "loader.mbt": [ "wasm-gc" ],
+    "http.mbt": [ "wasm-gc" ],
+    "upload.mbt": [ "wasm-gc" ],
+    "interop_js.mbt": [ "js" ],
+  },
+)
+
+#cfg(target="js")
+import {
+  "mizchi/luna/dom/client",
+  "mizchi/js_browser/dom",
+  "mizchi/signals",
+  "openlepus/ui/html",
+}

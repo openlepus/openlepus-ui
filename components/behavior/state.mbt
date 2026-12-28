@@ -35,7 +35,6 @@ pub(all) struct Edit {
 }
 
 ///|
-///|
 pub fn edit(
   length : Int32,
   capacity : Int32,
