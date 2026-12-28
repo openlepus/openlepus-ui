@@ -124,8 +124,7 @@ pub async fn emit(
   head~ : Array[@html.Node[String]],
   body~ : Array[@html.Node[String]],
   children~ : Array[(String, Bytes)] = [],
-  sheet~ : @css.Stylesheet = [],
-  colors~ : Array[(String, @css.ColorVar)] = [],
+  sheet~ : String = "",
   lang~ : String = "en",
   dir~ : String = "ltr",
   inline_limit~ : Int32 = 0,
@@ -134,7 +133,7 @@ pub async fn emit(
   let imports = Map([])
   let assets : Map[String, Bytes] = Map([])
   let names : Array[String] = []
-  let styles : @html.StyleRegistry = { entries: [], optimize: true, }
+  let styles : @html.StyleRegistry = { entries: [], }
   let meta : Array[@html.Node[String]] = []
   for (name, bytes) in [("main", wasm), ..children] {
     guard !name.is_empty() && !names.contains(name) else {
@@ -151,7 +150,7 @@ pub async fn emit(
   let js = @utf8.encode(code)
   let header = head.map(n => n.lower(styles))
   let content = body.map(n => n.lower(styles))
-  let rules = styles.compile([..sheet, ..styles.includes()], colors~)
+  let rules = styles.compile() + sheet
   let css = @utf8.encode(rules)
   let page = if inline_limit > 0 && js.length() + css.length() <= inline_limit {
     @html.document(

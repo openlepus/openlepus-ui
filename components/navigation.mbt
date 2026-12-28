@@ -5,7 +5,7 @@ pub fn[I] icon(href : String, use_id? : I) -> View[I] {
   if use_id is Some(id) {
     attrs.push(Id(id))
   }
-  Element(Svg, [Inline(@design.icon), AriaHidden(true)], [
+  Element(Svg, [Class("ui-icon"), Inline(@design.icon), AriaHidden(true)], [
     Element(Use, attrs, []),
   ])
 }
@@ -77,6 +77,7 @@ pub fn[I] disclosure(
     Button,
     [
       Type("button"),
+      Class("ui-disclosure"),
       Inline(@design.disclosure),
       Id(id),
       AriaLabelledby([label.0, heading]),
@@ -90,12 +91,12 @@ pub fn[I] disclosure(
 
 ///|
 pub fn[I] action_grid(children : Array[View[I]]) -> View[I] {
-  layout([Inline(@design.action_grid)], children)
+  layout([Class("ui-action-grid"), Inline(@design.action_grid)], children)
 }
 
 ///|
 pub fn[I] pagination(previous~ : (I, String), next~ : (I, String)) -> View[I] {
-  layout([Inline(@design.pagination)], [
+  layout([Class("ui-pagination"), Inline(@design.pagination)], [
     button({ id: previous.0, label: previous.1, }, disabled=true),
     button({ id: next.0, label: next.1, }, disabled=true),
   ])
@@ -104,7 +105,11 @@ pub fn[I] pagination(previous~ : (I, String), next~ : (I, String)) -> View[I] {
 ///|
 /// Keep the template beside the scroll region used by browser.table.
 pub fn[I] data_table(id : I, status~ : I, ltr~ : Bool = false) -> View[I] {
-  let attrs : Array[@html.Attribute[I]] = [Id(id), Inline(@design.table_region)]
+  let attrs : Array[@html.Attribute[I]] = [
+    Id(id),
+    Class("ui-table-region"),
+    Inline(@design.table_region),
+  ]
   if ltr {
     attrs.push(Dir("ltr"))
   }

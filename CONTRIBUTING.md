@@ -40,6 +40,6 @@ Retry a failed registry job from its original run. Never move a published tag.
 
 Use Bash with strict error handling for command orchestration. Check scripts
 with `shellcheck tools/*.sh .github/scripts/*.sh`. Keep code generation and
-validation in MoonBit. Webref grammar processing and Playwright probes use
-Node only in development. Run `moon run tests/verify.mbtx` before
-`tools/test-browser.sh browser` to prepare the isolated consumer.
+validation in MoonBit. Run `tools/generate.sh` after changing host signatures.
+Run `tools/test-browser.sh browser` to check native Luna styles against CSS
+in Chromium. Node is used for development probes and binding generation.

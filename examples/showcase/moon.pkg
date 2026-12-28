@@ -1,9 +1,11 @@
 import {
+  "mizchi/luna/x/css",
   "openlepus/ui/html",
-  "openlepus/ui/css",
   "openlepus/ui/design",
   "openlepus/ui/i18n",
   "openlepus/ui/components",
 }
 
 pkgtype(kind: "executable")
+
+supported_targets = "all"

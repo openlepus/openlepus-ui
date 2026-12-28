@@ -1,8 +1,4 @@
 {
-  "dependencies": {
-    "@webref/css": "8.8.4",
-    "css-tree": "3.2.1"
-  },
   "devDependencies": {
     "playwright-core": "1.66.0"
   }

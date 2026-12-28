@@ -8,13 +8,13 @@ One MoonBit module shares version resolution. Only imports reachable from a targ
 
 | Package | Responsibilities |
 | --- | --- |
-| css | Typed declarations, composition, cascade and local optimization |
+| mizchi/luna/x/css | Style composition, atomic classes and stylesheet generation |
 | html | Nodes, identifier resolution, escaping, inline style lowering and serialization |
 | design | Palette, spacing, typography, density and reusable rules |
 | i18n | Locale negotiation, direction and typed presentation |
 | components | Opaque views, static controls, field selection and draft rows |
-| compiler | Native and LLVM build functions, class references, palettes, linked Wasm imports and asset delivery |
-| browser | Wasm-GC handles for DOM, requests, storage, files, events and disposal |
+| compiler | Native and LLVM build functions, JS bundles, linked Wasm imports and asset delivery |
+| browser | JS and Wasm-GC handles for DOM, requests, storage, files, events and disposal |
 | reactive | Watchers, query ownership and receipt correlation using signals |
 
 ## Component and syntax boundaries
@@ -50,11 +50,11 @@ For consumers of the previous component API, remove `from_node` and `to_node` ca
 | --- | --- | --- |
 | Component | `View[I]` | Combine layout and controls without exposing their child structure |
 | [HTML syntax](../html/node.mbt) | `Node[I]`, `Tag`, `VoidTag`, `Attribute[I]` | Represent text, sheets and ordinary or void elements with typed identifiers |
-| [Style block](../css/style.mbt) | `Style` containing ordered `StyleItem` values | Preserve declarations and nested selectors or queries in source order |
-| [Stylesheet](../css/sheet.mbt) | `Stylesheet` containing ordered `SheetRule` values | Place selector groups, media rules and included styles |
-| Build | `StyleRegistry` | Resolve style identities across pages, lower inline styles and emit shared CSS |
+| Component styles | Luna Style | Compose declarations for one element |
+| Build | StyleRegistry | Collect styles across page variants and call Luna once |
+| Global rules | Trusted stylesheet text | Preserve contextual selectors, theme variables and cascade order |
 
-The older string-returning panel helpers bypass this path. Use views for new controls. There is no runtime reconciliation tree.
+See the [CSS migration guide](css.md).
 
 ## Static delivery
 

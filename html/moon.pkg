@@ -1,5 +1,7 @@
 import {
   "mizchi/luna/core" @v,
   "mizchi/luna/core/render",
-  "openlepus/ui/css",
+  "mizchi/luna/x/css",
 }
+
+supported_targets = "all"

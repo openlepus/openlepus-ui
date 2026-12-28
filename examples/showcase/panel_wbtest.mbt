@@ -3,13 +3,12 @@ test "escape interpolations and preserve isolated labels" {
   let panel = @html.render([
     panel(
       @i18n.locale("en"),
-      @html.Usage::new(),
       key="regular",
-      style=Comfortable,
+      style=comfortable,
       title="<x>",
       identifier="a&b",
       host="\" autofocus=\"",
-    ),
+    ).lower({ entries: [], }),
   ])
   assert_true(panel.contains("&lt;x&gt;"))
   assert_true(panel.contains("a&amp;b"))

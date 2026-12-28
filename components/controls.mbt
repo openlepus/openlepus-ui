@@ -60,12 +60,23 @@ pub fn[I, S, V] readings(
 
 ///|
 pub fn[I] settings_panel(children : Array[View[I]]) -> View[I] {
-  layout([Inline(@design.card), Inline(@design.settings_panel)], children)
+  layout(
+    [
+      Class("ui-card"),
+      Inline(@design.card),
+      Class("ui-settings-panel"),
+      Inline(@design.settings_panel),
+    ],
+    children,
+  )
 }
 
 ///|
 pub fn[I] split_row(children : Array[View[I]], style? : @css.Style) -> View[I] {
-  let attrs : Array[@html.Attribute[I]] = [Inline(@design.split_row)]
+  let attrs : Array[@html.Attribute[I]] = [
+    Class("ui-split-row"),
+    Inline(@design.split_row),
+  ]
   if style is Some(extra) {
     attrs.push(Inline(extra))
   }
@@ -74,7 +85,7 @@ pub fn[I] split_row(children : Array[View[I]], style? : @css.Style) -> View[I] {
 
 ///|
 pub fn[I] actions(children : Array[View[I]]) -> View[I] {
-  layout([Inline(@design.actions)], children)
+  layout([Class("ui-actions"), Inline(@design.actions)], children)
 }
 
 ///|
@@ -83,7 +94,11 @@ pub fn[I] editor_panel(
   children : Array[View[I]],
   labelled_by? : I,
 ) -> View[I] {
-  let attrs : Array[@html.Attribute[I]] = [Id(id), Inline(@design.editor_panel)]
+  let attrs : Array[@html.Attribute[I]] = [
+    Id(id),
+    Class("ui-editor-panel"),
+    Inline(@design.editor_panel),
+  ]
   if labelled_by is Some(title) {
     attrs.push(Tabindex(-1))
     attrs.push(AriaLabelledby([title]))
@@ -116,7 +131,7 @@ pub fn[I] progress(id : I, label : String) -> View[I] {
 
 ///|
 pub fn[I] form_grid(children : Array[View[I]]) -> View[I] {
-  layout([Inline(@design.form_grid)], children)
+  layout([Class("ui-form-grid"), Inline(@design.form_grid)], children)
 }
 
 ///|
@@ -165,7 +180,10 @@ pub fn[I] confirmation(props : ConfirmationProps[I, String]) -> View[I] {
 
 ///|
 pub fn[I] card(children : Array[View[I]], style? : @css.Style) -> View[I] {
-  let attrs : Array[@html.Attribute[I]] = [Inline(@design.card)]
+  let attrs : Array[@html.Attribute[I]] = [
+    Class("ui-card"),
+    Inline(@design.card),
+  ]
   if style is Some(extra) {
     attrs.push(Inline(extra))
   }

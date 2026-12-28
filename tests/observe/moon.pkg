@@ -2,3 +2,5 @@ import {
   "mizchi/signals",
   "openlepus/ui/components",
 } for "test"
+
+supported_targets = "all"

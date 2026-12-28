@@ -11,7 +11,7 @@ unzip -q "$archive" -d "$stage"
 # Include new adapters and reject unexpected development files.
 {
   printf '%s\n' LICENSE logo.svg README.md README_zh_CN.md moon.mod
-  find browser compiler components css design html i18n reactive -type f \
+  find browser compiler components design html i18n reactive -type f \
     ! -name '*_test.mbt' ! -name '*_wbtest.mbt' \
     \( -name moon.pkg -o -name '*.mbt' -o -name '*.mbtp' -o -name '*.js' -o -name '*.md' \)
 } | LC_ALL=C sort > "$stage/expected"

@@ -4,8 +4,8 @@ Experimental JS and Wasm-GC package adapted under Apache-2.0 from the [OpenLepus
 
 ## MoonBit-only entries
 
-Use the native package `"openlepus/ui/compiler" @build` and the Wasm-GC
-package `"openlepus/ui/browser"`. They share a module version. Use
+Use the native package `"openlepus/ui/compiler" @build` and the browser
+package `"openlepus/ui/browser"`. They share a module version. Import `mizchi/luna/x/css` for inline styles. Use
 `use-js-builtin-string: true` and `imported-string-constants: "_"` in the
 Wasm-GC executable link options. Build the executable in release mode.
 A native build function can then call
@@ -15,7 +15,7 @@ A native build function can then call
   "dist",
   wasm=@fs.read_binary(entry),
   head=[Element(Title, [], [Text("Overview")])],
-  body=[Element(Span, [Id("state"), Inline([Display(Block)])], [])],
+  body=[Element(Span, [Id("state"), Inline(@css.create([@css.rule(@css.Property::Display, "block")]))], [])],
 )
 ```
 

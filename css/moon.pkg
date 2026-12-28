@@ -1,9 +1,0 @@
-import {
-  "mizchi/luna/x/css" @luna,
-  "mizchi/luna/x/css/optimizer" @opt,
-  "marianoguerra/css" @parser,
-  "marianoguerra/css/ast",
-  "marianoguerra/css/write",
-}
-
-supported_targets = "all"

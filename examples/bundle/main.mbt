@@ -58,22 +58,19 @@ async fn main {
           Div,
           [
             Id("selected"),
-            Inline([
-              Position(Relative),
-              Left(
-                Calc(
-                  AttrNumber(
-                    "data-x",
-                    if variant == "changed" {
-                      1.0
-                    } else {
-                      0.0
-                    },
-                  ) *
-                  Percent(1),
+            Inline(
+              @css.create([
+                @css.rule(@css.Property::Position, "relative"),
+                @css.rule(
+                  @css.Property::Left,
+                  if variant == "changed" {
+                    "calc(attr(data-x number, 1) * 1%)"
+                  } else {
+                    "calc(attr(data-x number, 0) * 1%)"
+                  },
                 ),
-              ),
-            ]),
+              ]),
+            ),
           ],
           [],
         ),

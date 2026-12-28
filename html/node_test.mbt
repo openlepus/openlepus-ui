@@ -28,52 +28,21 @@ test "static templates escape text, inputs and attributes" {
 }
 
 ///|
-test "local styles survive repeated trees, template lowering and ordered placement" {
-  let base : @css.Style = [Display(Grid)]
-  let panel : @css.Style = [..base, Gap([Px(6)]), Hover([Display(Block)])]
-  let other : @css.Style = [Display(Flex)]
-  let tree : @html.Node[String] = Element(
-    Div,
-    [Class("shell"), Inline(panel)],
-    [Element(Template, [], [Element(Span, [Inline(other)], [])])],
-  )
-  for optimize in [true, false] {
-    let styles : @html.StyleRegistry = { optimize, entries: [], }
-    let first = @html.render([tree.lower(styles)])
-    let second = @html.render([tree.lower(styles)])
-    assert_eq(first, second)
-    assert_eq(styles.entries.length(), 2)
-    let prefix = if optimize { "u" } else { "ui-inline-" }
-    assert_true(first.contains("class=\"shell " + prefix + "0\""))
-    let sheet = styles.compile([IncludeRemaining, Include(panel)])
-    assert_eq(
-      sheet,
-      "." +
-      prefix +
-      "1{display:flex}." +
-      prefix +
-      "0{display:grid;gap:6px}." +
-      prefix +
-      "0:hover{display:block}",
-    )
-  }
-}
-
-///|
-test "shared and component classes retain independent placement" {
-  let shared : @css.Style = [Display(Grid)]
-  let component : @css.Style = [Display(Flex)]
-  let styles : @html.StyleRegistry = { optimize: true, entries: [], }
-  let tree : @html.Node[String] = Element(
-    Div,
-    [Inline(component), Inline(shared), Inline(component)],
-    [],
-  )
-  assert_eq(@html.render([tree.lower(styles)]), "<div class=\"u0 u1\"></div>")
-  assert_eq(
-    styles.compile([Include(shared), Include(component)]),
-    ".u1{display:grid}.u0{display:flex}",
-  )
+test "template and ordinary nodes share Luna rules and resolve conflicts locally" {
+  let base = @css.create([@css.rule("display", "grid")])
+  let panel = @css.create([
+    @css.rule("display", "flex"),
+    @css.rule_on(":hover", "display", "block"),
+  ])
+  let styles : @html.StyleRegistry = { entries: [], }
+  let tree : @html.Node[String] = Element(Template, [], [
+    Element(Div, [Class("shell"), Inline(base), Inline(panel)], []),
+  ])
+  let first = @html.render([tree.lower(styles)])
+  assert_eq(first, @html.render([tree.lower(styles)]))
+  assert_true(first.contains("shell " + @css.attrs([panel]).class_name))
+  assert_eq(styles.compile(), @css.stylesheet([panel]))
+  assert_true(styles.compile().contains(":hover"))
 }
 
 ///|

@@ -1,6 +1,15 @@
 ///|
 pub fn[I] operation_status(id : I) -> View[I] {
-  Element(Div, [Inline(@design.operation_status), Id(id), Role("status")], [])
+  Element(
+    Div,
+    [
+      Class("ui-operation-status"),
+      Inline(@design.operation_status),
+      Id(id),
+      Role("status"),
+    ],
+    [],
+  )
 }
 
 ///|
@@ -43,8 +52,8 @@ pub fn[I, M] FilePicker::view(
     attrs.push(Required)
   }
   attrs.push(AriaLabel(text(label)))
-  Element(Div, [Inline(@design.file_transfer)], [
-    Element(Label, [Inline(@design.file_picker)], [
+  Element(Div, [Class("ui-file-transfer"), Inline(@design.file_transfer)], [
+    Element(Label, [Class("ui-file-picker"), Inline(@design.file_picker)], [
       Element(
         Svg,
         [

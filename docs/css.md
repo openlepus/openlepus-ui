@@ -1,46 +1,45 @@
-# Typed CSS
+# Styling components with Luna
 
-The typed CSS package is part of the Apache-2.0 licensed OpenLepus UI module. Import `openlepus/ui/css` in an author package.
+Starting with the 0.2 development branch, import `mizchi/luna/x/css` directly.
+Add `mizchi/luna` to the consumer module when authoring styles. The repository
+uses 0.26.7. There is no additional CSS generator or registry to install.
 
 ```moonbit
-pub let panel : @css.Style = [
-  Display(Flex),
-  Padding([Px(12), Px(16)]),
-]
+let panel = @css.compose([
+  @design.stack(12),
+  @css.create([
+    @css.rule(@css.Property::Padding, "12px 16px"),
+    @css.rule_on(":hover", @css.Property::Background, "var(--soft)"),
+    @css.rule_media("max-width:800px", @css.Property::Gap, "8px"),
+  ]),
+])
+let view : @html.Node[String] = Element(Section, [Inline(panel)], [Text("Status")])
+let styles : @html.StyleRegistry = { entries: [] }
+let body = @html.render([view.lower(styles)])
+let css = @design.theme + styles.compile()
 ```
 
-Use an exported style for a generated class. Combine reusable fragments by spreading them into the final style. Use explicit stylesheet inclusion when order matters. A separate consumer can use generated references without linking the compiler.
+Lower all trees that share an asset before calling `compile()`. It calls
+Luna's `stylesheet` with the collected styles. Each element composes its
+inline declarations through Luna before receiving the class list. Keep
+dynamic values out of these static rules. For variables, use a stylesheet
+and reference the variable in the value string.
 
-Run from the repository root with the CI toolchain.
+## Migration from 0.1
 
-```sh
-moon test css --target wasm-gc
-moon run tools/css --target native -- build .local/site --data-theme --optimize examples/theme examples/ports examples/dhcp
-moon run tools/css --target native -- check .local/site --data-theme --optimize examples/theme examples/ports examples/dhcp
-```
+Remove imports of `openlepus/ui/css` and the generated property constructors.
+Pass a Luna `Style` to `Inline` or a component's `style` argument. Replace
+`SheetRule` lists and palette arguments with trusted stylesheet text.
+Use `Sheet(@design.theme + @design.file_rules)` for a standalone file
+picker. Use the same strings alongside the generated CSS for external
+stylesheets. Scope contextual selectors with explicit semantic classes.
+Never interpolate user input into CSS.
 
-Maintainers use `npm ci --ignore-scripts` and `tools/generate.sh` to regenerate from Webref and CSSTree. Review the [coverage report](properties.json), generated declarations, checks and public interfaces together. See [Webref](Webref-LICENSE) and [CSSTree](CSSTree-LICENSE) licensing.
+Luna orders atomic declarations independently of source order. For a
+shorthand and a competing longhand, express the result once, such as
+`padding:12px 12px 12px 16px`. Keep order-sensitive fallbacks in a regular
+stylesheet. See [the upstream report](https://github.com/mizchi/luna.mbt/pull/158).
 
-## Native consumer API
-
-Import `"openlepus/ui/compiler" @build` in a native build package. From the
-author module root, call `@build.palette("examples/palette", "examples/theme")`
-to generate theme references and
-`@build.styles(".local/site", ["examples/theme", "examples/ports"], optimize=true)`
-to generate CSS and classes. Use `check=true` to verify an existing output.
-The compiler invokes the MoonBit SDK. Serialize generation within one checkout
-because the temporary runner package has a fixed name. The CLI examples above
-are for maintainers working from a repository checkout.
-
-## Isolated component classes
-
-For independent component roots call `component_styles([panel, badge], colors~)`
-at build time. The first result contains one class list per input style and
-the second contains the CSS. Compose each root before compilation and install
-one result per document. Do not split, persist or reorder the class lists.
-
-Luna emits atoms for independent declarations. Duplicate slots, nested rules,
-physical side overrides and unsupported groups keep the whole batch ordered.
-Use `compile` for global selectors, external cascade dependencies and explicit
-sheets. Its optimized path folds consecutive literal box sides through Luna
-without moving declarations across a selector or a condition.
+The [showcase](../examples/showcase) compares one shared stylesheet with
+individual style output across locales. The [browser fixture](../tests/fixtures/styles)
+exercises focus, hover, responsive layouts and dark mode.
