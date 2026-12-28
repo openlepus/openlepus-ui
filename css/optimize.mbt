@@ -24,6 +24,11 @@ fn groupable(rule : @ast.StyleRule) -> Bool {
 fn merge_adjacent(sheet : @ast.Stylesheet) -> @ast.Stylesheet {
   let items : Array[@ast.TopItem] = []
   for item in sheet.items {
+    let item = match item {
+      Rule(Style(rule)) =>
+        @ast.TopItem::Rule(Style({ ..rule, body: compact_sides(rule.body), }))
+      _ => item
+    }
     if item is Rule(Style(next)) &&
       items.last() is Some(Rule(Style(prev))) &&
       same_body(prev, next) &&

@@ -2,7 +2,7 @@
 
 ## Current work
 
-The [0.1.0 milestone](https://github.com/openlepus/openlepus-ui/milestone/1) tracks static delivery, browser adapters, archive checks and consumer validation. See the [architecture](architecture.md) for the current boundaries. Release approval and product adoption are separate decisions.
+The [0.2.0 milestone](https://github.com/openlepus/openlepus-ui/milestone/2) tracks typed Luna CSS, component behavior, JS delivery and complete consumer validation. Release and production adoption require a separate review.
 
 ## Original M0–M6 plan
 

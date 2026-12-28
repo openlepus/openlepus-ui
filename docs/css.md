@@ -31,3 +31,16 @@ to generate CSS and classes. Use `check=true` to verify an existing output.
 The compiler invokes the MoonBit SDK. Serialize generation within one checkout
 because the temporary runner package has a fixed name. The CLI examples above
 are for maintainers working from a repository checkout.
+
+## Isolated component classes
+
+For independent component roots call `component_styles([panel, badge], colors~)`
+at build time. The first result contains one class list per input style and
+the second contains the CSS. Compose each root before compilation and install
+one result per document. Do not split, persist or reorder the class lists.
+
+Luna emits atoms for independent declarations. Duplicate slots, nested rules,
+physical side overrides and unsupported groups keep the whole batch ordered.
+Use `compile` for global selectors, external cascade dependencies and explicit
+sheets. Its optimized path folds consecutive literal box sides through Luna
+without moving declarations across a selector or a condition.
