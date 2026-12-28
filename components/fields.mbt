@@ -88,11 +88,12 @@ pub fn[T] Rows::draft(self : Rows[T]) -> Array[T] {
 
 ///|
 pub fn[T] Rows::add(self : Rows[T], create : (Int32) -> Unit) -> Int32? {
-  guard self.size.peek() < self.limit else { return None }
-  let i = self.size.peek()
-  create(i)
-  self.size.set(i + 1)
-  Some(i)
+  guard @behavior.edit(self.size.peek(), self.limit, None) is Some(change) else {
+    return None
+  }
+  create(change.focus)
+  self.size.set(change.length)
+  Some(change.focus)
 }
 
 ///|
@@ -118,11 +119,14 @@ pub fn[T] Rows::load(
 ///|
 /// Compact the affected suffix. The caller chooses focus for a removed tail.
 pub fn[T] Rows::remove(self : Rows[T], index : Int32) -> Bool {
-  guard index >= 0 && index < self.size.peek() else { return false }
+  guard @behavior.edit(self.size.peek(), self.limit, Some(index))
+    is Some(change) else {
+    return false
+  }
   for i in index..<(self.size.peek() - 1) {
     (self.write)(i, (self.read)(i + 1))
   }
-  let n = self.size.peek() - 1
+  let n = change.length
   (self.trim)(n)
   self.size.set(n)
   true

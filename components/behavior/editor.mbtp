@@ -1,0 +1,22 @@
+///|
+predicate valid_edit(n : Int32, capacity : Int32, remove : Option[Int32], result : Option[Edit]) {
+  match result {
+    None => n < 0 || n > capacity || (match remove {
+      None => n >= capacity
+      Some(i) => i < 0 || i >= n
+    })
+    Some(e) => n >= 0 && n <= capacity && e.length >= 0 && e.length <= capacity &&
+      e.focus >= 0 && e.focus <= e.length && (match remove {
+        None => e.length == n + 1 && e.focus == n
+        Some(i) => e.length == n - 1 && e.focus == i
+      })
+  }
+}
+
+///|
+predicate[T : Eq] picker_step(before : Picker[T], event : FileEvent[T], after : Picker[T]) {
+  match event {
+    Drag(active) => after.dragging == active && after.name == before.name
+    Choose(filename) => !after.dragging && after.name == filename
+  }
+}

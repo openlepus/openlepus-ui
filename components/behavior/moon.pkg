@@ -1,0 +1,3 @@
+supported_targets = "all"
+
+proof_enabled = true

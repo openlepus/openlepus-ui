@@ -1,0 +1,28 @@
+// Generated file, DON'T EDIT IT
+package "openlepus/ui/components/behavior"
+
+// Values
+pub fn edit(Int32, Int32, Int32?) -> Edit?
+
+// Errors
+
+// Types and methods
+pub(all) struct Edit {
+  length : Int32
+  focus : Int32
+}
+
+pub(all) enum FileEvent[T] {
+  Drag(Bool)
+  Choose(T)
+}
+
+pub(all) struct Picker[T] {
+  name : T
+  dragging : Bool
+}
+pub fn[T : Eq] Picker::next(Self[T], FileEvent[T]) -> Self[T]
+
+// Type aliases
+
+// Traits
