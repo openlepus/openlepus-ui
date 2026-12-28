@@ -2,18 +2,17 @@
 fn main {
   for optimize in [true, false] {
     for tag in ["en", "zh-CN", "ar"] {
-      let usage = @html.Usage::new(compact=optimize)
+      let registry : @html.StyleRegistry = { entries: [page], }
       let locale = @i18n.locale(tag)
       let heading = locale.text(Overview)
-      let variants : Array[(String, @html.Role, @i18n.Message)] = [
-        ("regular", Comfortable, Comfortable),
-        ("dense", Compact, Compact),
+      let variants : Array[(String, @css.Style, @i18n.Message)] = [
+        ("regular", comfortable, Comfortable),
+        ("dense", compact, Compact),
       ]
       let panels = variants.map(variant => {
         let (key, style, title) = variant
         panel(
           locale,
-          usage,
           key~,
           style~,
           title=locale.text(title),
@@ -21,7 +20,12 @@ fn main {
           host="edge-01",
         )
       })
-      let page = usage.register(Page)
+      let body = gallery(locale, panels).map(n => n.lower(registry))
+      let atoms = if optimize {
+        registry.compile()
+      } else {
+        registry.entries.map(s => @css.stylesheet([s])).join("")
+      }
       println(
         @html.document(
           lang=locale.lang(),
@@ -33,9 +37,9 @@ fn main {
             ]),
             Element(Title, [], [Text(heading)]),
           ],
-          body_attrs=[Class(page)],
-          body=gallery(locale, panels),
-          css=@design.stylesheet(usage, optimize~, sheet=gallery_rules()),
+          body_attrs=[Class(@css.attrs([page]).class_name)],
+          body~,
+          css=(@design.theme + atoms + context).replace_all(old="\n", new=""),
         ),
       )
     }

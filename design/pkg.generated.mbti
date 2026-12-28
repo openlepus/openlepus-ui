@@ -2,132 +2,53 @@
 package "openlepus/ui/design"
 
 import {
-  "openlepus/ui/css",
-  "openlepus/ui/html",
+  "mizchi/luna/x/css",
 }
 
 // Values
-pub const GAP : Int32 = 8
+pub let action_grid : @css.Style
 
-pub const TOUCH : Int32 = 44
+pub let actions : @css.Style
 
-pub let action_grid : Array[@css.StyleItem]
+pub let card : @css.Style
 
-pub let actions : Array[@css.StyleItem]
+pub let colors : Array[String]
 
-pub let c_accent : @css.ColorVar
+pub let disclosure : @css.Style
 
-pub let c_border : @css.ColorVar
+pub let editor_panel : @css.Style
 
-pub let c_control : @css.ColorVar
+pub let file_picker : @css.Style
 
-pub let c_dots : @css.ColorVar
+pub let file_rules : String
 
-pub let c_glow : @css.ColorVar
+pub let file_transfer : @css.Style
 
-pub let c_grid : @css.ColorVar
+pub let form_grid : @css.Style
 
-pub let c_muted : @css.ColorVar
+pub let icon : @css.Style
 
-pub let c_negative : @css.ColorVar
+pub let icon_control : @css.Style
 
-pub let c_page : @css.ColorVar
+pub let metric : @css.Style
 
-pub let c_positive : @css.ColorVar
+pub let operation_status : @css.Style
 
-pub let c_secondary : @css.ColorVar
+pub let pagination : @css.Style
 
-pub let c_soft : @css.ColorVar
+pub let scope_hint : @css.Style
 
-pub let c_sub : @css.ColorVar
+pub let separator : @css.Style
 
-pub let c_surface : @css.ColorVar
+pub let settings_panel : @css.Style
 
-pub let c_text : @css.ColorVar
+pub let split_row : @css.Style
 
-pub let c_track : @css.ColorVar
+pub fn stack(Int32) -> @css.Style
 
-pub let c_warn : @css.ColorVar
+pub let table_region : @css.Style
 
-pub let caption : @css.StyleItem
-
-pub let card : Array[@css.StyleItem]
-
-pub let centered_row : Array[@css.StyleItem]
-
-pub let colors : Array[(String, @css.ColorVar)]
-
-pub fn columns(Int32) -> @css.StyleItem
-
-pub let control_height : @css.StyleItem
-
-pub let control_radius : @css.StyleItem
-
-pub let disabled_control : Array[@css.StyleItem]
-
-pub let disclosure : Array[@css.StyleItem]
-
-pub fn editable_rows(@css.Selector, add~ : @css.Selector) -> Array[@css.SheetRule]
-
-pub let editor_panel : Array[@css.StyleItem]
-
-pub fn editor_rules(extra_inputs? : Array[@css.Selector]) -> Array[@css.SheetRule]
-
-pub let field_gap : @css.StyleItem
-
-pub let file_picker : Array[@css.StyleItem]
-
-pub fn file_rules() -> Array[@css.SheetRule]
-
-pub let file_transfer : Array[@css.StyleItem]
-
-pub let form_grid : Array[@css.StyleItem]
-
-pub let icon : Array[@css.StyleItem]
-
-pub let icon_control : Array[@css.StyleItem]
-
-pub let metric : Array[@css.StyleItem]
-
-pub let muted_caption : Array[@css.StyleItem]
-
-pub fn navigation_rules() -> Array[@css.SheetRule]
-
-pub fn operation_rules() -> Array[@css.SheetRule]
-
-pub let operation_status : Array[@css.StyleItem]
-
-pub let pagination : Array[@css.StyleItem]
-
-pub let primary_button : Array[@css.StyleItem]
-
-pub let scope_hint : Array[@css.StyleItem]
-
-pub let separated_section : Array[@css.StyleItem]
-
-pub let separator : Array[@css.StyleItem]
-
-pub let settings_panel : Array[@css.StyleItem]
-
-pub let split_row : Array[@css.StyleItem]
-
-pub fn spread(Int32) -> Array[@css.StyleItem]
-
-pub fn stack(Int32) -> Array[@css.StyleItem]
-
-pub fn stylesheet(@html.Usage, optimize? : Bool, sheet? : Array[@css.SheetRule]) -> String raise
-
-pub let subtle_border : @css.StyleItem
-
-pub fn summary_rules(@css.Selector, @css.Selector) -> Array[@css.SheetRule]
-
-pub fn surface(Int32) -> Array[@css.StyleItem]
-
-pub let table_region : Array[@css.StyleItem]
-
-pub fn table_rules() -> Array[@css.SheetRule]
-
-pub let touch_square : Array[@css.StyleItem]
+pub let theme : String
 
 // Errors
 

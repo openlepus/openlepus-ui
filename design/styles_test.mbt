@@ -1,10 +1,9 @@
 ///|
-test "dynamic roots survive and unused component rules are absent" {
-  let refs = @html.Usage::new()
-  let button = refs.register(Button)
-  assert_eq(refs.register(Button), button)
-  assert_eq(refs.lookup(Compact), None)
-  let css = @design.stylesheet(refs, optimize=true)
-  assert_true(css.contains("." + button + ":focus"))
-  assert_false(css.contains("display:grid"))
+test "Luna emits only the composed component, with one declaration per slot" {
+  let block = @css.compose([@design.card, @design.settings_panel])
+  let css = @css.stylesheet([block, block])
+  assert_eq(css, @css.stylesheet([block]))
+  assert_false(css.contains("20px"))
+  assert_true(css.contains("10px"))
+  assert_false(css.contains("dashed"))
 }

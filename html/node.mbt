@@ -4,7 +4,7 @@
 pub(all) enum Node[I] {
   Text(String)
   LiveText(String)
-  Sheet(@css.Stylesheet)
+  Sheet(String)
   Element(Tag, Array[Attribute[I]], Array[Node[I]])
   Void(VoidTag, Array[Attribute[I]])
 }
@@ -336,10 +336,9 @@ pub fn[I] Node::write(
   self : Node[I],
   out : StringBuilder,
   identify~ : (I) -> String,
-  colors~ : Array[(String, @css.ColorVar)] = [],
   alternate~ : Node[I]? = None,
 ) -> Unit {
-  self.write_tree(out, identify~, colors~, alternate~)
+  self.write_tree(out, identify~, alternate~)
 }
 
 ///|
@@ -347,19 +346,14 @@ fn[I] Node::write_tree(
   self : Node[I],
   out : StringBuilder,
   identify~ : (I) -> String,
-  colors~ : Array[(String, @css.ColorVar)] = [],
   alternate~ : Node[I]? = None,
   registry? : StyleRegistry,
 ) -> Unit {
   let (name, attrs) = match self {
     Sheet(sheet) => {
-      let css = try {
-        match registry {
-          Some(styles) => styles.compile(sheet, colors~)
-          None => @css.compile([], sheet~, colors~, optimize=true)
-        }
-      } catch {
-        err => abort(err.to_string())
+      let css = match registry {
+        Some(styles) => styles.compile() + sheet
+        None => sheet
       }
       if css.to_lower().contains("</style") {
         abort("Unsafe stylesheet")
@@ -435,7 +429,6 @@ fn[I] Node::write_tree(
       child.write_tree(
         out,
         identify~,
-        colors~,
         registry?,
         alternate=if alternate is None { None } else { Some(other_children[i]) },
       )
@@ -447,24 +440,10 @@ fn[I] Node::write_tree(
 }
 
 ///|
-/// A build owns the class namespace. Reuse style objects by identity so
-/// selector references survive lowering. CSS merges adjacent equal bodies.
+/// Collect Luna styles during static rendering. Composition resolves competing
+/// declarations on one element before the stylesheet is emitted.
 pub(all) struct StyleRegistry {
-  optimize : Bool
-  entries : Array[(String, String, @css.Style)]
-}
-
-///|
-fn StyleRegistry::intern(self : StyleRegistry, style : @css.Style) -> String {
-  for entry in self.entries {
-    if physical_equal(entry.2, style) {
-      return entry.1
-    }
-  }
-  let prefix = if self.optimize { "u" } else { "ui-inline-" }
-  let name = prefix + self.entries.length().to_string()
-  self.entries.push((name, name, style))
-  name
+  entries : Array[@css.Style]
 }
 
 ///|
@@ -478,19 +457,23 @@ fn[I] StyleRegistry::resolve(
     .take_while(a => !(a is Inline(_) || a is Class(_)))
     .count()
   let classes = []
+  let fragments = []
   let result = []
   for attr in attrs {
     match attr {
       Class(name) => classes.push(name)
-      Inline(style) =>
-        if !style.is_empty() {
-          let name = self.intern(style)
-          if !classes.contains(name) {
-            classes.push(name)
-          }
-        }
+      Inline(style) => fragments.push(style)
       _ => result.push(attr)
     }
+  }
+  let style = @css.compose(fragments)
+  let attrs = @css.attrs([style])
+  if !attrs.style.is_empty() {
+    abort("Use a stylesheet for theme variables")
+  }
+  if !attrs.class_name.is_empty() {
+    classes.push(attrs.class_name)
+    self.entries.push(style)
   }
   if !classes.is_empty() {
     result.insert(position, Class(classes.join(" ")))
@@ -565,38 +548,20 @@ pub fn document(
 }
 
 ///|
-pub fn StyleRegistry::includes(self : StyleRegistry) -> @css.Stylesheet {
-  self.entries.map(entry => @css.SheetRule::Include(entry.2))
+pub fn StyleRegistry::compile(self : StyleRegistry) -> String {
+  @css.stylesheet(self.entries)
 }
 
 ///|
-pub fn StyleRegistry::compile(
-  self : StyleRegistry,
-  sheet : @css.Stylesheet,
-  colors~ : Array[(String, @css.ColorVar)] = [],
-  data_theme~ : Bool = true,
-) -> String raise {
-  @css.compile(
-    self.entries,
-    sheet~,
-    colors~,
-    data_theme~,
-    optimize=self.optimize,
-  )
-}
-
-///|
-/// Lower a complete static document before serializing its embedded stylesheet.
 pub fn[I] Node::static_html(
   self : Node[I],
   identify~ : (I) -> String,
-  colors~ : Array[(String, @css.ColorVar)] = [],
 ) -> String {
-  let registry : StyleRegistry = { entries: [], optimize: true, }
+  let registry : StyleRegistry = { entries: [], }
   let tree = self.lower(registry)
   let out = StringBuilder()
   out.write_string("<!doctype html>")
-  tree.write_tree(out, identify~, colors~, registry~)
+  tree.write_tree(out, identify~, registry~)
   out.to_string()
 }
 

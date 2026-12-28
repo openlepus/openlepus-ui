@@ -1,0 +1,7 @@
+import {
+  "mizchi/luna/x/css",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "all"

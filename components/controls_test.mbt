@@ -1,42 +1,40 @@
 ///|
 test "views share a stylesheet across locales and escape once at delivery" {
-  for optimize in [false, true] {
-    let registry : @html.StyleRegistry = { entries: [], optimize, }
-    for label in ["Apply", "提交", "تطبيق"] {
-      let form = @components.settings_panel([
-        @components.split_row([@components.reading("title", placeholder=label)]),
-        @components.editor_panel("form", labelled_by="title", [
-          @components.form_grid([
-            @components.text_input("address", "<MAC>", ltr=true),
-            @components.text_input("secret", "Password", password=true),
-          ]),
-          @components.checkbox("enabled", label),
-          @components.actions([
-            @components.button({ id: "submit", label, }, disabled=true),
-            @components.feedback("result"),
-          ]),
-          @components.progress("progress", "A & B"),
+  let registry : @html.StyleRegistry = { entries: [], }
+  for label in ["Apply", "提交", "تطبيق"] {
+    let form = @components.settings_panel([
+      @components.split_row([@components.reading("title", placeholder=label)]),
+      @components.editor_panel("form", labelled_by="title", [
+        @components.form_grid([
+          @components.text_input("address", "<MAC>", ltr=true),
+          @components.text_input("secret", "Password", password=true),
         ]),
-      ])
-      let markup = @html.render([form.lower(registry)])
-      assert_true(markup.contains("aria-labelledby=\"title\""))
-      assert_true(markup.contains("dir=\"ltr\""))
-      assert_true(markup.contains("type=\"password\""))
-      assert_true(markup.contains("aria-label=\"A &amp; B\""))
-      assert_true(markup.contains("&lt;MAC&gt;"))
-      assert_true(markup.contains(">" + label + "</button>"))
-      assert_true(markup.contains("role=\"status\""))
-      assert_false(markup.contains(" style="))
-      assert_eq(registry.entries.length(), 6)
-    }
-    let css = registry.compile([IncludeRemaining])
-    assert_true(css.contains("display:grid"))
+        @components.checkbox("enabled", label),
+        @components.actions([
+          @components.button({ id: "submit", label, }, disabled=true),
+          @components.feedback("result"),
+        ]),
+        @components.progress("progress", "A & B"),
+      ]),
+    ])
+    let markup = @html.render([form.lower(registry)])
+    assert_true(markup.contains("aria-labelledby=\"title\""))
+    assert_true(markup.contains("dir=\"ltr\""))
+    assert_true(markup.contains("type=\"password\""))
+    assert_true(markup.contains("aria-label=\"A &amp; B\""))
+    assert_true(markup.contains("&lt;MAC&gt;"))
+    assert_true(markup.contains(">" + label + "</button>"))
+    assert_true(markup.contains("role=\"status\""))
+    assert_false(markup.contains(" style="))
+    assert_true(markup.contains(@css.attrs([@design.form_grid]).class_name))
   }
+  let css = registry.compile()
+  assert_true(css.contains("display:grid"))
 }
 
 ///|
 test "confirmation keeps cancel enabled and separates dynamic and typed prompts" {
-  let registry : @html.StyleRegistry = { entries: [], optimize: true, }
+  let registry : @html.StyleRegistry = { entries: [], }
   for
     prompt in [
       @components.Prompt::Message("<review>"),
@@ -104,10 +102,10 @@ test "embedded sheets see styles in the body and template before serialization" 
       required=true,
     )
     let document : @html.Node[String] = Element(Html, [], [
-      Element(Head, [], [Sheet(@design.file_rules())]),
+      Element(Head, [], [Sheet(@design.file_rules)]),
       Element(Body, [], [Element(Template, [], [picker])]),
     ])
-    let markup = document.static_html(identify=id => id, colors=@design.colors)
+    let markup = document.static_html(identify=id => id)
     assert_true(markup.contains("<style>"))
     assert_true(markup.contains("dashed"))
     assert_true(markup.contains("data-drag"))
@@ -143,7 +141,7 @@ test "disclosure, icon commands, table and pager retain accessible targets" {
     @components.pagination(previous=("previous", "Back"), next=("next", "Next")),
     @components.operation_status("live"),
   ])
-  let styles : @html.StyleRegistry = { entries: [], optimize: true, }
+  let styles : @html.StyleRegistry = { entries: [], }
   let html = @html.render([page.lower(styles)])
   assert_true(html.contains("aria-labelledby=\"label title\""))
   assert_true(html.contains("aria-expanded=\"false\" aria-controls=\"body\""))
@@ -152,15 +150,7 @@ test "disclosure, icon commands, table and pager retain accessible targets" {
     html.contains("aria-labelledby=\"summary\"></div><template><table>"),
   )
   assert_true(html.contains("id=\"live\" role=\"status\""))
-  let css = styles.compile(
-    [
-      IncludeRemaining,
-      ..@design.navigation_rules(),
-      ..@design.table_rules(),
-      ..@design.operation_rules(),
-    ],
-    colors=@design.colors,
-  )
+  let css = styles.compile()
   assert_true(css.contains("overflow:auto"))
   assert_true(css.contains("border-inline-start"))
 }
@@ -211,7 +201,7 @@ test "confirmation references survive locale changes and independent instances" 
     assert_eq(ids.length(), 8)
     assert_eq(ids[2], first.confirm.id)
     assert_eq(ids[7], second.cancel.id)
-    let registry : @html.StyleRegistry = { entries: [], optimize: true, }
+    let registry : @html.StyleRegistry = { entries: [], }
     let markup = @html.render([page.lower(registry)])
     for label in labels {
       assert_true(markup.contains(label))

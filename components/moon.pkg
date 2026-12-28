@@ -1,8 +1,10 @@
 import {
   "openlepus/ui/components/behavior",
-  "openlepus/ui/css",
+  "mizchi/luna/x/css",
   "openlepus/ui/design",
   "mizchi/signals",
   "openlepus/ui/reactive",
   "openlepus/ui/html",
 }
+
+supported_targets = "all"

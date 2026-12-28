@@ -3,7 +3,7 @@ package "openlepus/ui/html"
 
 import {
   "mizchi/luna/core",
-  "openlepus/ui/css",
+  "mizchi/luna/x/css",
 }
 
 // Values
@@ -28,7 +28,7 @@ pub(all) enum Attribute[I] {
   DataPort(String)
   Id(I)
   Class(String)
-  Inline(Array[@css.StyleItem])
+  Inline(@css.Style)
   Lang(String)
   Dir(String)
   Charset(String)
@@ -96,34 +96,20 @@ pub(all) enum Attribute[I] {
 pub(all) enum Node[I] {
   Text(String)
   LiveText(String)
-  Sheet(Array[@css.SheetRule])
+  Sheet(String)
   Element(Tag, Array[Attribute[I]], Array[Node[I]])
   Void(VoidTag, Array[Attribute[I]])
 }
 pub fn[I] Node::binding_ids(Self[I], identify~ : (I) -> String) -> Array[String] raise
 pub fn[I] Node::lower(Self[I], StyleRegistry) -> Self[I]
-pub fn[I] Node::static_html(Self[I], identify~ : (I) -> String, colors? : Array[(String, @css.ColorVar)]) -> String
+pub fn[I] Node::static_html(Self[I], identify~ : (I) -> String) -> String
 pub fn[I] Node::to_html(Self[I], Self[I], identify~ : (I) -> String) -> String
-pub fn[I] Node::write(Self[I], StringBuilder, identify~ : (I) -> String, colors? : Array[(String, @css.ColorVar)], alternate? : Self[I]?) -> Unit
-
-#derive(Eq, Hash)
-pub(all) enum Role {
-  Page
-  Comfortable
-  Compact
-  Row
-  Metric
-  Status
-  Input
-  Button
-}
+pub fn[I] Node::write(Self[I], StringBuilder, identify~ : (I) -> String, alternate? : Self[I]?) -> Unit
 
 pub(all) struct StyleRegistry {
-  optimize : Bool
-  entries : Array[(String, String, Array[@css.StyleItem])]
+  entries : Array[@css.Style]
 }
-pub fn StyleRegistry::compile(Self, Array[@css.SheetRule], colors? : Array[(String, @css.ColorVar)], data_theme? : Bool) -> String raise
-pub fn StyleRegistry::includes(Self) -> Array[@css.SheetRule]
+pub fn StyleRegistry::compile(Self) -> String
 
 pub(all) enum Tag {
   Html
@@ -179,11 +165,6 @@ pub(all) enum Tag {
   Path
   Circle
 }
-
-type Usage
-pub fn Usage::lookup(Self, Role) -> String?
-pub fn Usage::new(compact? : Bool) -> Self
-pub fn Usage::register(Self, Role) -> String
 
 pub(all) enum VoidTag {
   Input

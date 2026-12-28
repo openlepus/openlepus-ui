@@ -30,7 +30,7 @@ pub fn[I, M] Editor::nodes(
         Element(
           Div,
           if style is Some(value) {
-            [Inline(value)]
+            [Class("ui-form-grid"), Inline(value)]
           } else {
             []
           },

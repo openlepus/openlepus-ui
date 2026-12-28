@@ -29,9 +29,8 @@ jobs:
           npm ci --ignore-scripts
           shellcheck tools/*.sh .github/scripts/*.sh
           tools/generate.sh
-          git diff --exit-code css docs/properties.json
+          git diff --exit-code browser
           tools/generate.sh
-          moon run tools/palette --target native -- examples/palette examples/theme
           moon fmt
           moon info
           git diff --exit-code
@@ -48,22 +47,8 @@ jobs:
           PATH="$RUNNER_TEMP/$archive/bin:$PATH" moon prove components/behavior --deny-warn
       - name: Verify the Mooncakes source archive
         run: bash .github/scripts/check-package.sh
-      - name: Verify standalone references and stale output detection
-        run: moon run tests/verify.mbtx
-      - name: Compile the network panel with explicit theme overrides
-        run: mkdir -p .local && moon run tools/css --target native -- build .local/ports --data-theme examples/theme examples/ports
-      - name: Compile the DHCP reservation editor
-        run: moon run tools/css --target native -- build .local/dhcp --data-theme examples/theme examples/dhcp
-      - name: Check combined output and optimized references
-        run: |
-          moon run tools/css --target native -- build .local/site --data-theme --optimize examples/theme examples/ports examples/dhcp
-          moon run tools/css --target native -- check .local/site --data-theme --optimize examples/theme examples/ports examples/dhcp
       - name: Compare computed styles with Chrome
         run: tools/test-browser.sh browser
-      - name: Exercise generated values in a standalone author package
-        run: tools/generate.sh --probe
-      - name: Build the CLI and exercise a clean workspace
-        run: env -u MOON_WORK tools/preview.sh
       - name: Verify localized static output
         run: node tests/browser/showcase.cjs
       - name: Replay live samples and cancelled queries

@@ -13,20 +13,20 @@
 
 OpenLepus UI is a MoonBit toolkit for real-time web dashboards. Its primary validation target is [OpenLepus](https://github.com/openlepus/openlepus). [Insight](https://github.com/openlepus/openlepus-insight) provides reference scenarios.
 
-The goal is to generate static HTML and CSS at build time and update only affected regions in Wasm-GC. Product teams keep their data models, protocols and pages.
+The goal is to generate static HTML and CSS at build time and update only affected regions in JS or Wasm-GC. Product teams keep their data models, protocols and pages.
 
 Install the latest published version with `moon add openlepus/ui`. The [native compiler and browser API](browser/README.md) require 0.1.0 or later. If you use 0.0.2, read the [migration guide](browser/README.md#migration-from-002) before upgrading.
 
 APIs may change in 0.x. See the [CSS guide](docs/css.md). To verify the complete build from a repository checkout, install development dependencies and run `tools/test-bundle.sh`.
 
-Run `moon run examples/showcase` to emit six standalone HTML documents (optimized then readable), one per line (English, Simplified Chinese, Arabic in each group). Both density variants work without JavaScript. The controls are static examples.
+Run `moon run examples/showcase` to emit six standalone HTML documents (shared then per-component CSS), one per line (English, Simplified Chinese, Arabic in each group). Both density variants work without JavaScript. The controls are static examples.
 
 [Apache License 2.0](LICENSE)
 
 ## Experiments
 
 - [Live projections and queries](docs/live.md) use signals for selective updates and reject late replies.
-- [Browser boundary](browser/README.md) pairs a Wasm-GC package with a small JavaScript host. Run `tools/test-browser.sh host` for the isolated EventSource and resource lifetime check.
-- [Static showcase](examples/showcase/main.mbt) emits optimized and readable pages. Run `node tests/browser/showcase.cjs` to compare both in Chromium.
+- [Browser boundary](browser/README.md) pairs MoonBit JS and Wasm-GC entries with a small JavaScript host. Run `tools/test-browser.sh host` for the isolated EventSource and resource lifetime check.
+- [Static showcase](examples/showcase/main.mbt) compares shared and per-component Luna CSS. Run `node tests/browser/showcase.cjs` to compare both in Chromium.
 
 Use the [CI toolchain](.github/workflows/ci.yml) and `npm ci --ignore-scripts` for browser probes. Set CHROME to override the browser executable. The examples use synthetic data.
