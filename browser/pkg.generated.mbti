@@ -178,6 +178,7 @@ pub fn File::read(Self, Int32, Int32, (Buffer) -> Unit) -> Resource
 pub fn File::size(Self) -> Int32
 
 type Labels
+pub fn[K, S, V] Labels::fields(Self, Array[@components.Field[K, S, V]], (K) -> String) -> Unit
 pub fn Labels::localized(Self, String, () -> String) -> Unit
 pub fn Labels::refresh(Self) -> Unit
 pub fn Labels::set_text(Self, String, String) -> Unit

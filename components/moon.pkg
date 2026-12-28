@@ -1,4 +1,5 @@
 import {
+  "openlepus/ui/components/behavior",
   "openlepus/ui/css",
   "openlepus/ui/design",
   "mizchi/signals",

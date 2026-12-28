@@ -246,8 +246,30 @@ pub fn Scope::on_plot(
 ///|
 /// File drops use the same selection and change event as the native picker.
 pub fn Scope::on_file(self : Scope, id : String, action : () -> Unit) -> Unit {
-  self.keep(by_id(id).file_drop())
-  self.on(id, "change", action)
+  let input = by_id(id)
+  guard input.exists() else { return }
+  let label = input.closest("label")
+  let zone = if label.exists() { label } else { input }
+  let mut state : @behavior.Picker[String] = {
+    name: input.file().name(),
+    dragging: false,
+  }
+  fn update(event : @behavior.FileEvent[String]) -> Unit {
+    let next = state.next(event)
+    if next.dragging != state.dragging {
+      if next.dragging {
+        zone.set_attr("data-drag", "over")
+      } else {
+        zone.remove_attr("data-drag")
+      }
+    }
+    state = next
+  }
+  self.keep(input.file_drop(over => update(Drag(over))))
+  self.on(id, "change", () => {
+    update(Choose(input.file().name()))
+    action()
+  })
 }
 
 ///|

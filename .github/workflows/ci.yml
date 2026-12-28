@@ -45,6 +45,7 @@ jobs:
           echo "32c7377026733c9d7b33c21cd77a68f50ba682367207b031a6bfd80140a8722f  $RUNNER_TEMP/z3.zip" | sha256sum -c -
           unzip -q "$RUNNER_TEMP/z3.zip" -d "$RUNNER_TEMP"
           PATH="$RUNNER_TEMP/$archive/bin:$PATH" moon prove reactive --deny-warn
+          PATH="$RUNNER_TEMP/$archive/bin:$PATH" moon prove components/behavior --deny-warn
       - name: Verify the Mooncakes source archive
         run: bash .github/scripts/check-package.sh
       - name: Verify standalone references and stale output detection

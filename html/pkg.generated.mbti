@@ -2,6 +2,7 @@
 package "openlepus/ui/html"
 
 import {
+  "mizchi/luna/core",
   "openlepus/ui/css",
 }
 
@@ -9,6 +10,8 @@ import {
 pub fn document(head~ : Array[Node[String]], body~ : Array[Node[String]], css~ : String, script? : String, body_attrs? : Array[Attribute[String]], lang? : String, dir? : String) -> String raise
 
 pub fn escape(String) -> String
+
+pub fn[E] live_text(() -> String) -> @core.Node[E, String]
 
 pub fn render(Array[Node[String]]) -> String
 
@@ -92,6 +95,7 @@ pub(all) enum Attribute[I] {
 
 pub(all) enum Node[I] {
   Text(String)
+  LiveText(String)
   Sheet(Array[@css.SheetRule])
   Element(Tag, Array[Attribute[I]], Array[Node[I]])
   Void(VoidTag, Array[Attribute[I]])

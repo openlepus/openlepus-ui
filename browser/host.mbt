@@ -80,4 +80,4 @@ pub fn Buffer::byte(self : Buffer, i : Int32) -> Int32 = "host" "byte"
 pub fn Buffer::size(self : Buffer) -> Int32 = "host" "bufferSize"
 
 ///|
-fn Node::file_drop(self : Node) -> Resource = "host" "fileDrop"
+fn Node::file_drop(self : Node, drag : (Bool) -> Unit) -> Resource = "host" "fileDrop"

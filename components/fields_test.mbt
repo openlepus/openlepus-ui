@@ -85,7 +85,7 @@ test "static slots and live writes share a single field identity" {
   )
   assert_eq(
     @html.render([value.view(placeholder="<"), note.view()]),
-    "<span id=\"rate\" dir=\"ltr\">&lt;</span><span id=\"note\"></span>",
+    "<span id=\"rate\" dir=\"ltr\"><!--t:0-->&lt;<!--/t--></span><span id=\"note\"><!--t:0--><!--/t--></span>",
   )
   let writes = []
   let paint = @components.bindings([value, note], (id, _) => writes.push(id))

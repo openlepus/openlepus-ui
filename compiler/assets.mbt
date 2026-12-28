@@ -241,3 +241,36 @@ pub async fn adapter(
   }
   script(root, imports, shared~)
 }
+
+///|
+/// Bundle a MoonBit ESM entry against the same host as Wasm children.
+/// scratch must be an absolute path owned by the caller for this build.
+pub async fn javascript(
+  entry : String,
+  scratch~ : String,
+  root~ : String = ".mooncakes/openlepus/ui",
+  esbuild~ : String = "esbuild",
+) -> String {
+  let host = StringBuilder()
+  for
+    part in [
+      "host", "start", "binary", "nodes", "platform", "http", "upload", "loader",
+      "exports",
+    ] {
+    host.write_string(@fs.read_text(root + "/browser/internal/" + part + ".js"))
+    host.write_string("\n")
+  }
+  @fs.write_text(scratch, host.to_string())
+  @process.run(
+    esbuild,
+    [
+      entry,
+      "--bundle",
+      "--minify",
+      "--format=esm",
+      "--platform=browser",
+      "--alias:openlepus-ui-host=" + scratch,
+    ],
+    stdout=Collect,
+  ).stdout_text()
+}

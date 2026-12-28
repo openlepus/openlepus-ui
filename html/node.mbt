@@ -3,6 +3,7 @@
 /// attribute values carry data. There is no unescaped markup constructor.
 pub(all) enum Node[I] {
   Text(String)
+  LiveText(String)
   Sheet(@css.Stylesheet)
   Element(Tag, Array[Attribute[I]], Array[Node[I]])
   Void(VoidTag, Array[Attribute[I]])
@@ -367,6 +368,10 @@ fn[I] Node::write_tree(
       out.write_string(css)
       return out.write_string("</style>")
     }
+    LiveText(s) => {
+      let node : @v.Node[Unit, String] = live_text(() => s)
+      return out.write_string(@render.render_to_string_with_hydration(node))
+    }
     Text(s) => return escape_html(out, s)
     Element(tag, attrs, _) => (tag.name(), attrs)
     Void(tag, attrs) => (tag.name(), attrs)
@@ -404,6 +409,13 @@ fn[I] Node::write_tree(
   }
   if self is Element(_, _, children) && alternate is Some(_) {
     for i, child in children {
+      if child is LiveText(s) {
+        guard other_children[i] is LiveText(other) && s == other else {
+          abort("live fields require a locale-independent placeholder")
+        }
+      } else if other_children[i] is LiveText(_) {
+        abort("locales have different live fields")
+      }
       if (child is Text(_)) != (other_children[i] is Text(_)) {
         abort("locales have different text nodes")
       }
@@ -489,7 +501,7 @@ fn[I] StyleRegistry::resolve(
 ///|
 pub fn[I] Node::lower(self : Node[I], styles : StyleRegistry) -> Node[I] {
   match self {
-    Text(_) | Sheet(_) => self
+    Text(_) | LiveText(_) | Sheet(_) => self
     Void(tag, attrs) => Void(tag, styles.resolve(attrs))
     Element(tag, attrs, children) =>
       Element(
@@ -598,7 +610,7 @@ pub fn[I] Node::binding_ids(
   let ids = []
   fn visit(node : Node[I], seen : Map[String, Bool]) -> Unit raise {
     let attrs = match node {
-      Text(_) | Sheet(_) => return
+      Text(_) | LiveText(_) | Sheet(_) => return
       Element(_, a, _) | Void(_, a) => a
     }
     let mut bound = false
@@ -630,4 +642,10 @@ pub fn[I] Node::binding_ids(
   }
   visit(self, {})
   ids
+}
+
+///|
+/// Use the same dynamic text node on the server and on the client.
+pub fn[E] live_text(read : () -> String) -> @v.Node[E, String] {
+  @v.text_dyn(read)
 }

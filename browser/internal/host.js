@@ -94,16 +94,16 @@ export const host = {
   // @field file
   file: node => node.files?.[0] ?? false,
   // @field fileDrop
-  fileDrop(input) {
+  fileDrop(input, drag) {
     const zone = input.closest("label") || input;
-    const reset = () => zone.removeAttribute("data-drag");
+    const reset = () => drag(false);
     const over = event => {
       event.preventDefault();
       const data = event.dataTransfer;
       const ready = !input.disabled && data && data.types.includes("Files") &&
         (!data.items.length || data.items.length === 1);
       if (data) data.dropEffect = ready ? "copy" : "none";
-      if (ready) zone.setAttribute("data-drag", "over");
+      if (ready) drag(true);
       else reset();
     };
     const leave = event => {

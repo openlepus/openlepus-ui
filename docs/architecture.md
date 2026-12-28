@@ -65,3 +65,22 @@ The [compiler](../compiler/assets.mbt) turns page declarations and linked Wasm i
 Applications own event ordering, journal limits and recovery. The [ticket proofs](../reactive/ticket.mbt) cover pure state transitions. See the [query tests](../reactive/observe_test.mbt) and [receipt tests](../reactive/follow_test.mbt) for callback behavior and integration with mutable state.
 
 See [field composition](fields.md), [browser lifetimes](../browser/README.md) and [live measurements](live.md).
+
+## JavaScript entry and field hydration
+
+The browser package has two targets. Build a MoonBit JS executable with ESM
+linking and pass its path to `@build.javascript(entry, scratch=absolute_path)`
+with esbuild on PATH. Use one dedicated temporary JS file per build.
+The bundle includes the browser host. Lazy Wasm children still use the page
+manifest. Keep the existing Wasm adapter for standalone Wasm entries.
+
+`Field.view` renders a Luna dynamic text node inside its own container.
+Use a locale-independent placeholder. Attach the same field list once with
+`labels.fields(fields, identify)` before observing values. Both literal and
+localized writes use that mount until its scope clears. JS hydrates each
+field independently. Wasm uses the existing text writer. Handwritten
+exhaustive matches on HTML nodes must handle `LiveText`.
+
+The editor length and focus decisions and picker transitions live in
+[components/behavior](../components/behavior). The browser owns file handles,
+native drag events and release. The application decides when to submit.

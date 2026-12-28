@@ -17,5 +17,6 @@ import {
   "moonbit-community/evol-minifier@0.3.5",
   "marianoguerra/css@0.1.3",
   "mizchi/luna@0.26.7",
+  "mizchi/js_browser@0.13.1",
   "mizchi/signals@0.6.8",
 }
